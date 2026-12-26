@@ -19,12 +19,16 @@ const BELLS = {
   digital: [[1200, 0, 0.09, 0.3], [1200, 0.16, 0.09, 0.3], [1200, 0.32, 0.09, 0.3]],
 };
 export const BELL_NAMES = [['chime', 'Chime'], ['wood', 'Wood'], ['digital', 'Digital']];
+let level = 1; // of every alarm
+/** `v` goes from 0 to 1, the loudness of the recording. Squared, so that each step of the slider sounds about as large as the next. */
+export function alarmVolume(v) { level = Math.min(1, Math.max(0, Number(v) || 0)) ** 2; }
 function tones(name) {
+  if (!level) return;
   const c = context();
   for (const [f, at, len, vol] of BELLS[name] || []) {
     const o = c.createOscillator(); const g = c.createGain(); const t = c.currentTime + 0.02 + at;
     o.frequency.value = f; o.type = name === 'digital' ? 'square' : 'sine';
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * (name === 'digital' ? 0.4 : 0.7), t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(level * vol * (name === 'digital' ? 0.4 : 0.7), t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
     o.connect(g).connect(c.destination); o.start(t); o.stop(t + len + 0.05);
   }
 }
@@ -38,7 +42,7 @@ async function clipOf(s) {
 const ringing = new Set();
 /** Fade out any recording that is still sounding. */
 function hush() {
-  for (const { source, gain } of ringing) { const t = ctx.currentTime; gain.gain.setValueAtTime(1, t); gain.gain.linearRampToValueAtTime(0, t + 0.2); source.stop(t + 0.25); }
+  for (const { source, gain } of ringing) { const t = ctx.currentTime; gain.gain.setValueAtTime(gain.gain.value, t); gain.gain.linearRampToValueAtTime(0, t + 0.2); source.stop(t + 0.25); }
   ringing.clear();
 }
 let turn = 0; // so a sound that took a moment to load is dropped once something else happened
@@ -49,7 +53,7 @@ async function strike(name) {
   try { clip = await clipOf(s); } catch { if (mine === turn) tones('chime'); return; } // no sound, or a file that can't be played
   if (mine === turn) {
     const c = context(); const source = c.createBufferSource(); const gain = c.createGain(); const v = { source, gain };
-    source.buffer = clip; source.connect(gain).connect(c.destination); source.start();
+    gain.gain.value = level; source.buffer = clip; source.connect(gain).connect(c.destination); source.start();
     ringing.add(v); source.onended = () => ringing.delete(v);
   }
 }

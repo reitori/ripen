@@ -1,6 +1,6 @@
 import { cmd, h, icon, menu, roundButton, segmented, sheet, toast, toggle } from './ui.js';
 import { app } from './state.js';
-import { BELL_NAMES, ring, silence } from './audio.js';
+import { BELL_NAMES, alarmVolume, ring, silence } from './audio.js';
 import { fmtTime } from '../shared/stats.js';
 import { Many, backdrop, many, one, quotes, theme } from './theme.js';
 import { themeSheet } from './theme-picker.js';
@@ -20,6 +20,13 @@ function link(title, sub, value, act) {
 const choice = (title, sub, options, current, pick) => link(title, sub, options.find(([v]) => v === current)?.[1] ?? String(current),
   (b) => menu(b, () => options.map(([id, label]) => ({ id, label })), { selected: (id) => id === current, pick }));
 const flip = (title, sub, on, change, bad) => h('div', { class: 'row' }, h('span', { class: 'grow' }, h('b', {}, title), sub && h('small', { class: bad ? 'bad' : '' }, sub)), toggle(on, title, change));
+/** Letting go plays the alarm once, to hear how loud it is. */
+function volumeRow(st) {
+  const at = Math.round(st.alarmVolume * 100);
+  const vol = h('input', { type: 'range', min: 0, max: 100, value: at, 'aria-label': 'Alarm Volume', style: { '--fill': `${at}%` }, oninput: () => vol.style.setProperty('--fill', `${vol.value}%`),
+    onchange: () => { const v = vol.value / 100; alarmVolume(v); ring(st.reminderSound); set({ alarmVolume: v }); } });
+  return h('label', { class: 'row volume' }, h('span', { class: 'grow' }, h('b', {}, 'Alarm Volume'), h('small', {}, 'For the alarm of every theme. White noise has its own.')), vol);
+}
 const HOTKEYS = [['Control+Alt+Command+R', '⌃⌥⌘R'], ['Alt+Control+R', '⌃⌥R'], ['Alt+Command+P', '⌥⌘P'], ['', 'Off']];
 export const keysOf = (hotkey) => hotkey.split('+').map((k) => ({ Alt: 'Option' }[k] || k)).join(', ').replace(/, (?=[^,]*$)/, ' and ');
 const EVENING = Array.from({ length: 14 }, (_, i) => 17 * 60 + i * 30); // from 5 PM to 11:30 PM
@@ -46,6 +53,7 @@ export function drawSettings(go) {
     h('h3', {}, 'Alarm and Notifications'),
     h('div', { class: 'group' }, flip('Mute Alarms', st.mute ? 'No theme makes a sound when time is up. White noise still plays.' : 'Turn this on for silence when time is up, in every theme.', st.mute, (v) => { if (v) silence(); return set({ mute: v }); }),
       !st.mute && choice('Alarm Sound', 'Plays once. The first one comes with your theme.', [['theme', theme.t.sound?.name || 'Theme'], ...BELL_NAMES], st.reminderSound, (v) => { ring(v); return set({ reminderSound: v }); }),
+      !st.mute && volumeRow(st),
       flip('Bring Ripen Forward', 'Ripen comes to the front when time is up.', st.alarm, (v) => set({ alarm: v }))),
     h('div', { class: 'group' }, flip('Notify Me When Time Is Up', 'A silent macOS notification at the end of a session or a break. If none appears, allow Ripen in System Settings > Notifications.', st.reminder, (v) => set({ reminder: v }))),
     h('div', { class: 'group' }, flip('Evening Reminder', 'Ripen asks you to rate your day, unless you already have.', st.rateReminder, (v) => set({ rateReminder: v })),

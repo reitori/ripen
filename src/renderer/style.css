@@ -145,6 +145,7 @@ input[type=text], input[type=search], input[type=number], input[type=datetime-lo
 input::placeholder, textarea::placeholder { color: var(--mid); }
 textarea { resize: none; line-height: 1.45; }
 input[type=range] { appearance: none; width: 100%; height: 22px; background: none; }
+.row.volume input { width: min(220px, 40%); flex: none; }
 input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--accent) var(--fill, 0%), rgba(var(--ink),.17) var(--fill, 0%)); }
 input[type=range]::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%; background: #fff; box-shadow: 0 1px 5px rgba(0,0,0,.4); }
 

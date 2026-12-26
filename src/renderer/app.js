@@ -5,7 +5,7 @@ import { drawCalendar, openCalendar } from './calendar.js';
 import { closeDetail, drawSummary, inDetail, openSummary } from './summary.js';
 import { atEnd, drawRating, openRating, pickTab, saveRating, scrollRating } from './rating.js';
 import { askQuiet, drawSettings, openSettings } from './settings.js';
-import { playNoise, ring, useSound } from './audio.js';
+import { alarmVolume, playNoise, ring, useSound } from './audio.js';
 import { followTheme, themeChanged } from './follow-theme.js';
 import { onSystemChange, theme } from './theme.js';
 import { clearSprites } from './pieces.js';
@@ -71,6 +71,7 @@ for (const back of [(f) => window.addEventListener('focus', f), (f) => window.ri
 
 // ---- State ---------------------------------------------------------------
 function sound() {
+  alarmVolume(app.s.settings.alarmVolume);
   const { engine: e, settings: s } = app.s;
   const on = preview.on || (e.phase === 'focus' && !e.pausedAt);
   playNoise(on ? s.noise : 'off', s.noiseVolume).catch((e) => toast(e.message, 'error'));
