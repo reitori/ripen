@@ -1,0 +1,1281 @@
+{
+ "title": "About this mushroom",
+ "note": "For interest only. This is not a guide to identifying or eating wild mushrooms. Lookalikes can be deadly, and seasons and advice differ from place to place.",
+ "entries": {
+  "Orange bolete": {
+   "badge": [
+    "Edible with care",
+    "care"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Under poplar, aspen, oak and other broadleaf trees, joined to their roots"
+    ],
+    [
+     "Season",
+     "Summer and autumn"
+    ],
+    [
+     "Used",
+     "Eaten well cooked in much of Europe"
+    ],
+    [
+     "Eating it",
+     "Must be cooked all the way through. It makes some people ill, and at least one death has been linked to it."
+    ]
+   ],
+   "text": "The pale flesh turns very dark in the pan."
+  },
+  "Chanterelle": {
+   "badge": [
+    "Edible",
+    "good"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Woods of birch, oak, chestnut and conifers, often beside paths"
+    ],
+    [
+     "Season",
+     "June to October, and into winter in southern Europe"
+    ],
+    [
+     "Used",
+     "One of the most popular wild mushrooms, cooked fresh or frozen"
+    ],
+    [
+     "Eating it",
+     "The poisonous jack-o’-lantern mushroom looks similar."
+    ]
+   ],
+   "text": "North America’s golden chanterelles used to share this name. DNA showed that they are different species, and that the true one lives in Europe."
+  },
+  "King bolete": {
+   "badge": [
+    "Edible",
+    "good"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Under pine, spruce, beech, oak and birch, often at the edge of a wood"
+    ],
+    [
+     "Season",
+     "Summer and autumn"
+    ],
+    [
+     "Used",
+     "Soups, pasta and risotto. It dries very well"
+    ],
+    [
+     "Eating it",
+     "Similar boletes with red or pink pores can be poisonous."
+    ]
+   ],
+   "text": "One found on the Isle of Skye in 1995 weighed 3.2 kg (7 lb). A king of Sweden is said to have tried to farm them in his palace grounds, without success."
+  },
+  "Verdigris roundhead": {
+   "badge": [
+    "Possibly poisonous",
+    "danger"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Grass, mulch and rotting wood in woods, parks and gardens"
+    ],
+    [
+     "Season",
+     "Spring to autumn, mostly July to October"
+    ],
+    [
+     "Used",
+     "Only for looking at"
+    ],
+    [
+     "Eating it",
+     "Sources disagree. Some call it edible, others inedible or poisonous, so it is best treated as poisonous."
+    ]
+   ],
+   "text": "Its Latin name means “covered in verdigris”, the blue-green crust on old copper. The color fades to yellow as it ages."
+  },
+  "Crimson waxcap": {
+   "badge": [
+    "Sources disagree",
+    "care"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Old, short grassland that has never been fertilized"
+    ],
+    [
+     "Season",
+     "August to November"
+    ],
+    [
+     "Used",
+     "A sign of healthy old grassland"
+    ],
+    [
+     "Eating it",
+     "Some books call it edible, but it has given people bad stomach upsets and it can collect cadmium, a toxic metal."
+    ]
+   ],
+   "text": "Waxcaps have been called the orchids of the fungus world. They may live in partnership with moss."
+  },
+  "Black morel": {
+   "badge": [
+    "Edible with care",
+    "care"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Under trees and hedges, and on bark mulch in parks and gardens"
+    ],
+    [
+     "Season",
+     "March to June"
+    ],
+    [
+     "Used",
+     "Highly prized in cooking, and good for drying"
+    ],
+    [
+     "Eating it",
+     "Never raw. Undercooked morels cause severe stomach pain and sickness. The deadly false morel looks similar."
+    ]
+   ],
+   "text": "Until 2012 black morels all over the world went by this name. It now belongs to a European one, first described from a fir wood in Sweden."
+  },
+  "Parasol": {
+   "badge": [
+    "Edible",
+    "good"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Pasture, road verges, dunes and clearings, sometimes in rings"
+    ],
+    [
+     "Season",
+     "July to November"
+    ],
+    [
+     "Used",
+     "The caps are breaded and fried like a cutlet in central and eastern Europe"
+    ],
+    [
+     "Eating it",
+     "It has poisonous lookalikes, among them the green-spored parasol and some white Amanitas."
+    ]
+   ],
+   "text": "The cap opens like an umbrella and can reach 25 cm (10 in) across. The Latin name “procera” means tall."
+  },
+  "Fly agaric": {
+   "badge": [
+    "Poisonous",
+    "danger"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Under birch, pine and spruce, joined to their roots"
+    ],
+    [
+     "Season",
+     "Summer and autumn"
+    ],
+    [
+     "Used",
+     "Once put in milk to kill flies. It also had a part in Siberian ceremonies"
+    ],
+    [
+     "Eating it",
+     "Its poisons, ibotenic acid and muscimol, act on the brain. Deaths are very rare."
+    ]
+   ],
+   "text": "It can make things look larger or smaller than they are, which may have inspired Alice’s Adventures in Wonderland."
+  },
+  "Liberty cap": {
+   "badge": [
+    "Psychoactive",
+    "danger"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Damp, acid pasture, where it feeds on dead grass roots. Not on dung"
+    ],
+    [
+     "Season",
+     "Late summer to early winter"
+    ],
+    [
+     "Used",
+     "Taken for its mind-altering effect. Its compound, psilocybin, is being studied as a treatment for depression"
+    ],
+    [
+     "Eating it",
+     "Not a food, and against the law in many countries. A man in Austria who picked a deadly webcap by mistake needed a new kidney."
+    ]
+   ],
+   "text": "Psilocybin could still be found in a dried museum specimen that was 115 years old."
+  },
+  "Red cage": {
+   "badge": [
+    "Possibly poisonous",
+    "danger"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Leaf litter, compost and bark mulch, mostly in parks and gardens"
+    ],
+    [
+     "Season",
+     "Summer in the north of its range, winter and spring in the south"
+    ],
+    [
+     "Used",
+     "None. In the former Yugoslavia it was called witch’s heart"
+    ],
+    [
+     "Eating it",
+     "Many books call it inedible or poisonous. The unopened “egg” is said to be eaten in places, but it can cause bad stomach upsets."
+    ]
+   ],
+   "text": "It smells of rotting meat, so flies come and carry off its spores. In 1560 the naturalist Conrad Gesner mistook it for a sea creature."
+  },
+  "Gassy webcap": {
+   "badge": [
+    "Poisonous",
+    "danger"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Conifer woods, often on poor soil"
+    ],
+    [
+     "Season",
+     "Late summer and autumn"
+    ],
+    [
+     "Used",
+     "None"
+    ],
+    [
+     "Eating it",
+     "Described as mildly poisonous, and it has deadly relatives."
+    ]
+   ],
+   "text": "Books compare its smell to pears when it is young and to goats when it is old. The smell can be strong enough to make sensitive people sick."
+  },
+  "Greencracked brittlegill": {
+   "badge": [
+    "Edible",
+    "good"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Under oak, beech, sweet chestnut and aspen"
+    ],
+    [
+     "Season",
+     "Summer to early autumn"
+    ],
+    [
+     "Used",
+     "Grilled or fried, and sold dried in Asia"
+    ],
+    [
+     "Eating it",
+     "One of the best of its family, but the deadly death cap is also green."
+    ]
+   ],
+   "text": "The green disappears as soon as it is cooked."
+  },
+  "Grey coral": {
+   "badge": [
+    "Edible, rarely eaten",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "On the ground under broadleaf and conifer trees, often beside paths"
+    ],
+    [
+     "Season",
+     "July to November"
+    ],
+    [
+     "Used",
+     "Now and then in cooking, or kept in oil"
+    ],
+    [
+     "Eating it",
+     "Reported to be edible, but there is little of it to eat."
+    ]
+   ],
+   "text": "Some turn purple. That is another fungus, a tiny parasite that lives on the coral and can take over almost every one in a wood."
+  },
+  "Sulphur tuft": {
+   "badge": [
+    "Poisonous",
+    "danger"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Dense clumps on stumps and dead wood"
+    ],
+    [
+     "Season",
+     "All year, most from June to November"
+    ],
+    [
+     "Used",
+     "Tried in forestry to hold back honey fungus, which kills trees"
+    ],
+    [
+     "Eating it",
+     "Very bitter. Vomiting and diarrhea begin five to ten hours after a meal. Deaths are very rare."
+    ]
+   ],
+   "text": "In Japan it is called “bitter kuritake”. The kuritake itself is the brick cap, which people there like to eat."
+  },
+  "Salmon salad": {
+   "badge": [
+    "Edible, bland",
+    "good"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "On soil over buried, rotting wood, often near conifers"
+    ],
+    [
+     "Season",
+     "Mostly late summer and autumn"
+    ],
+    [
+     "Used",
+     "In salads, pickled in vinegar, or candied"
+    ],
+    [
+     "Eating it",
+     "Edible, with very little taste. Old ones are tough and hard to digest."
+    ]
+   ],
+   "text": "It looks as if it grows from the soil, but the main part of the fungus lives in wood buried below."
+  },
+  "Shaggy inkcap": {
+   "badge": [
+    "Edible when young",
+    "good"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Lawns, road verges, gravel tracks and meadows, often in groups"
+    ],
+    [
+     "Season",
+     "April to November, most after rain"
+    ],
+    [
+     "Used",
+     "Soups and risotto, soon after picking"
+    ],
+    [
+     "Eating it",
+     "Only young, white ones, cooked within an hour or two. Some of its relatives are poisonous."
+    ]
+   ],
+   "text": "It dissolves itself. Within hours of dropping its spores or being picked, the cap melts into black ink."
+  },
+  "Saffron milkcap": {
+   "badge": [
+    "Edible",
+    "good"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Pine woods on acid soil"
+    ],
+    [
+     "Season",
+     "August to October"
+    ],
+    [
+     "Used",
+     "Fried in Spain, grilled in Cyprus, salted in Russia"
+    ],
+    [
+     "Eating it",
+     "Mild or slightly bitter. Eating a lot can turn urine orange or red."
+    ]
+   ],
+   "text": "A Roman wall painting from Herculaneum may show this mushroom. If so, it is one of the oldest pictures of a fungus."
+  },
+  "Amethyst deceiver": {
+   "badge": [
+    "Edible with care",
+    "care"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Leaf litter in woods, above all under beech"
+    ],
+    [
+     "Season",
+     "June to December"
+    ],
+    [
+     "Used",
+     "The caps are eaten, but they are not prized"
+    ],
+    [
+     "Eating it",
+     "It takes up arsenic, so ones from polluted ground can be harmful."
+    ]
+   ],
+   "text": "The violet fades with age and weather, so an old one looks like quite a different mushroom. That is why it is called a deceiver."
+  },
+  "Purple rustgill": {
+   "badge": [
+    "Psychoactive",
+    "danger"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Clusters on stumps, dead wood and heaps of wood chips"
+    ],
+    [
+     "Season",
+     "June to September in Germany"
+    ],
+    [
+     "Used",
+     "None as food. Chemists have studied its psilocybin"
+    ],
+    [
+     "Eating it",
+     "Not a food. It contains psilocybin."
+    ]
+   ],
+   "text": "It comes from the far south, from Chile and Australia. In 1983 it turned up on heaps of bark and wood chips at a fiberboard plant in northern East Germany."
+  },
+  "Horn of plenty": {
+   "badge": [
+    "Edible",
+    "good"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Moss and leaf litter under beech and oak"
+    ],
+    [
+     "Season",
+     "June to November in Europe"
+    ],
+    [
+     "Used",
+     "Fresh, or dried and crumbled as a seasoning that tastes of truffle"
+    ],
+    [
+     "Eating it",
+     "Edible, and it tastes much better than it looks."
+    ]
+   ],
+   "text": "Also called the trumpet of death. It is so dark that people say searching for it is like looking for black holes in the ground."
+  },
+  "Meadow coral": {
+   "badge": [
+    "Edible, rarely eaten",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Old grassland and lawns that are not fertilized"
+    ],
+    [
+     "Season",
+     "June to November"
+    ],
+    [
+     "Used",
+     "Counting it and its relatives shows how good an old meadow is"
+    ],
+    [
+     "Eating it",
+     "Reported to be edible, but it is bitter, tiny and too scarce to pick."
+    ]
+   ],
+   "text": "It was first described in 1774, and scientists still suspect that several species share the name."
+  },
+  "Aniseed funnel": {
+   "badge": [
+    "Edible with care",
+    "care"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Leaf litter, mainly under beech in Europe"
+    ],
+    [
+     "Season",
+     "July to December"
+    ],
+    [
+     "Used",
+     "Dried caps are used as a spice"
+    ],
+    [
+     "Eating it",
+     "Only fresh blue-green ones. Faded ones are easy to confuse with poisonous pale funnels."
+    ]
+   ],
+   "text": "You can often smell it before you see it. The scent comes mostly from anisaldehyde, which is also found in anise."
+  },
+  "Larch bolete": {
+   "badge": [
+    "Edible with care",
+    "care"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Only under larch trees"
+    ],
+    [
+     "Season",
+     "July to November"
+    ],
+    [
+     "Used",
+     "Eaten, though it is not among the best boletes"
+    ],
+    [
+     "Eating it",
+     "The slimy skin has to come off, and it needs thorough cooking. It still upsets some stomachs."
+    ]
+   ],
+   "text": "Its gold comes from at least eleven yellow, orange and red pigments. It often stands in rows or arcs of ten or more."
+  },
+  "Lacquered bracket": {
+   "badge": [
+    "Not a food",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Stumps and the bases of old oaks, maples and plum trees"
+    ],
+    [
+     "Season",
+     "Sheds spores in summer and early autumn, and lasts for months"
+    ],
+    [
+     "Used",
+     "Bitter teas and extracts, as in East Asian medicine"
+    ],
+    [
+     "Eating it",
+     "Too hard to eat. Studies found no good evidence that it helps the heart or diabetes, and it can interact with medicines."
+    ]
+   ],
+   "text": "It is often sold as reishi, but the reishi of East Asia is a different species. When scientists tested products by DNA, not one ready-made reishi product contained this one."
+  },
+  "Banded mottlegill": {
+   "badge": [
+    "Psychoactive",
+    "danger"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Compost, manured ground and rich lawns"
+    ],
+    [
+     "Season",
+     "Spring to autumn, most after rain"
+    ],
+    [
+     "Used",
+     "None as food"
+    ],
+    [
+     "Eating it",
+     "Not a food. It contains psilocybin, which is against the law in many countries."
+    ]
+   ],
+   "text": "In the early 1900s it was known as the weed Panaeolus. It came up in beds of farmed mushrooms, and growers had to pull it out."
+  },
+  "Field blewit": {
+   "badge": [
+    "Edible when cooked",
+    "good"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Grassland on chalk or limestone, often in rings"
+    ],
+    [
+     "Season",
+     "September to December"
+    ],
+    [
+     "Used",
+     "Fried in butter, in cream sauce or in an omelet"
+    ],
+    [
+     "Eating it",
+     "Must be well cooked, never raw. Fly larvae like it too, so it does not keep."
+    ]
+   ],
+   "text": "It can grow in large rings, which slowly widen in the grass. The Latin name “personata” means disguised."
+  },
+  "Oyster mushroom": {
+   "badge": [
+    "Edible",
+    "good"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Shelves on dead and dying broadleaf trees, above all beech"
+    ],
+    [
+     "Season",
+     "Most of the year, above all summer to early winter"
+    ],
+    [
+     "Used",
+     "Farmed around the world. Also tried for bricks, for leather and for cleaning oily soil"
+    ],
+    [
+     "Eating it",
+     "Edible. Old ones turn tough and sharp, and some similar mushrooms are poisonous."
+    ]
+   ],
+   "text": "It hunts. Its threads kill and digest tiny worms for extra food. People began to farm it in Germany during the First World War."
+  },
+  "Parrot waxcap": {
+   "badge": [
+    "Sources disagree",
+    "care"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Grassland that is not fertilized, and old lawns"
+    ],
+    [
+     "Season",
+     "August to November"
+    ],
+    [
+     "Used",
+     "A sign of healthy old grassland"
+    ],
+    [
+     "Eating it",
+     "Some books say edible, others inedible, and it is not certain that waxcaps are safe."
+    ]
+   ],
+   "text": "It starts out parrot green and turns yellow or pink with age. The top of the stem stays green the longest."
+  },
+  "The sickener": {
+   "badge": [
+    "Poisonous",
+    "danger"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Damp, mossy conifer woods, most often under pine"
+    ],
+    [
+     "Season",
+     "August to October"
+    ],
+    [
+     "Used",
+     "Once pickled in Russia and eastern Europe after boiling. In parts of Hungary and Slovakia the red skin was a spice"
+    ],
+    [
+     "Eating it",
+     "Vomiting, cramps and diarrhea within half an hour to three hours. Most people recover without treatment."
+    ]
+   ],
+   "text": "Red squirrels eat it and seem to come to no harm."
+  },
+  "Barometer earthstar": {
+   "badge": [
+    "Not eaten",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Sandy, open ground near oak and pine"
+    ],
+    [
+     "Season",
+     "Autumn, and dry ones last for years"
+    ],
+    [
+     "Used",
+     "The spore dust is used in Chinese medicine to stop bleeding"
+    ],
+    [
+     "Eating it",
+     "Too tough to be a food in Europe and America. Close relatives are eaten in parts of Asia."
+    ]
+   ],
+   "text": "It reads the weather. The rays open when the air is damp and close when it is dry, and a dry one can roll away in the wind, scattering spores."
+  },
+  "Pig’s ear": {
+   "badge": [
+    "Edible with care",
+    "care"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Old, mossy forests of spruce, fir and beech"
+    ],
+    [
+     "Season",
+     "July to October, later on the US West Coast"
+    ],
+    [
+     "Used",
+     "Cooked with meat. Prized by Sherpa and Zapotec cooks"
+    ],
+    [
+     "Eating it",
+     "It upsets some stomachs. It is rare in much of Europe and has died out in Britain, so it is best left standing."
+    ]
+   ],
+   "text": "The Sherpa name for it means “mother-in-law”, after its imposing shape."
+  },
+  "Velvet shank": {
+   "badge": [
+    "Edible with care",
+    "care"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Clusters on dead elm, ash, beech and oak"
+    ],
+    [
+     "Season",
+     "October to March, even in snow"
+    ],
+    [
+     "Used",
+     "The caps are cooked, or dried and ground"
+    ],
+    [
+     "Eating it",
+     "Always cooked, without the tough stems. The deadly funeral bell looks similar and also grows on wood."
+    ]
+   ],
+   "text": "The long white enoki in shops is a close relative that is grown in the dark. Velvet shanks once flew on a space shuttle, where they grew in every direction."
+  },
+  "Bloodstained fibrecap": {
+   "badge": [
+    "Psychoactive",
+    "danger"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Damp ground under hazel, beech and other broadleaf trees in Europe"
+    ],
+    [
+     "Season",
+     "Autumn, sometimes from August"
+    ],
+    [
+     "Used",
+     "None as food"
+    ],
+    [
+     "Eating it",
+     "Not a food. It contains psilocybin, and many fibrecaps that look like it contain the poison muscarine."
+    ]
+   ],
+   "text": "Its flesh turns pink where it is damaged, and “haemacta” comes from the Greek word for blood. In 1985 chemists found psilocybin in it for the first time."
+  },
+  "Yellow fan": {
+   "badge": [
+    "Not eaten",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Needle litter and moss under conifers, sometimes in rings"
+    ],
+    [
+     "Season",
+     "Summer and autumn"
+    ],
+    [
+     "Used",
+     "None. It is protected in Slovakia"
+    ],
+    [
+     "Eating it",
+     "Sources disagree. It is called inedible, unknown, or edible but tough."
+    ]
+   ],
+   "text": "When it is hurt it gives off a smell that drives away springtails, tiny animals that would like to eat it."
+  },
+  "Red-cracking bolete": {
+   "badge": [
+    "Edible, bland",
+    "good"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Broadleaf and conifer woods, often under beech"
+    ],
+    [
+     "Season",
+     "August to November"
+    ],
+    [
+     "Used",
+     "Young ones are dried"
+    ],
+    [
+     "Eating it",
+     "Needs thorough cooking. It is soft, slimy and has little taste."
+    ]
+   ],
+   "text": "The Latin name comes from Greek words for gold and innards, after the yellow flesh. Despite the English name, most caps never crack."
+  },
+  "Death cap": {
+   "badge": [
+    "Deadly poisonous",
+    "danger"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Under oak, beech, chestnut and other trees, joined to their roots"
+    ],
+    [
+     "Season",
+     "July to November"
+    ],
+    [
+     "Used",
+     "Its poison is being tested as part of new cancer drugs"
+    ],
+    [
+     "Eating it",
+     "Half a cap can kill an adult. Cooking, freezing and drying do not help, and the first signs often come only 6 to 12 hours later."
+    ]
+   ],
+   "text": "It causes more than nine in ten deaths from mushroom poisoning in Europe. It may have killed the Roman emperor Claudius."
+  },
+  "Blackening waxcap": {
+   "badge": [
+    "Possibly poisonous",
+    "danger"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Grassland, dunes and road verges, and conifer woods in North America"
+    ],
+    [
+     "Season",
+     "July to November"
+    ],
+    [
+     "Used",
+     "None"
+    ],
+    [
+     "Eating it",
+     "Sources disagree. Some guides call it edible, but poisonings have been reported."
+    ]
+   ],
+   "text": "Every part turns black with age or when touched, and it can stand for weeks like that. DNA suggests that at least eleven species share this name."
+  },
+  "Wrinkled cortinarius": {
+   "badge": [
+    "Edible with care",
+    "care"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Conifer and beech woods, and among heather and bilberry"
+    ],
+    [
+     "Season",
+     "August to November"
+    ],
+    [
+     "Used",
+     "Sold at markets in Finland, and dried for soups and stews"
+    ],
+    [
+     "Eating it",
+     "Good to eat, but it collects mercury and radioactive cesium, and other webcaps can be deadly."
+    ]
+   ],
+   "text": "The Finnish name means “granny’s nightcap”."
+  },
+  "Candlesnuff fungus": {
+   "badge": [
+    "Not eaten",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Stumps and fallen branches of broadleaf trees"
+    ],
+    [
+     "Season",
+     "All year"
+    ],
+    [
+     "Used",
+     "None, though its compounds have been studied in laboratories"
+    ],
+    [
+     "Eating it",
+     "Not poisonous as far as is known, but too small and tough to eat."
+    ]
+   ],
+   "text": "It really does glow. The fungus gives off a faint, steady light that can be seen only in deep darkness."
+  },
+  "Willow shield": {
+   "badge": [
+    "Psychoactive",
+    "danger"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Dead wood of willow, alder, beech and other broadleaf trees"
+    ],
+    [
+     "Season",
+     "Early summer to late autumn"
+    ],
+    [
+     "Used",
+     "None as food"
+    ],
+    [
+     "Eating it",
+     "Some books list it as edible, but it contains psilocybin."
+    ]
+   ],
+   "text": "Shield is a translation. The Latin name “Pluteus” means a protective fence or screen."
+  },
+  "Devil’s bolete": {
+   "badge": [
+    "Poisonous",
+    "danger"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Chalky soil under beech and oak, mostly in southern Europe"
+    ],
+    [
+     "Season",
+     "Late summer and early autumn"
+    ],
+    [
+     "Used",
+     "None. It is said to have been eaten in places after long boiling, but this is unproven"
+    ],
+    [
+     "Eating it",
+     "Worst when raw, with violent vomiting and bloody diarrhea for up to six hours."
+    ]
+   ],
+   "text": "The man who named it after Satan, Harald Lenz, said that he felt ill just from being near it while he wrote his description."
+  },
+  "Rosy bonnet": {
+   "badge": [
+    "Poisonous",
+    "danger"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Leaf litter under beech, and in conifer woods"
+    ],
+    [
+     "Season",
+     "August to November"
+    ],
+    [
+     "Used",
+     "None"
+    ],
+    [
+     "Eating it",
+     "It contains a little muscarine, a nerve poison, so it counts as potentially poisonous."
+    ]
+   ],
+   "text": "Its pink comes from two unusual pigments. Compounds much like them are known from sea sponges. It is also reported to glow a weak green in the dark."
+  },
+  "Butter waxcap": {
+   "badge": [
+    "Not eaten",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Old meadows, lawns and churchyards that are not fertilized"
+    ],
+    [
+     "Season",
+     "August to November"
+    ],
+    [
+     "Used",
+     "A sign of healthy old grassland"
+    ],
+    [
+     "Eating it",
+     "Too small to be worth eating, and little is written about whether it is safe."
+    ]
+   ],
+   "text": "The cap is rarely wider than 3 cm (1¼ in). Both its names come from its buttery, waxy surface."
+  },
+  "Golden chanterelle": {
+   "badge": [
+    "Edible",
+    "good"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Wet, mossy conifer woods, often on lime-rich soil"
+    ],
+    [
+     "Season",
+     "Summer and autumn"
+    ],
+    [
+     "Used",
+     "Cooked like other chanterelles. A Swedish guide gives its taste five stars"
+    ],
+    [
+     "Eating it",
+     "Edible, and easy to confuse with the trumpet chanterelle, which is edible too."
+    ]
+   ],
+   "text": "It grows in large colonies, but the brown caps hide well in the moss. Only the stems and undersides are gold."
+  },
+  "Shingled hedgehog": {
+   "badge": [
+    "Edible with care",
+    "care"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Under spruce and fir, often in hills and mountains"
+    ],
+    [
+     "Season",
+     "August to October"
+    ],
+    [
+     "Used",
+     "Pickled or dried. Ground to flour in Bulgaria, made into tea in Korea"
+    ],
+    [
+     "Eating it",
+     "Often bitter, and it upsets some stomachs. Boiling takes away some of the bitterness."
+    ]
+   ],
+   "text": "In Norway, old ones are boiled to dye wool blue-green."
+  },
+  "Common inkcap": {
+   "badge": [
+    "Poisonous with alcohol",
+    "danger"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Beside stumps and buried wood, in parks, gardens and verges"
+    ],
+    [
+     "Season",
+     "May to November"
+    ],
+    [
+     "Used",
+     "Its black liquid was once used as ink. It has also been given to treat alcoholism"
+    ],
+    [
+     "Eating it",
+     "Edible when young, but not with alcohol. Even a drink three days before or after can make you ill."
+    ]
+   ],
+   "text": "It is strong enough to push up through asphalt, and even tennis courts."
+  },
+  "Plums and custard": {
+   "badge": [
+    "Not worth eating",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Stumps and buried roots of spruce and pine"
+    ],
+    [
+     "Season",
+     "June to November"
+    ],
+    [
+     "Used",
+     "None"
+    ],
+    [
+     "Eating it",
+     "Bitter, and said to taste of rotting wood."
+    ]
+   ],
+   "text": "Named for its plum-red cap and custard-yellow gills. The spores are white all the same."
+  },
+  "Bloody brittlegill": {
+   "badge": [
+    "Inedible",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Pine woods on sandy soil"
+    ],
+    [
+     "Season",
+     "July to October"
+    ],
+    [
+     "Used",
+     "None"
+    ],
+    [
+     "Eating it",
+     "Burning hot to the taste. Many red relatives cause stomach upsets."
+    ]
+   ],
+   "text": "Its Latin names, old and new, all come from “sanguis”, which means blood."
+  },
+  "Woolly milkcap": {
+   "badge": [
+    "Poisonous when raw",
+    "danger"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Under birch, on damp, acid ground"
+    ],
+    [
+     "Season",
+     "August to October"
+    ],
+    [
+     "Used",
+     "Picked for sale in Finland, and eaten in Russia, after boiling, soaking in brine or pickling"
+    ],
+    [
+     "Eating it",
+     "Vomiting and severe diarrhea if it is not prepared with great care. Many experts say to treat it as poisonous."
+    ]
+   ],
+   "text": "The Latin name means “causing colic”. Raw, it is said to burn worse than cayenne pepper."
+  },
+  "Shaggy scalycap": {
+   "badge": [
+    "Possibly poisonous",
+    "danger"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Clusters at the foot of old broadleaf trees, sometimes on spruce"
+    ],
+    [
+     "Season",
+     "August to November"
+    ],
+    [
+     "Used",
+     "None"
+    ],
+    [
+     "Eating it",
+     "It was once thought edible. It has caused vomiting and diarrhea, above all together with alcohol."
+    ]
+   ],
+   "text": "Red squirrels rely on it for food. Chemists have found two compounds in it that slow an enzyme involved in gout."
+  },
+  "Brick cap": {
+   "badge": [
+    "Sources disagree",
+    "care"
+   ],
+   "rows": [
+    [
+     "Grows",
+     "Clusters on stumps and roots of oak and other broadleaf trees"
+    ],
+    [
+     "Season",
+     "July to October, later in the eastern US"
+    ],
+    [
+     "Used",
+     "A popular food in Japan, where it is called kuritake"
+    ],
+    [
+     "Eating it",
+     "Eaten in Japan and the US, but most European books call it inedible or even poisonous. The deadly funeral bell looks similar."
+    ]
+   ],
+   "text": "Its Latin name means “like brick”. One writer has pointed out that bricks come in many colors, so this does not say much."
+  }
+ }
+}

@@ -1,0 +1,69 @@
+/* Lettering. "Theme clock" and "Theme italic" are the fonts named in theme.json. */
+.bar h1, .set h1, .done-card h2, .sheet h2, .panel h2, .big-time, .digits, .sum h3, .set h3 { font-family: 'Theme clock', Georgia, serif; font-weight: 400; }
+.quote, .done-card p, .panel .who p, .set .sub { font-family: 'Theme italic', Georgia, serif; font-weight: 500; }
+.bar h1 { font-size: 20px; }
+.set h1 { font-size: 27px; }
+.sheet h2 { font-size: 20px; }
+.panel h2 { font-size: 25px; line-height: 1.12; }
+.panel .who p { font-size: 18px; }
+.set .sub { font-size: 17px; }
+.sum h3, .set h3 { font-size: 16px; color: var(--soft); }
+.panel .facts h3 { font: 400 17px/1.2 'Theme clock', Georgia, serif; }
+
+/* ---- Home: while you focus, the clock moves up into the steam, over one large cup. ----
+   --digits is the size of the clock and --cup the size of the picture of the cup, as in home.js. */
+@property --clock-y { syntax: '<length>'; inherits: true; initial-value: 0px; }
+#home {
+  --digits: clamp(96px, 11.1vw, 200px);
+  --cup: calc(.3472 * min(100vw, 100vh));
+  --up: calc(32px + 1.6vh + .5 * var(--digits));
+  --cup-y: calc(var(--up) + .43 * var(--digits) + 10px + .4 * var(--cup));
+}
+#home-ui { --clock-y: 34.1vh; transition: --clock-y .9s cubic-bezier(.3,.7,.2,1); }
+#home:has(#live:not([hidden])) #home-ui { --clock-y: var(--up); }
+.clock-area { top: var(--clock-y); }
+.under { top: calc(var(--clock-y) + clamp(48px, 5.5vw, 95px)); }
+#home:has(#live:not([hidden])) .under { top: calc(var(--cup-y) + .4 * var(--cup) - 4px); gap: 9px; }
+#live { top: var(--cup-y); animation: fade 1.6s; }
+.digits .colon { transform: translateY(-.06em); }
+
+/* The steam is the last two pictures of the background. It rises for a few seconds when a
+   session starts, and then hangs still, so that nothing keeps drawing. */
+#home-back .backdrop i:nth-child(n+3) {
+  inset: auto; left: 50%; top: calc(var(--cup-y) - .1 * var(--cup)); width: calc(1.12 * var(--cup)); height: calc(1.54 * var(--cup));
+  display: none; transform: translate(-50%, -100%); transform-origin: 50% 100%;
+}
+#home:has(#live:not([hidden])) #home-back .backdrop i:nth-child(3) { display: block; animation: steam-off 11s .5s cubic-bezier(.3,.1,.5,1) both; }
+#home:has(#live:not([hidden])) #home-back .backdrop i:nth-child(4) { display: block; animation: steam-on 14s 4s cubic-bezier(.2,.4,.3,1) backwards; }
+@keyframes steam-off { from { opacity: 0; transform: translate(-50%, -94%) scaleY(.7); } 35% { opacity: .9; } to { opacity: 0; transform: translate(-51%, -104%) scaleY(1.08); } }
+@keyframes steam-on { from { opacity: 0; transform: translate(-49%, -93%) scaleY(.8); } to { transform: translate(-50%, -100%); } }
+
+/* The line shown at the start sits beside the cup. */
+.quote { left: calc(50% + .58 * var(--cup)); right: 3vw; top: calc(var(--cup-y) - .32 * var(--cup)); max-width: 270px; text-align: left; font-size: clamp(18px, 1.75vw, 23px); line-height: 1.3; text-wrap: balance; color: var(--soft); animation-delay: .8s; animation-fill-mode: both; }
+
+/* ---- Finished card: the full cup, large. ---- */
+.done-card .piece { width: clamp(120px, 40vh - 130px, 230px) !important; height: auto !important; }
+.done-card h2 { font-size: 27px; line-height: 1.1; }
+.done-card p { font-size: 19px; line-height: 1.25; margin-top: -4px; }
+@media (max-height: 680px) { .done-card { top: 38px; padding: 14px 24px; gap: 8px; } .done-card textarea { height: 54px; } }
+
+/* ---- Tags: the branches show through. ---- */
+.overlay { backdrop-filter: blur(3px); }
+.tag-pill { box-shadow: inset 0 0 0 1px rgba(var(--ink), .1); }
+
+/* Small windows have no empty corner for a branch behind the summary. */
+@media (max-width: 900px), (max-height: 700px) { #summary .backdrop i { display: none; } }
+
+/* ---- Two old plates of the plants beside the clock (see plates.js). They step aside while you focus. ----
+   Plants are taller than mushrooms, so the pictures get more of the card.
+   "#plates" keeps this away from the small plates in the theme list. */
+#plates .plate { --w: clamp(140px, 17.6vw, 262px); height: calc(1.5 * var(--w)); top: clamp(44px, 9.4vh, 120px); background: rgba(16,24,19,.42); border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(var(--ink),.34), inset 0 0 0 5px rgba(16,24,19,.5), inset 0 0 0 6px rgba(var(--ink),.13); }
+#plates .plate.over { box-shadow: inset 0 0 0 1px rgba(var(--ink),.7), inset 0 0 0 5px rgba(16,24,19,.5), inset 0 0 0 6px rgba(var(--ink),.24); }
+#plates .plate img { left: 9cqw; top: 14cqw; width: 82cqw; height: 105cqw; }
+#plates .plate-second { top: 123cqw; font-family: 'Theme italic', Georgia, serif; font-weight: 500; font-size: max(13px, 8.2cqw); }
+#plates .plate-name { top: 134.5cqw; font-family: 'Theme clock', Georgia, serif; font-size: max(9px, 5cqw); letter-spacing: .09em; opacity: .8; }
+#plates .plate .plate-no { top: 4.4cqw; right: 7cqw; font-family: 'Theme italic', Georgia, serif; font-weight: 500; font-size: max(11px, 6cqw); opacity: .65; }
+#plates { transition: opacity .8s; }
+#home:has(#live:not([hidden])) #plates { opacity: 0; }
+#home:has(#live:not([hidden])) .plate { pointer-events: none; visibility: hidden; transition: visibility 0s .8s; }

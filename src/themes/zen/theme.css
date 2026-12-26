@@ -1,0 +1,29 @@
+/* Brush lettering for the clock and the titles. "Theme clock" is the clock font named in theme.json. */
+.bar h1, .set h1, .done-card h2, .sheet h2, .panel h2, .big-time { font-family: 'Theme clock', var(--font); font-weight: 400; }
+.bar h1, .set h1, .done-card h2, .sheet h2, .panel h2, .quote { letter-spacing: -.07em; word-spacing: .1em; }
+.bar h1 { font-size: 20px; }
+.set h1 { font-size: 27px; }
+.done-card h2 { font-size: 26px; }
+.sheet h2 { font-size: 20px; }
+.panel h2 { font-size: 24px; }
+.quote { font-family: 'Theme clock', var(--font); font-weight: 400; }
+
+/* The clock sits inside the circle that is painted while you focus. */
+.digits { font-weight: 400; font-size: clamp(80px, min(9.6vw, 13vh), 190px); }
+.digits span { display: flex; justify-content: center; }
+.digits .colon { width: .32em; }
+
+/* Given-up sessions are pale on this paper, so their text turns dark. */
+.block.sad { color: var(--text); }
+.block.sad span, .block.sad p { color: color-mix(in srgb, var(--c) 45%, #1d1a17); }
+
+.glass { box-shadow: inset 0 0 0 1px rgba(var(--ink), .1), 0 12px 34px rgba(60, 44, 24, .2); }
+
+/* The chosen tag is solid ink, so its text is paper-colored. */
+.tag-pill.on, .tag-pill.on small { color: #f6eedd; }
+.under { gap: 9px; }
+
+/* The koan or lesson under a circle, in the same lettering, with a quiet word above it for its kind. */
+.facts { padding-top: 16px; }
+.facts .badge { padding: 0; background: none; box-shadow: none; color: var(--mid); font-weight: 650; }
+.facts blockquote { font: 400 17.5px/1.55 'Theme clock', var(--font); letter-spacing: -.07em; word-spacing: .12em; }

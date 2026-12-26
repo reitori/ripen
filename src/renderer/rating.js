@@ -1,0 +1,149 @@
+// The logbook above the timer. It reads down to the day on show, where each kind
+// of session is rated from 1 to 10 and a note says why the day was good or not.
+// The days before it stand above, the oldest at the top, as in a book. So the
+// timer, just below, is always one swipe away from today.
+import { cmd, h, icon, roundButton, toast } from './ui.js';
+import { app, tagOf } from './state.js';
+import { listLook, pieceImg } from './pieces.js';
+import { backdrop, many } from './theme.js';
+import { goalsBox } from './goals.js';
+import { addDays, dayName, dayStart, fmtDur, period, shiftPeriod, shortDate, weekStartOf } from '../shared/stats.js';
+import { byDay, dayKey, dayTime, dayToRate, fmtMean, toRate } from '../shared/ratings.js';
+
+const SCALE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const PAGE = 30; // days that are read back at a time
+const PEEK = 58; // px of the day before that stay in sight above the day on show
+let anchor = Date.now();
+let shown = PAGE;
+let draft = { day: null, text: '', saved: '' };
+let key = '';
+
+export function openRating() { anchor = dayToRate(app.s.sessions, app.s.ratings, Date.now()); shown = PAGE; key = ''; }
+/** Open the logbook on the day of `t`, from another page. */
+export function openDay(t, go) { go('rating'); anchor = t; drawRating(go); }
+export function saveDayNote() {
+  if (!draft.day || draft.text === draft.saved) return;
+  draft.saved = draft.text;
+  cmd('dayNote', { day: draft.day, note: draft.text });
+}
+
+const dot = (id) => h('i', { class: 'dot', style: { background: tagOf(id).color } });
+const longDay = (t) => `${dayName(t)}, ${shortDate(t)}`;
+
+// ---- One day ----------------------------------------------------------------
+/** Ten steps, filled up to the score. The same step again takes the score away. */
+function scale(day, tag, score) {
+  const rate = (n) => cmd('rate', { day, tagId: tag.id, score: n });
+  const keys = (e) => {
+    const n = { ArrowRight: Math.min(10, (score || 0) + 1), ArrowLeft: Math.max(1, (score || 2) - 1), Backspace: null, 0: 10 }[e.key] ?? (/^[1-9]$/.test(e.key) ? +e.key : undefined);
+    if (e.key !== 'Backspace' && n === undefined) return;
+    e.preventDefault();
+    if (n !== score) rate(e.key === 'Backspace' ? null : n);
+  };
+  return h('div', { class: 'scale', role: 'radiogroup', 'aria-label': `Rating for ${tag.name}`, 'data-tag': tag.id ?? '', style: { '--c': tag.color }, onkeydown: keys },
+    SCALE.map((n) => h('button', { role: 'radio', 'aria-checked': String(n === score), tabindex: n === (score || 1) ? '0' : '-1', class: n < score ? 'in' : n === score ? 'in on' : '', onclick: () => rate(n === score ? null : n) }, n)));
+}
+function piecesOf(sessions) {
+  const list = [...sessions].sort((a, b) => (a.status === 'done' ? 0 : 1) - (b.status === 'done' ? 0 : 1));
+  return h('span', { class: 'mini-pieces' }, list.slice(0, 6).map((s) => pieceImg(s.status, 18, listLook(s))), list.length > 6 && h('em', {}, `+${list.length - 6}`));
+}
+/** The tasks that were finished on each day. They stay here after they are cleared from the list. */
+function tasksByDay() {
+  const days = new Map();
+  for (const t of app.s.tasks) if (t.done && !t.goal) { const k = dayKey(t.done); if (!days.has(k)) days.set(k, []); days.get(k).push(t); }
+  for (const list of days.values()) list.sort((a, b) => a.done - b.done);
+  return days;
+}
+async function forget(id) { if (await cmd('deleteTasks', [id])) toast('Task deleted', '', () => cmd('restoreTasks', [id])); }
+const doneTasks = (list) => [h('h3', {}, 'Tasks Finished'), h('div', { class: 'card did' }, list.map((t) => h('div', {}, icon('check', 13), h('span', {}, t.text), h('button', { 'aria-label': 'Delete', title: 'Delete', onclick: () => forget(t.id) }, icon('close', 12)))))];
+
+function dayPage(p, days, did, show) {
+  const day = dayKey(p.start);
+  const today = dayStart(Date.now());
+  const mine = days.get(day);
+  const rows = toRate(app.s.sessions, mine?.scores, p.start, p.end);
+  const isToday = p.start === today;
+  if (draft.day !== day) { saveDayNote(); draft = { day, text: mine?.note || '', saved: mine?.note || '' }; } else if (draft.text === draft.saved) draft.text = draft.saved = mine?.note || '';
+  const rated = mine?.scores.size || 0;
+  const first = weekStartOf(p.start, app.s.settings.weekStart);
+  const week = Array.from({ length: 7 }, (_, i) => addDays(first, i));
+  return h('div', { class: 'rate' },
+    h('section', { class: 'ask' }, h('h2', {}, `How was your focus ${isToday ? 'today' : `on ${longDay(p.start)}`}?`),
+      rows.length > 0 && h('p', { class: 'empty' }, '1 is scattered and 10 is your very best. Click a number again to clear it.'),
+      rows.length ? rows.map((r) => {
+        const tag = tagOf(r.tagId);
+        return h('div', { class: 'card rate-row' }, h('div', { class: 'line' }, h('b', {}, dot(r.tagId), tag.name), r.sec > 0 && h('small', {}, fmtDur(r.sec, ' ')), piecesOf(r.sessions)), scale(day, tag, mine?.scores.get(r.tagId)));
+      }) : h('div', { class: 'card' }, h('p', { class: 'empty center' }, isToday ? 'Finish a session today and you can rate it here.' : `No ${many()} grew on this day, so there is nothing to rate.`)),
+      did.has(day) && doneTasks(did.get(day))),
+    h('section', { class: 'beside' },
+      h('div', { class: 'card day-score' }, h('span', { class: 'label' }, 'Day Score'), rated ? h('strong', {}, fmtMean(mine.mean), h('small', {}, 'of 10')) : h('strong', { class: 'none' }, 'Not rated yet'),
+        h('p', { class: 'empty' }, !rated ? 'The average of your ratings for the day.' : rated < rows.length ? `${rated} of ${rows.length} rated so far` : `The average of ${rated} rating${rated === 1 ? '' : 's'}`)),
+      h('label', { class: 'card day-note' }, h('b', {}, 'What made it a good day, or not?'),
+        h('textarea', { id: 'day-note', maxlength: 4000, placeholder: 'For example: slept well, phone in another room.', value: draft.text, oninput: (e) => { draft.text = e.target.value; }, onchange: saveDayNote })),
+      h('div', { class: 'card' }, h('div', { class: 'week' }, week.map((d) => {
+        const it = days.get(dayKey(d));
+        const did = toRate(app.s.sessions, null, d, addDays(d, 1)).length > 0;
+        const state = it?.mean ? `rated ${fmtMean(it.mean)}` : did ? 'not rated yet' : 'no sessions';
+        return h('button', { class: `${d === p.start ? 'on' : ''}${it?.mean ? '' : did ? ' open' : ' none'}`, disabled: d > today, title: `${longDay(d)}: ${state}`, 'aria-label': `${longDay(d)}: ${state}`, onclick: () => show(d) },
+          h('small', {}, dayName(d)), h('b', {}, it?.mean ? fmtMean(it.mean) : ''));
+      })))));
+}
+
+// ---- The days before ----------------------------------------------------------
+function entry(d, sec, did, show) {
+  return h('button', { class: 'entry', title: 'Open this day', onclick: () => show(d.start) },
+    h('span', { class: 'date' }, h('small', {}, dayName(d.start)), h('b', {}, new Date(d.start).getDate())),
+    h('span', { class: 'grow' }, d.note && h('p', {}, d.note),
+      h('span', { class: 'scores' }, [...d.scores].sort((a, b) => b[1] - a[1]).map(([id, n]) => h('span', {}, dot(id), tagOf(id).name, h('b', {}, n))), sec > 0 && h('small', {}, `${fmtDur(sec, ' ')} of focus`)),
+      did && h('span', { class: 'scores ticks' }, did.map((t) => h('span', {}, icon('check', 10), t.text)))),
+    h('strong', {}, d.mean !== null && fmtMean(d.mean)));
+}
+/** Every day before `until` that has a rating, a note or a finished task, month by month. */
+function before(days, did, until, show, more) {
+  const all = [...days.values()].filter((d) => d.start < until && (d.mean !== null || d.note || did.has(d.day))).sort((a, b) => a.start - b.start);
+  if (!all.length) return null;
+  const list = all.slice(-shown);
+  const sec = new Map();
+  for (const s of app.s.sessions) if (s.start >= list[0].start && s.start < until) { const k = dayKey(s.start); sec.set(k, (sec.get(k) || 0) + s.focusSec); }
+  const months = [];
+  for (const d of list) {
+    const { start, label } = period('M', d.start);
+    if (months.at(-1)?.start !== start) months.push({ start, label, days: [] });
+    months.at(-1).days.push(d);
+  }
+  return h('section', { class: 'log', 'aria-label': 'Earlier days' }, all.length > list.length && h('button', { class: 'wide', onclick: more }, 'Show Earlier Days'),
+    months.map((m) => [h('h3', {}, m.label), h('div', { class: 'card' }, m.days.map((d) => entry(d, sec.get(d.day), did.get(d.day), show)))]));
+}
+
+export function drawRating(go) {
+  const root = document.getElementById('rating');
+  const p = period('D', anchor);
+  const show = (t) => { saveDayNote(); anchor = t; drawRating(go); };
+  const step = (n) => show(shiftPeriod('D', anchor, n));
+  const now = Date.now();
+  const isToday = now >= p.start && now < p.end;
+
+  // Keep the place, the cursor and the button that was just pressed.
+  const at = document.activeElement;
+  const note = at?.id === 'day-note' ? [at.selectionStart, at.selectionEnd] : null;
+  const tag = root.contains(at) ? at.closest('.scale')?.dataset.tag : undefined;
+  const top = key === p.start ? root.querySelector('.scroll')?.scrollTop : undefined;
+  key = p.start;
+
+  const days = byDay(app.s.ratings);
+  const did = tasksByDay();
+  for (const day of did.keys()) if (!days.has(day)) days.set(day, { day, start: dayTime(day), scores: new Map(), note: '', mean: null });
+  const page = dayPage(p, days, did, show);
+  const more = () => { const was = area.scrollHeight - area.scrollTop; shown += PAGE; drawRating(go); const next = root.querySelector('.scroll'); next.scrollTop = next.scrollHeight - was; };
+  const area = h('div', { class: 'scroll' }, before(days, did, p.start, show, more), page);
+  const goals = goalsBox();
+  const above = [backdrop('rating'), h('div', { class: 'bar' }, roundButton('down', 'Back to timer', () => go('home')), h('h1', {}, 'Logbook'),
+    h('div', { class: 'mid' }, h('div', { class: 'stepper' }, h('button', { 'aria-label': 'Earlier', onclick: () => step(-1) }, icon('left', 13)),
+      h('button', { class: 'text', title: 'Go to today', onclick: () => show(now) }, `${longDay(p.start)}${isToday ? ', Today' : ''}`), h('button', { 'aria-label': 'Later', disabled: p.end > now, onclick: () => step(1) }, icon('right', 13)))),
+    !isToday && h('div', { class: 'end' }, h('button', { class: 'filter', onclick: () => show(now) }, 'Back to Today')))];
+  // The goals stay where they are, or an update would end what is being typed.
+  if (goals.parentNode === root) { for (const x of [...root.children]) if (x !== goals) x.remove(); goals.before(...above); goals.after(area); } else root.replaceChildren(...above, goals, area);
+  area.scrollTop = top ?? page.offsetTop - PEEK;
+  if (note) { const t = document.getElementById('day-note'); t?.focus({ preventScroll: true }); t?.setSelectionRange(...note); }
+  if (tag !== undefined) [...root.querySelectorAll('.scale')].find((s) => s.dataset.tag === tag)?.querySelector('[tabindex="0"]').focus({ preventScroll: true });
+}

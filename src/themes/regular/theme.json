@@ -1,0 +1,218 @@
+{
+  "name": "Regular",
+  "description": "Cheerful tomatoes on a soft evening, or a soft morning.",
+  "order": 0,
+  "sound": {
+    "file": "alarm.mp3",
+    "name": "Counter Bell",
+    "every": 3
+  },
+  "fonts": {
+    "clock": {
+      "file": "fredoka.woff2"
+    }
+  },
+  "tagColors": [
+    "#2F9A98",
+    "#D0703A",
+    "#B98B34",
+    "#D4506E",
+    "#8F9836",
+    "#3B9470",
+    "#6DA046",
+    "#8B74D0",
+    "#5388C6",
+    "#B463AA",
+    "#96263A"
+  ],
+  "colors": {
+    "bg": "#2B2139",
+    "bgTop": "#2A2040",
+    "bgLow": "#74486A",
+    "bar": "#2B2139",
+    "card": "#3A2D4A",
+    "cardHover": "#443656",
+    "control": "#4A3B5C",
+    "controlHover": "#574669",
+    "controlOn": "#6A567E",
+    "glass": "rgba(74,57,92,.95)",
+    "sheet": "rgba(60,46,76,.98)",
+    "shade": "rgba(20,14,30,.5)",
+    "field": "rgba(0,0,0,.2)",
+    "overlay": "rgba(36,26,50,.86)",
+    "overlayText": "#FFF3EC",
+    "overlayPill": "rgba(255,228,236,.1)",
+    "overlayOn": "#CF4A4A",
+    "start": "#FFEFE4",
+    "startHover": "#FFFFFF",
+    "startText": "#8E2F40",
+    "ink": "255,228,236",
+    "text": "#FFF6F1",
+    "soft": "#E3D2E0",
+    "mid": "#BFA9C3",
+    "dim": "#A28CAA",
+    "clock": "#FFF1E8",
+    "clockPaused": "#A692B4",
+    "clockBreak": "#CDE6A8",
+    "accent": "#F4705E",
+    "accentDeep": "#CB4646",
+    "bubble": "#CB4646",
+    "today": "#CB4646",
+    "calm": "#A9D07E",
+    "up": "#FF9FA0",
+    "average": "#F2B25E",
+    "link": "#FFB3A6",
+    "danger": "#CC3A4C",
+    "bad": "#FFA7A7"
+  },
+  "light": {
+    "colors": {
+      "bg": "#FFF3EA",
+      "bgTop": "#E3E8FB",
+      "bgLow": "#FFE1D2",
+      "bar": "#FFF3EA",
+      "card": "#FFFDFB",
+      "cardHover": "#FFF8F3",
+      "control": "#FFFDFB",
+      "controlHover": "#FCE7DB",
+      "controlOn": "#F8D5C6",
+      "glass": "rgba(255,253,251,.96)",
+      "sheet": "rgba(255,250,246,.98)",
+      "shade": "rgba(74,34,52,.3)",
+      "field": "rgba(110,50,60,.06)",
+      "overlay": "rgba(62,36,56,.84)",
+      "start": "#8E2F40",
+      "startHover": "#A23B4D",
+      "startText": "#FFFFFF",
+      "ink": "110,50,60",
+      "text": "#4A2433",
+      "soft": "#673E4C",
+      "mid": "#7F5663",
+      "dim": "#8B6470",
+      "clock": "#5B2A3C",
+      "clockPaused": "#B1919B",
+      "clockBreak": "#4F7F33",
+      "link": "#B23A3F",
+      "up": "#C93E50",
+      "average": "#B8651F",
+      "bad": "#B02A3C",
+      "calm": "#5B8F3A",
+      "accent": "#E9594A",
+      "accentDeep": "#C8403F",
+      "bubble": "#C8403F",
+      "today": "#C8403F"
+    }
+  },
+  "background": {
+    "image": "hills.svg"
+  },
+  "pieces": {
+    "rare": [
+      {
+        "id": "indigo-rose",
+        "name": "Indigo Rose",
+        "second": "A purple heirloom to be",
+        "style": {
+          "body": "#7A62BE",
+          "shade": "#5A4499",
+          "light": "#B9A6EE",
+          "face": "#21133F",
+          "cheek": "rgba(255,150,190,.7)"
+        },
+        "fact": {
+          "rows": [
+            [
+              "Bred by",
+              "Oregon State University"
+            ],
+            [
+              "In gardens since",
+              "2012"
+            ]
+          ],
+          "text": "A real tomato. It turns purple only where the sun reaches it, and stays red in the shade of its leaves."
+        }
+      },
+      {
+        "id": "green-zebra",
+        "name": "Green Zebra",
+        "second": "Ripe when it's green",
+        "style": {
+          "body": "#C3DC5E",
+          "shade": "#98BC45",
+          "light": "#EEF8B4",
+          "stripes": "#6F9E35",
+          "face": "#2F3D12",
+          "leaf": "#4F8A35",
+          "stem": "#3B6B26",
+          "cheek": "rgba(255,170,120,.75)"
+        },
+        "fact": {
+          "rows": [
+            [
+              "Bred by",
+              "Tom Wagner, in Everett, Washington"
+            ],
+            [
+              "In gardens since",
+              "About 1983"
+            ]
+          ],
+          "text": "A real tomato with green and yellow stripes that stays green when it's ripe."
+        }
+      },
+      {
+        "id": "black-krim",
+        "name": "Black Krim",
+        "second": "From the Black Sea coast",
+        "style": {
+          "body": "#9A5048",
+          "shade": "#743532",
+          "light": "#CF8D7C",
+          "face": "#2E0F10",
+          "cheek": "rgba(255,150,130,.6)"
+        },
+        "fact": {
+          "rows": [
+            [
+              "Comes from",
+              "The Crimean peninsula"
+            ]
+          ],
+          "text": "A real tomato, dark enough to look almost burnt. Growers prize it for its taste."
+        }
+      }
+    ],
+    "one": "tomato",
+    "many": "tomatoes",
+    "done": {
+      "draw": "tomato",
+      "body": "#F4604C",
+      "shade": "#DB4038",
+      "light": "#FF9A80",
+      "leaf": "#7CB856",
+      "stem": "#5E9640",
+      "face": "#4A1A22",
+      "cheek": "rgba(255,158,160,.85)"
+    },
+    "abandoned": {
+      "draw": "tomato",
+      "body": "#B9D177",
+      "shade": "#93B357",
+      "light": "#E0EDB0",
+      "leaf": "#6FA34C",
+      "stem": "#568239",
+      "face": "#3D4A20",
+      "cheek": "rgba(255,170,140,.7)"
+    }
+  },
+  "scene": {
+    "type": "pile",
+    "turn": 0.4
+  },
+  "words": {
+    "doneTitle": "Your tomato is ripe",
+    "goalDone": "The whole vine is ripe",
+    "giveUp": "It stays in the pile as a green tomato, fast asleep, with the time you focused."
+  }
+}

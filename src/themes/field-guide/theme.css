@@ -1,0 +1,56 @@
+/* Book lettering. "Theme clock" and "Theme italic" are the fonts named in theme.json. */
+.bar h1, .set h1, .done-card h2, .sheet h2, .panel h2, .big-time, .digits, .sum h3, .set h3 { font-family: 'Theme clock', Georgia, serif; font-weight: 400; }
+.quote, .done-card p, .panel .who p, .set .sub { font-family: 'Theme italic', Georgia, serif; font-weight: 400; }
+.bar h1 { font-size: 21px; }
+.set h1 { font-size: 29px; }
+.sheet h2 { font-size: 21px; }
+.panel h2 { font-size: 26px; line-height: 1.1; }
+.panel .who p { font-size: 17px; }
+.set .sub { font-size: 16px; }
+.sum h3, .set h3 { font-size: 16px; color: var(--soft); }
+
+/* ---- Home: two framed plates, which make room for one larger plate while you focus. ---- */
+@property --clock-y { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --plate { syntax: '<number>'; inherits: true; initial-value: 0; }
+#home { --art: min(31vw, 31vh); --top: calc(20px + 2.4vh); --half: clamp(44px, 5vw, 88px); }
+#home-back, #home-ui { --clock-y: 34.1vh; --plate: 0; transition: --clock-y .8s cubic-bezier(.3,.7,.2,1), --plate .8s; }
+#home:has(#live:not([hidden])) :is(#home-back, #home-ui) { --clock-y: calc(var(--top) + var(--art) + 4vw + 2.4vh + 12px); --plate: 1; }
+.clock-area { top: var(--clock-y); }
+.under { top: calc(var(--clock-y) + var(--half)); gap: 10px; }
+#plates { opacity: calc(1 - var(--plate)); transition: --plate .8s; }
+#home:has(#live:not([hidden])) #plates { --plate: 1; }
+#home:has(#live:not([hidden])) .plate { pointer-events: none; visibility: hidden; transition: visibility 0s .8s; }
+.plate-no, .plate-second { font-family: 'Theme italic', Georgia, serif; }
+.plate-name { font-family: 'Theme clock', Georgia, serif; text-transform: uppercase; letter-spacing: .16em; opacity: .85; }
+@container (max-width: 185px) { .plate-name { letter-spacing: .04em; } }
+#home-back::after { content: ''; position: absolute; left: 50%; top: var(--top); width: clamp(330px, 36vw, 580px); height: calc(var(--clock-y) - var(--top) + var(--half) + 89px); transform: translateX(-50%); border: 1px solid rgba(var(--ink), .42); opacity: var(--plate); }
+#live { top: calc(var(--top) + .8vh + var(--art) / 2); animation: fade 1.2s; }
+/* The line shown at the start is a note in the margin, beside the plate. */
+.quote { left: 4%; right: auto; width: calc(43% - max(165px, 18vw)); top: calc(var(--top) + var(--art) * .62); font-size: 18px; line-height: 1.45; text-wrap: balance; animation-delay: .7s; animation-fill-mode: both; }
+
+/* ---- Finished card: the mushroom and its name, set like the caption of a plate. ---- */
+.done-card .piece { width: clamp(84px, 38vh - 148px, 190px) !important; height: auto !important; }
+.done-card h2 { font-size: 30px; line-height: 1.1; margin-top: 2px; }
+.done-card p { font-size: 18px; margin-top: -6px; }
+@media (max-height: 680px) { .done-card { top: 38px; padding: 14px 24px; gap: 8px; } .done-card textarea { height: 54px; } }
+
+/* ---- Tags: the page shows through, like a plate under its sheet of tissue. ---- */
+.overlay { backdrop-filter: blur(2.5px); }
+body:has(.overlay) #home-ui { opacity: 0; }
+#home-ui { transition-property: --clock-y, --plate, opacity; }
+.tag-pill { box-shadow: inset 0 0 0 1px rgba(var(--ink), .2), 0 1px 3px rgba(var(--ink), .1); }
+.tag-pill:hover { filter: brightness(.97); }
+.tag-pill.on, .tag-pill.on small { color: #fffaee; }
+.tag-pill > i { box-shadow: inset 0 0 0 1px rgba(255, 250, 238, .45); }
+.tag-tools { background: rgba(255, 251, 240, .92); box-shadow: inset 0 0 0 1px rgba(var(--ink), .2); }
+.tag-tools button:hover, .tag-tools .on { background: rgba(var(--ink), .1); }
+
+/* The engraving behind the summary needs an empty corner, which a small window does not have. */
+@media (max-width: 900px), (max-height: 700px) { #summary .backdrop i:nth-child(2) { display: none; } }
+
+/* The session panel: the facts get the lettering of the book. */
+.panel .facts h3 { font: 400 17px/1.2 'Theme clock', Georgia, serif; }
+
+/* Given-up sessions are pale on this paper, so their text turns dark. */
+.block.sad { color: var(--text); }
+.block.sad span, .block.sad p { color: color-mix(in srgb, var(--c) 45%, #33261a); }

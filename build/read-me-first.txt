@@ -1,0 +1,26 @@
+RIPEN: HOW TO OPEN IT THE FIRST TIME
+
+Ripen is a private project that Apple has not checked, so macOS stops it the
+first time. You only need to do this once.
+
+1. Drag Ripen onto the Applications folder in this window.
+
+2. Open Ripen from your Applications folder. macOS says that it could not
+   verify Ripen. Click Done. Do NOT click Move to Trash.
+
+3. Open System Settings, click Privacy & Security and scroll down to
+   Security. Next to the line about Ripen, click Open Anyway, then confirm
+   with your password. (The button is there for about an hour after step 2.)
+
+IF THERE IS NO "OPEN ANYWAY", OR MACOS SAYS THAT RIPEN IS DAMAGED
+
+Open the Terminal app, paste the line below and press Return. Then open
+Ripen again from your Applications folder.
+
+/usr/bin/xattr -dr com.apple.quarantine /Applications/Ripen.app
+
+GOOD TO KNOW
+
+Ripen works on Macs with an Apple chip and on Macs with an Intel chip. It
+needs macOS 13 or later.
+It keeps your sessions on your own Mac. It has no account and no ads.

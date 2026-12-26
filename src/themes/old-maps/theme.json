@@ -1,0 +1,425 @@
+{
+  "name": "Old Maps",
+  "description": "A sea chart that you draw. Every session charts a new island, with its own story.",
+  "order": 6,
+  "mode": "light",
+  "colors": {
+    "bg": "#EFE0BE",
+    "bgTop": "#EFE0BE",
+    "bgLow": "#EFE0BE",
+    "bar": "#EADAB5",
+    "card": "#F8EED6",
+    "cardHover": "#FBF3E0",
+    "control": "#E3D2AC",
+    "controlHover": "#D9C69B",
+    "controlOn": "#FAF1DB",
+    "glass": "rgba(249,240,218,.95)",
+    "sheet": "rgba(247,237,213,.98)",
+    "shade": "rgba(48,34,20,.36)",
+    "field": "rgba(74,51,34,.08)",
+    "overlay": "rgba(239,226,194,.84)",
+    "overlayText": "#33241A",
+    "overlayPill": "rgba(250,241,219,.94)",
+    "overlayOn": "#3F6A66",
+    "start": "rgba(68,46,30,.95)",
+    "startHover": "rgba(88,62,42,.96)",
+    "startText": "#FBF1DA",
+    "ink": "74,51,34",
+    "text": "#33241A",
+    "soft": "#4B3828",
+    "mid": "#604A35",
+    "dim": "#6D573F",
+    "link": "#8E3218",
+    "onAccent": "#FFF8E8",
+    "blockText": "#FFF8E8",
+    "clock": "#33241A",
+    "clockPaused": "#8B7454",
+    "clockBreak": "#2F5F5B",
+    "accent": "#A9432A",
+    "accentDeep": "#93361F",
+    "bubble": "#93361F",
+    "today": "#93361F",
+    "calm": "#4C7B74",
+    "up": "#93361F",
+    "average": "#96591A",
+    "danger": "#8C2A1B",
+    "bad": "#8C2A1B"
+  },
+  "tagColors": [
+    "#356A72",
+    "#A4562A",
+    "#8C6718",
+    "#A53F35",
+    "#6A6A26",
+    "#3B7157",
+    "#587833",
+    "#6B4C78",
+    "#48658E",
+    "#8A4860"
+  ],
+  "backgrounds": {
+    "all": [
+      {
+        "image": "paper.jpg",
+        "size": "384px 384px",
+        "position": "0 0",
+        "repeat": "repeat"
+      }
+    ],
+    "home": [
+      {
+        "image": "lines.svg",
+        "size": "cover",
+        "position": "50% 34.1%"
+      }
+    ]
+  },
+  "facts": "facts.json",
+  "fonts": {
+    "clock": {
+      "file": "libre-caslon.woff2",
+      "weight": "400"
+    },
+    "title": {
+      "file": "fell.woff2",
+      "weight": "400"
+    },
+    "italic": {
+      "file": "fell-italic.woff2",
+      "weight": "400"
+    }
+  },
+  "sound": {
+    "file": "alarm.mp3",
+    "name": "Ship’s Bell",
+    "every": 9
+  },
+  "clockArt": {
+    "painter": "isle",
+    "size": 1.2
+  },
+  "pieces": {
+    "rare": [
+      {
+        "id": "treasure",
+        "name": "Treasure island",
+        "gild": true,
+        "fact": {
+          "text": "In 1881 Robert Louis Stevenson drew an island to pass a rainy day with his stepson. The map came first. Then he wrote Treasure Island to go with it."
+        }
+      },
+      {
+        "id": "dutchman",
+        "since": "2026-12-27",
+        "name": "The Flying Dutchman",
+        "second": "A ghost ship",
+        "image": "dutchman.webp",
+        "size": 1.35,
+        "glow": "rgba(120,205,196,.8)",
+        "glints": false,
+        "fact": {
+          "rows": [["In print since", "1790"], ["Famous sighting", "Off Australia, July 11, 1881"], ["What it was", "Probably a mirage"]],
+          "text": "In 1790 a traveler wrote of weather so stormy that the sailors said they saw the Flying Dutchman. In 1881 the log of two British princes at sea told of a strange red light, as of a phantom ship all aglow, and of thirteen people who saw it. A mirage can lift the image of a ship from beyond the horizon into the air.",
+          "source": "Picture: a Dutch warship by Wenceslaus Hollar, 1647"
+        }
+      },
+      {
+        "id": "jasconius",
+        "since": "2026-12-27",
+        "name": "Jasconius",
+        "second": "An island that was a whale",
+        "image": "jasconius.webp",
+        "size": 1.4,
+        "glints": false,
+        "fact": {
+          "rows": [["In the story of", "Saint Brendan the Navigator"], ["Landed on", "Easter"], ["What it was", "A whale"]],
+          "text": "Saint Brendan and his monks kept Easter on an island. When they lit a fire, it woke up, because it was a whale named Jasconius. They raced back to their ship. A book of sea animals from 1604 still warns that sailors who drop anchor on the backs of whales, taking them for islands, are often in danger.",
+          "source": "Picture: a whale from that same book, by Conrad Gesner. The land on its back is drawn by Ripen."
+        }
+      }
+    ],
+    "one": "island",
+    "many": "islands",
+    "names": [
+      [
+        "Hy-Brasil",
+        "West of Ireland"
+      ],
+      [
+        "Antillia",
+        "The Isle of Seven Cities"
+      ],
+      [
+        "Satanazes",
+        "The island of devils"
+      ],
+      [
+        "Frisland",
+        "In the North Atlantic"
+      ],
+      [
+        "Icaria",
+        "West of Frisland"
+      ],
+      [
+        "Mayda",
+        "Southwest of Ireland"
+      ],
+      [
+        "Aurora Islands",
+        "South Atlantic"
+      ],
+      [
+        "Buss Island",
+        "Between Ireland and Frisland"
+      ],
+      [
+        "Sandy Island",
+        "Coral Sea"
+      ],
+      [
+        "Saint Brendan’s Isle",
+        "West of the Canary Islands"
+      ],
+      [
+        "Pepys Island",
+        "North of the Falklands"
+      ],
+      [
+        "Island of California",
+        "Pacific coast of America"
+      ],
+      [
+        "Isle of Demons",
+        "Off Newfoundland"
+      ],
+      [
+        "Bermeja",
+        "Gulf of Mexico"
+      ],
+      [
+        "Dougherty Island",
+        "Far South Pacific"
+      ],
+      [
+        "Emerald Island",
+        "South of Macquarie Island"
+      ],
+      [
+        "Thompson Island",
+        "Near Bouvet Island"
+      ],
+      [
+        "Isle Phelipeaux",
+        "Lake Superior"
+      ],
+      [
+        "Rupes Nigra",
+        "At the North Pole"
+      ],
+      [
+        "Sannikov Land",
+        "North of Siberia"
+      ],
+      [
+        "Crocker Land",
+        "Northwest of Ellesmere Island"
+      ],
+      [
+        "Bradley Land",
+        "On the way to the North Pole"
+      ],
+      [
+        "Groclant",
+        "West of Greenland"
+      ],
+      [
+        "Saxemberg",
+        "South Atlantic"
+      ],
+      [
+        "Nimrod Islands",
+        "Far South Pacific"
+      ],
+      [
+        "Royal Company’s Islands",
+        "South of Tasmania"
+      ],
+      [
+        "Davis Land",
+        "Off the coast of Chile"
+      ],
+      [
+        "New South Greenland",
+        "Weddell Sea, Antarctica"
+      ],
+      [
+        "Byers’s Island",
+        "Northwest of Hawaii"
+      ],
+      [
+        "Ganges Island",
+        "East of Japan"
+      ],
+      [
+        "Rica de Oro",
+        "East of Japan"
+      ],
+      [
+        "Los Jardines",
+        "Northeast of the Marianas"
+      ],
+      [
+        "Elizabeth Island",
+        "West of Cape Horn"
+      ],
+      [
+        "Tabor Island",
+        "South Pacific"
+      ],
+      [
+        "Fata Morgana Land",
+        "Off northeast Greenland"
+      ],
+      [
+        "Penglai",
+        "Eastern sea of China"
+      ],
+      [
+        "Terra Nova Islands",
+        "Oates Coast, Antarctica"
+      ],
+      [
+        "Tuanaki",
+        "Near the Cook Islands"
+      ],
+      [
+        "Sarah Ann Island",
+        "Central Pacific"
+      ],
+      [
+        "Podesta",
+        "West of Chile"
+      ],
+      [
+        "Cassiterides",
+        "The Tin Islands"
+      ],
+      [
+        "Null Island",
+        "Gulf of Guinea"
+      ],
+      [
+        "Filippo Reef",
+        "Line Islands, Pacific"
+      ],
+      [
+        "Atlantis",
+        "Beyond the Pillars of Hercules"
+      ],
+      [
+        "Thule",
+        "The end of the world"
+      ],
+      [
+        "Lyonesse",
+        "Off Land’s End, Cornwall"
+      ]
+    ],
+    "done": {
+      "draw": "isle",
+      "ink": "#3A2A1C",
+      "paper": "#F1E3C2"
+    },
+    "abandoned": {
+      "draw": "isle",
+      "ink": "#3A2A1C",
+      "paper": "#F1E3C2"
+    }
+  },
+  "scene": {
+    "type": "archipelago",
+    "size": 1.35,
+    "most": 1.5,
+    "shoal": "64,120,124",
+    "images": [
+      {
+        "image": "ship.webp",
+        "use": "ship",
+        "size": 150,
+        "share": 0.15,
+        "near": [
+          0.9,
+          0.2
+        ]
+      },
+      {
+        "image": "boar.webp",
+        "size": 190,
+        "share": 0.18,
+        "near": [
+          0.12,
+          0.84
+        ]
+      },
+      {
+        "image": "rose.webp",
+        "size": 92,
+        "share": 0.09,
+        "near": [
+          0.94,
+          0.86
+        ]
+      },
+      {
+        "image": "bearded.webp",
+        "size": 190,
+        "share": 0.18,
+        "near": [
+          0.12,
+          0.2
+        ]
+      },
+      {
+        "image": "whale.webp",
+        "size": 210,
+        "share": 0.2,
+        "near": [
+          0.74,
+          0.86
+        ]
+      },
+      {
+        "image": "pig.webp",
+        "size": 170,
+        "share": 0.17,
+        "near": [
+          0.9,
+          0.55
+        ]
+      }
+    ]
+  },
+  "words": {
+    "goalDone": "You reached the far shore", "doneTitle": "The island is charted",
+    "breakOver": "Ready to set sail again?",
+    "heap": "chart",
+    "giveUp": "It stays on your chart as an open coast, drawn only as far as you sailed."
+  },
+  "quotes": [
+    "Sail slowly. Draw what you see.",
+    "Follow the coast. It leads back to where you began.",
+    "One headland at a time.",
+    "Every chart begins with an empty sea.",
+    "Keep the shore on your right hand.",
+    "Steady as she goes.",
+    "Nothing is there until somebody draws it.",
+    "Mind the monsters. They are mostly in the margins."
+  ],
+  "endings": [
+    "The coast has closed. Name it and sail on.",
+    "One more island on the chart.",
+    "Drop the anchor. You have been all the way around.",
+    "The ink is dry."
+  ]
+}

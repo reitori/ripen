@@ -1,0 +1,28 @@
+{
+  "name": "ripen",
+  "productName": "Ripen",
+  "version": "1.9.4",
+  "description": "A quiet focus timer for the Mac that grows something for every session you finish",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "package": "node build/package-mac.mjs",
+    "app": "node build/install-mac.mjs"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "devDependencies": {
+    "@electron/asar": "*",
+    "@electron/packager": "^20.3.1",
+    "@fontsource-variable/inter": "*",
+    "@fontsource/nunito": "*",
+    "electron": "45.8.2",
+    "matter-js": "0.20.0",
+    "playwright-core": "*"
+  }
+}

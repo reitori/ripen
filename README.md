@@ -1,0 +1,85 @@
+# Ripen
+
+A quiet focus timer for the Mac. Every session you finish grows something: a tomato,
+a mushroom, a mended tea bowl, a galaxy. They pile up on your home screen until the
+month is over.
+
+![Ripen's home screen with a heap of tomatoes](docs/regular.jpg)
+
+| | |
+| --- | --- |
+| ![Night Sky](docs/night-sky.jpg) | ![Field Guide](docs/field-guide.jpg) |
+| ![Tea](docs/tea.jpg) | ![Zen](docs/zen.jpg) |
+| ![Old Maps](docs/old-maps.jpg) | ![Kintsugi](docs/kintsugi.jpg) |
+
+- **Eight themes**, each with its own pieces, background and alarm sound. You can make your own, too.
+- **Calendar, charts and a weekly recap** of where your time went.
+- **A logbook** with big goals, a score for each day, and a short task list.
+- **Fewer distractions:** Do Not Disturb while you focus, app blocking, and a pop-up that asks "Are you on track?" on distracting pages.
+- **White noise** from real recordings of rain, waves, a campfire and more.
+- **Yours alone:** no account, no ads, no tracking. Everything stays on your Mac, or in your own iCloud Drive if you turn that on.
+
+Ripen needs macOS 13 or later.
+
+## Download
+
+1. Get the zip for your Mac from the [latest release](../../releases/latest).
+   Choose **Ripen-Apple-silicon.zip** for an M1 or newer, or **Ripen-Intel.zip** for an
+   older Mac. Apple menu > About This Mac shows which one you have.
+2. Double-click the zip, then drag Ripen into your Applications folder.
+3. Open Ripen. The first time, macOS says that it could not verify the app, because Ripen
+   isn't registered with Apple. Click **Done**.
+4. Open System Settings > Privacy & Security, scroll down, and click **Open Anyway**
+   next to the line about Ripen.
+
+You only do this once. If there is no Open Anyway button, or macOS says that Ripen is
+damaged, paste this into Terminal and open Ripen again:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/Ripen.app
+```
+
+## Build it yourself
+
+An app that you build on your own Mac opens without that warning.
+
+1. Install [Node.js](https://nodejs.org) 22.12 or newer. The LTS version is fine.
+2. On this page, click the green **Code** button, then **Download ZIP**. Leave the file in your Downloads folder.
+3. Open Terminal, paste this and press Return:
+
+```sh
+cd ~/Downloads
+[ -d ripen-main ] || unzip -q ripen-main.zip
+cd ripen-main
+npm ci
+npm run app
+```
+
+It takes a few minutes, puts Ripen in your Applications folder and opens it. To update
+later, delete the old `ripen-main` folder and zip, then do steps 2 and 3 again. Your
+sessions are kept elsewhere and stay.
+
+### Other commands
+
+| Command | What it does |
+| --- | --- |
+| `npm start` | Runs Ripen without installing it |
+| `npm test` | Runs the tests |
+| `npm run package` | Makes the zips for both kinds of Mac, in `dist` |
+
+`npm run package` also works on Linux with
+[rcodesign](https://github.com/indygreg/apple-platform-rs) for the signing.
+
+[ARCHITECTURE.md](ARCHITECTURE.md) explains how the code is put together, and
+[src/themes/README.md](src/themes/README.md) how to make a theme.
+
+## Where your data is
+
+In `~/Library/Application Support/Ripen`. To remove Ripen completely, delete the app and
+that folder.
+
+## License
+
+The code is under the [MIT License](LICENSE). The pictures, sounds and fonts come from
+museums, old books, space agencies and generous people, each under its own terms:
+[CREDITS.md](CREDITS.md).

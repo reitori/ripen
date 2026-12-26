@@ -1,0 +1,54 @@
+# Builds Ripen on a real Mac with the steps from the README, starts it once, and keeps
+# the two zips and a picture of the screen for a week.
+name: Mac
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # The same two steps as in the README
+      - run: npm ci
+      - run: npm run app
+
+      - run: npm test
+
+      - name: Start the app
+        env:
+          RIPEN_DATA_DIR: ${{ runner.temp }}/ripen-data
+        run: |
+          "/Applications/Ripen.app/Contents/MacOS/Ripen" > "$RUNNER_TEMP/ripen.log" 2>&1 &
+          pid=$!
+          sleep 20
+          screencapture -x "$RUNNER_TEMP/ripen.png" || true
+          cat "$RUNNER_TEMP/ripen.log"
+          kill -0 "$pid"
+          kill "$pid"
+
+      - name: Package for both kinds of Mac
+        run: |
+          npm run package
+          mkdir -p dist/release
+          mv "dist/Ripen for Apple silicon Macs.zip" dist/release/Ripen-Apple-silicon.zip
+          mv "dist/Ripen for Intel Macs.zip" dist/release/Ripen-Intel.zip
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ripen
+          path: |
+            dist/release/*.zip
+            ${{ runner.temp }}/ripen.png
+          retention-days: 7

@@ -1,0 +1,136 @@
+// The timer. It lives in the main process and works from timestamps, so it
+// stays right when windows are hidden, the Mac sleeps or the app is reopened.
+export const MIN_SAVE_SEC = 5 * 60;
+export const MAX_STOPWATCH_SEC = 180 * 60;
+
+const idle = () => ({
+  phase: 'idle', mode: 'countdown', tagId: null, plannedSec: 0, startedAt: 0,
+  pausedAt: null, pausedMs: 0, extending: false, sessionId: null,
+  completedAt: null, breakKind: null, breakSec: 0,
+});
+
+export class Engine {
+  constructor({ now = Date.now, newId, getSettings, onSave, onEvent, saved }) {
+    Object.assign(this, { now, newId, getSettings, onSave, onEvent });
+    this.s = { ...idle(), cyclePos: 0, cycleDay: null, ...(saved || {}) };
+  }
+
+  elapsedMs(at = this.now()) {
+    const s = this.s;
+    if (!s.startedAt) return 0;
+    return Math.max(0, (s.pausedAt ?? at) - s.startedAt - s.pausedMs);
+  }
+
+  limitSec() {
+    if (this.s.phase === 'break') return this.s.breakSec;
+    return this.s.mode === 'stopwatch' ? MAX_STOPWATCH_SEC : this.s.plannedSec;
+  }
+
+  /** When the current countdown will reach zero, given no more pauses. */
+  dueAt() { return this.s.startedAt + this.s.pausedMs + this.limitSec() * 1000; }
+
+  set(patch) { this.s = { ...this.s, ...patch }; this.onEvent('change'); }
+  reset() { this.set(idle()); }
+
+  start({ tagId = null, minutes = 25, mode = 'countdown' } = {}) {
+    if (this.s.phase === 'focus') return false;
+    const day = new Date(this.now()).toDateString();
+    const cyclePos = this.s.cycleDay === day ? this.s.cyclePos : 0;
+    this.set({
+      ...idle(), cyclePos, cycleDay: day, phase: 'focus', mode, tagId,
+      plannedSec: mode === 'stopwatch' ? 0 : Math.round(minutes * 60),
+      startedAt: this.now(), sessionId: this.newId(),
+    });
+    this.onEvent('started');
+    return true;
+  }
+
+  pause() {
+    this.tick();
+    if (!['focus', 'break'].includes(this.s.phase) || this.s.pausedAt) return;
+    this.set({ pausedAt: this.now() });
+  }
+
+  resume() {
+    if (!this.s.pausedAt) return;
+    this.set({ pausedMs: this.s.pausedMs + this.now() - this.s.pausedAt, pausedAt: null });
+  }
+
+  /** Stop early. Returns 'abandoned', 'discarded' or 'done'. */
+  giveUp() {
+    this.tick();
+    if (this.s.phase !== 'focus') return null;
+    if (this.s.extending) return this.finish();
+    const sec = Math.floor(this.elapsedMs() / 1000);
+    const keep = sec >= MIN_SAVE_SEC;
+    if (keep) this.save('abandoned', sec, this.s.pausedAt ?? this.now());
+    this.reset();
+    return keep ? 'abandoned' : 'discarded';
+  }
+
+  /** End a stopwatch, or a session that was extended past its planned time. */
+  finish() {
+    this.tick();
+    const s = this.s;
+    if (s.phase !== 'focus') return null;
+    if (s.mode === 'countdown' && !s.extending) return this.giveUp();
+    const sec = Math.floor(this.elapsedMs() / 1000);
+    if (sec < MIN_SAVE_SEC && !s.extending) { this.reset(); return 'discarded'; }
+    this.complete(sec, s.pausedAt ?? this.now(), !s.extending);
+    return 'done';
+  }
+
+  complete(sec, end, countsInCycle) {
+    this.save('done', sec, end);
+    this.set({
+      phase: 'done', completedAt: end, pausedAt: end, extending: false,
+      cyclePos: this.s.cyclePos + (countsInCycle ? 1 : 0),
+    });
+  }
+
+  save(status, focusSec, end) {
+    const s = this.s;
+    this.onSave({
+      id: s.sessionId, tagId: s.tagId, start: s.startedAt, end, focusSec,
+      plannedSec: s.plannedSec, mode: s.mode, status,
+    });
+  }
+
+  /** Keep working on the finished tomato. Time since the bell is included. */
+  extend() {
+    const s = this.s;
+    if (s.phase !== 'done') return;
+    this.set({ phase: 'focus', extending: true, pausedAt: null });
+  }
+
+  nextBreakKind() {
+    const c = this.getSettings().cycle;
+    return this.s.cyclePos > 0 && this.s.cyclePos % c === 0 ? 'long' : 'short';
+  }
+
+  startBreak() {
+    if (this.s.phase !== 'done') return;
+    const kind = this.nextBreakKind();
+    const st = this.getSettings();
+    this.set({
+      ...idle(), tagId: this.s.tagId, phase: 'break', breakKind: kind,
+      breakSec: (kind === 'long' ? st.longBreak : st.shortBreak) * 60, startedAt: this.now(),
+    });
+  }
+
+  skipBreak() { if (['done', 'break'].includes(this.s.phase)) this.reset(); }
+
+  tick() {
+    const s = this.s;
+    if (s.pausedAt || s.extending || !['focus', 'break'].includes(s.phase)) return;
+    if (this.now() < this.dueAt()) return;
+    if (s.phase === 'break') {
+      const kind = s.breakKind;
+      this.reset();
+      this.onEvent('breakEnded', { kind });
+    } else {
+      this.complete(this.limitSec(), this.dueAt(), true);
+      this.onEvent('completed', { kind: this.nextBreakKind() });
+    }
+  }
+}

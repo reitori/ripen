@@ -1,0 +1,535 @@
+{
+  "name": "Night Sky",
+  "description": "Every finished session opens into a real nebula, planet or galaxy.",
+  "order": 5,
+  "sound": {
+    "file": "alarm.mp3",
+    "name": "Night Bells",
+    "every": 8
+  },
+  "mode": "dark",
+  "colors": {
+    "bg": "#0e1428",
+    "bgTop": "#070b1a",
+    "bgLow": "#16203f",
+    "bar": "#0e1428",
+    "card": "#19213c",
+    "cardHover": "#222c4c",
+    "control": "#28325a",
+    "controlHover": "#34406d",
+    "controlOn": "#445284",
+    "glass": "rgba(38,49,88,.9)",
+    "sheet": "rgba(25,33,62,.97)",
+    "shade": "rgba(4,7,18,.6)",
+    "field": "rgba(2,5,16,.36)",
+    "start": "rgba(70,88,146,.72)",
+    "startHover": "rgba(88,108,170,.86)",
+    "startText": "#f6f8ff",
+    "overlay": "rgba(6,10,26,.78)",
+    "overlayText": "#f4f6ff",
+    "overlayPill": "rgba(190,208,255,.1)",
+    "overlayOn": "#44599f",
+    "ink": "214,226,255",
+    "text": "#f3f6ff",
+    "soft": "#ccd6f0",
+    "mid": "#a0add0",
+    "dim": "#8894b8",
+    "link": "#ffd798",
+    "onAccent": "#ffffff",
+    "blockText": "#ffffff",
+    "clock": "#f8faff",
+    "clockPaused": "#8e9bc2",
+    "clockBreak": "#bfe6f2",
+    "accent": "#f2c177",
+    "accentDeep": "#4a60ac",
+    "bubble": "#4a60ac",
+    "today": "#4a60ac",
+    "calm": "#86c9dc",
+    "up": "#ffcf8a",
+    "average": "#e59a5c",
+    "danger": "#bd3d55",
+    "bad": "#ff9fae"
+  },
+  "tagColors": [
+    "#4766b5",
+    "#a65f36",
+    "#94732a",
+    "#a94262",
+    "#5f7a38",
+    "#2c7f79",
+    "#3d7fa6",
+    "#7356ad",
+    "#56659a",
+    "#99518e",
+    "#9C2431"
+  ],
+  "facts": "facts.json",
+  "background": {
+    "image": "milky-way.jpg"
+  },
+  "clockArt": {
+    "painter": "trails",
+    "size": 2.6,
+    "opacity": 1
+  },
+  "fonts": {
+    "clock": {
+      "file": "jost.woff2",
+      "weight": "100 900"
+    }
+  },
+  "pieces": {
+    "rare": [
+      {
+        "id": "stellar-gold",
+        "name": "Stellar gold",
+        "gild": true,
+        "fact": {
+          "text": "Much of the gold on Earth was made when neutron stars crashed into each other, long before there was a Sun. Every ring and coin holds a little of that light."
+        }
+      },
+      {
+        "id": "eclipse",
+        "since": "2026-12-27",
+        "name": "Total Solar Eclipse",
+        "second": "The Moon in front of the Sun",
+        "image": "eclipse.webp",
+        "size": 1.4,
+        "glow": "rgba(214,226,255,.4)",
+        "fact": {
+          "badge": [
+            "Eclipse",
+            "plain"
+          ],
+          "rows": [
+            [
+              "Lasts",
+              "A few minutes"
+            ],
+            [
+              "Next one",
+              "August 2, 2027, longest in Egypt"
+            ]
+          ],
+          "text": [
+            "The Sun is about 400 times wider than the Moon and about 400 times farther away. So the Moon just covers it, and the white corona around the Sun comes into view.",
+            "Herodotus tells of a battle between the Medes and the Lydians when day suddenly turned into night. Both armies put down their weapons and made peace."
+          ],
+          "source": "Drawn for Ripen, with a Moon from NASA 3D Resources."
+        }
+      },
+      {
+        "id": "black-hole",
+        "since": "2026-12-27",
+        "name": "Black Hole",
+        "second": "M87*, in Virgo",
+        "image": "black-hole.webp",
+        "glow": "rgba(255,140,50,.35)",
+        "fact": {
+          "badge": [
+            "Black hole",
+            "plain"
+          ],
+          "rows": [
+            [
+              "Distance",
+              "About 55 million light-years"
+            ],
+            [
+              "Weighs",
+              "About 6.5 billion Suns"
+            ],
+            [
+              "Published",
+              "April 10, 2019"
+            ]
+          ],
+          "text": [
+            "This is the first picture ever made of a black hole. Eight radio telescopes, from Hawaii to the South Pole, worked together as one as large as the Earth.",
+            "The bright ring is hot gas. The dark middle is the shadow of the black hole, where light goes in and does not come out."
+          ],
+          "source": "Picture: EHT Collaboration, published by ESO. CC BY 4.0, cut out from its background."
+        }
+      }
+    ],
+    "one": "light",
+    "many": "lights",
+    "names": [
+      [
+        "Ring Nebula",
+        "Messier 57, in Lyra"
+      ],
+      [
+        "Helix Nebula",
+        "NGC 7293, in Aquarius"
+      ],
+      [
+        "Cat's Eye Nebula",
+        "NGC 6543, in Draco"
+      ],
+      [
+        "Butterfly Nebula",
+        "NGC 6302, in Scorpius"
+      ],
+      [
+        "Lion Nebula",
+        "NGC 2392, in Gemini"
+      ],
+      [
+        "Southern Ring Nebula",
+        "NGC 3132, in Vela"
+      ],
+      [
+        "Spiral Planetary Nebula",
+        "NGC 5189, in Musca"
+      ],
+      [
+        "Little Ghost Nebula",
+        "NGC 6369, in Ophiuchus"
+      ],
+      [
+        "NGC 2818",
+        "Planetary nebula in Pyxis"
+      ],
+      [
+        "Twin Jet Nebula",
+        "Minkowski 2-9, in Ophiuchus"
+      ],
+      [
+        "Red Rectangle Nebula",
+        "HD 44179, in Monoceros"
+      ],
+      [
+        "Retina Nebula",
+        "IC 4406, in Lupus"
+      ],
+      [
+        "Orion Nebula",
+        "Messier 42, in Orion"
+      ],
+      [
+        "Pillars of Creation",
+        "Eagle Nebula, in Serpens"
+      ],
+      [
+        "Horsehead Nebula",
+        "Barnard 33, in Orion"
+      ],
+      [
+        "Mystic Mountain",
+        "Carina Nebula, in Carina"
+      ],
+      [
+        "Lagoon Nebula",
+        "Messier 8, in Sagittarius"
+      ],
+      [
+        "Bubble Nebula",
+        "NGC 7635, in Cassiopeia"
+      ],
+      [
+        "Tarantula Nebula",
+        "30 Doradus, in Dorado"
+      ],
+      [
+        "NGC 602",
+        "Star cluster in Hydrus"
+      ],
+      [
+        "Cone Nebula",
+        "NGC 2264, in Monoceros"
+      ],
+      [
+        "Monkey Head Nebula",
+        "NGC 2174, in Orion"
+      ],
+      [
+        "Snow Angel",
+        "Sharpless 2-106, in Cygnus"
+      ],
+      [
+        "Westerlund 2",
+        "Star cluster in Carina"
+      ],
+      [
+        "Crab Nebula",
+        "Messier 1, in Taurus"
+      ],
+      [
+        "Cassiopeia A",
+        "Supernova remnant in Cassiopeia"
+      ],
+      [
+        "Red Bauble",
+        "SNR 0509-67.5, in Dorado"
+      ],
+      [
+        "Veil Nebula",
+        "NGC 6960, in Cygnus"
+      ],
+      [
+        "V838 Monocerotis",
+        "Light echo in Monoceros"
+      ],
+      [
+        "Eta Carinae",
+        "Double star in Carina"
+      ],
+      [
+        "WR 124",
+        "Wolf-Rayet star in Sagitta"
+      ],
+      [
+        "Omega Centauri",
+        "NGC 5139, in Centaurus"
+      ],
+      [
+        "47 Tucanae",
+        "NGC 104, in Tucana"
+      ],
+      [
+        "Messier 80",
+        "Globular cluster in Scorpius"
+      ],
+      [
+        "Jewel Box",
+        "NGC 4755, in Crux"
+      ],
+      [
+        "Whirlpool Galaxy",
+        "Messier 51, in Canes Venatici"
+      ],
+      [
+        "Pinwheel Galaxy",
+        "Messier 101, in Ursa Major"
+      ],
+      [
+        "Andromeda Galaxy",
+        "Messier 31, in Andromeda"
+      ],
+      [
+        "Bode's Galaxy",
+        "Messier 81, in Ursa Major"
+      ],
+      [
+        "Cigar Galaxy",
+        "Messier 82, in Ursa Major"
+      ],
+      [
+        "Sombrero Galaxy",
+        "Messier 104, in Virgo"
+      ],
+      [
+        "Antennae Galaxies",
+        "NGC 4038 and 4039, in Corvus"
+      ],
+      [
+        "Mice Galaxies",
+        "NGC 4676, in Coma Berenices"
+      ],
+      [
+        "Tadpole Galaxy",
+        "UGC 10214, in Draco"
+      ],
+      [
+        "Cartwheel Galaxy",
+        "ESO 350-40, in Sculptor"
+      ],
+      [
+        "Hoag's Object",
+        "Ring galaxy in Serpens"
+      ],
+      [
+        "Black Eye Galaxy",
+        "Messier 64, in Coma Berenices"
+      ],
+      [
+        "NGC 1300",
+        "Barred spiral galaxy in Eridanus"
+      ],
+      [
+        "Messier 106",
+        "Spiral galaxy in Canes Venatici"
+      ],
+      [
+        "NGC 1566",
+        "Spiral galaxy in Dorado"
+      ],
+      [
+        "Rose of Galaxies",
+        "Arp 273, in Andromeda"
+      ],
+      [
+        "Penguin and Egg",
+        "Arp 142, in Hydra"
+      ],
+      [
+        "Spindle Galaxy",
+        "NGC 5866, in Draco"
+      ],
+      [
+        "NGC 4414",
+        "Spiral galaxy in Coma Berenices"
+      ],
+      [
+        "Messier 87",
+        "Giant galaxy in Virgo"
+      ],
+      [
+        "Stephan's Quintet",
+        "Hickson 92, in Pegasus"
+      ],
+      [
+        "The Moon",
+        "Our nearest neighbor"
+      ],
+      [
+        "Earth",
+        "Home"
+      ],
+      [
+        "Mars",
+        "The fourth planet"
+      ],
+      [
+        "Jupiter",
+        "The fifth planet"
+      ],
+      [
+        "Comet ISON",
+        "C/2012 S1"
+      ],
+      [
+        "Proxima Centauri",
+        "The nearest star to the Sun"
+      ],
+      [
+        "Barnard's Star",
+        "Red dwarf in Ophiuchus"
+      ],
+      [
+        "Wolf 359",
+        "Red dwarf in Leo"
+      ],
+      [
+        "Lalande 21185",
+        "Red dwarf in Ursa Major"
+      ],
+      [
+        "Ross 128",
+        "Red dwarf in Virgo"
+      ],
+      [
+        "TRAPPIST-1",
+        "Red dwarf in Aquarius"
+      ],
+      [
+        "Luhman 16",
+        "Two brown dwarfs in Vela"
+      ],
+      [
+        "Teide 1",
+        "Brown dwarf in the Pleiades"
+      ],
+      [
+        "Gliese 229 B",
+        "Brown dwarf in Lepus"
+      ],
+      [
+        "WISE 0855-0714",
+        "Brown dwarf in Hydra"
+      ]
+    ],
+    "done": {
+      "draw": "deepsky",
+      "images": [
+        "ring.webp",
+        "helix.webp",
+        "cats-eye.webp",
+        "butterfly.webp",
+        "lion.webp",
+        "southern-ring.webp",
+        "spiral-planetary.webp",
+        "little-ghost.webp",
+        "ngc-2818.webp",
+        "twin-jet.webp",
+        "red-rectangle.webp",
+        "retina.webp",
+        "orion.webp",
+        "pillars.webp",
+        "horsehead.webp",
+        "mystic-mountain.webp",
+        "lagoon.webp",
+        "bubble.webp",
+        "tarantula.webp",
+        "ngc-602.webp",
+        "cone.webp",
+        "monkey-head.webp",
+        "snow-angel.webp",
+        "westerlund-2.webp",
+        "crab.webp",
+        "cassiopeia-a.webp",
+        "red-bauble.webp",
+        "veil.webp",
+        "light-echo.webp",
+        "eta-carinae.webp",
+        "wr-124.webp",
+        "omega-centauri.webp",
+        "47-tucanae.webp",
+        "m80.webp",
+        "jewel-box.webp",
+        "whirlpool.webp",
+        "pinwheel.webp",
+        "andromeda.webp",
+        "bodes.webp",
+        "cigar.webp",
+        "sombrero.webp",
+        "antennae.webp",
+        "mice.webp",
+        "tadpole.webp",
+        "cartwheel.webp",
+        "hoags.webp",
+        "black-eye.webp",
+        "ngc-1300.webp",
+        "m106.webp",
+        "spanish-dancer.webp",
+        "rose.webp",
+        "penguin.webp",
+        "spindle.webp",
+        "ngc-4414.webp",
+        "m87.webp",
+        "stephans-quintet.webp",
+        "moon.webp",
+        "earth.webp",
+        "mars.webp",
+        "jupiter.webp",
+        "comet.webp"
+      ]
+    },
+    "abandoned": {
+      "draw": "faintstar"
+    }
+  },
+  "scene": {
+    "type": "sky",
+    "size": 1,
+    "lines": 0.34
+  },
+  "words": {
+    "goalDone": "A new star is yours", "doneTitle": "First light",
+    "breakOver": "Ready to open the shutter again?",
+    "heap": "sky",
+    "giveUp": "It will stay in your sky as a faint star, with the time you focused."
+  },
+  "quotes": [
+    "Leave the shutter open a while.",
+    "The longer you look, the more you see.",
+    "Dark enough to begin.",
+    "Old light, new session."
+  ],
+  "endings": [
+    "Long exposure complete.",
+    "Another light in your sky.",
+    "That one will keep shining."
+  ]
+}

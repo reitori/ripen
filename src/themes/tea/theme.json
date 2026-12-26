@@ -1,0 +1,2126 @@
+{
+  "name": "Tea",
+  "description": "Real old cups from museums. Every session fills and steeps another tea.",
+  "order": 7,
+  "mode": "dark",
+  "colors": {
+    "bg": "#1B2620",
+    "bgTop": "#16201B",
+    "bgLow": "#2E4035",
+    "bar": "#223029",
+    "card": "#26352C",
+    "cardHover": "#2D3E34",
+    "control": "#2D3E34",
+    "controlHover": "#384C40",
+    "controlOn": "#47604F",
+    "glass": "rgba(33,46,39,.95)",
+    "sheet": "rgba(31,43,36,.985)",
+    "shade": "rgba(8,13,10,.55)",
+    "field": "rgba(241,230,203,.08)",
+    "overlay": "rgba(19,28,23,.84)",
+    "overlayText": "#F3E9D2",
+    "overlayPill": "rgba(58,78,66,.72)",
+    "overlayOn": "#8A6524",
+    "start": "rgba(238,226,198,.95)",
+    "startHover": "rgba(248,238,214,.97)",
+    "startText": "#2A2C1C",
+    "ink": "241,230,203",
+    "text": "#F1E7D0",
+    "soft": "#D8CEB4",
+    "mid": "#B7B49C",
+    "dim": "#989D89",
+    "link": "#E5B968",
+    "onAccent": "#FFF9EA",
+    "blockText": "#FFFAEE",
+    "clock": "#F4EAD2",
+    "clockPaused": "#95A092",
+    "clockBreak": "#B4CDA2",
+    "accent": "#D9A44C",
+    "accentDeep": "#9C6520",
+    "bubble": "#8E5A1C",
+    "today": "#9C6520",
+    "calm": "#8FB28B",
+    "up": "#DDAA54",
+    "average": "#C99C58",
+    "danger": "#A5402F",
+    "bad": "#EC9682"
+  },
+  "tagColors": [
+    "#3D7F7A",
+    "#B0602B",
+    "#96741F",
+    "#AF4840",
+    "#76802E",
+    "#43825B",
+    "#648538",
+    "#87578F",
+    "#4C73A2",
+    "#A3546D",
+    "#AD2835"
+  ],
+  "backgrounds": {
+    "home": [
+      {
+        "image": "branch.webp",
+        "size": "auto 47vh",
+        "position": "left -4vw bottom -5vh"
+      },
+      {
+        "image": "sprig.webp",
+        "size": "auto 44vh",
+        "position": "right -1.5vw bottom -4vh"
+      },
+      {
+        "image": "steam-a.webp",
+        "size": "100% 100%",
+        "opacity": 0
+      },
+      {
+        "image": "steam-b.webp",
+        "size": "100% 100%",
+        "opacity": 0.95
+      }
+    ],
+    "settings": [
+      {
+        "image": "sprig.webp",
+        "size": "auto 40vh",
+        "position": "right -2vw bottom -4vh",
+        "opacity": 0.22
+      }
+    ],
+    "summary": [
+      {
+        "image": "branch.webp",
+        "size": "auto 52vh",
+        "position": "left -5vw bottom -8vh",
+        "opacity": 0.2
+      }
+    ],
+    "calendar": [
+      {
+        "image": "branch.webp",
+        "size": "auto 52vh",
+        "position": "right -4vw bottom -8vh",
+        "opacity": 0.14
+      }
+    ]
+  },
+  "fonts": {
+    "clock": {
+      "file": "gilda.woff2",
+      "weight": "400"
+    },
+    "italic": {
+      "file": "cormorant-italic.woff2",
+      "weight": "500"
+    }
+  },
+  "pieces": {
+    "one": "cup of tea",
+    "many": "cups of tea",
+    "names": [
+      [
+        "Assam",
+        "Brahmaputra valley, India"
+      ],
+      [
+        "Matcha",
+        "Uji, Japan"
+      ],
+      [
+        "Sencha",
+        "Shizuoka, Japan"
+      ],
+      [
+        "Gyokuro",
+        "Yame, Japan"
+      ],
+      [
+        "Hojicha",
+        "Kyoto, Japan"
+      ],
+      [
+        "Genmaicha",
+        "Japan"
+      ],
+      [
+        "Barley tea",
+        "Mugicha, Japan"
+      ],
+      [
+        "Cherry blossom tea",
+        "Sakurayu, Japan"
+      ],
+      [
+        "Dragon Well",
+        "Hangzhou, China"
+      ],
+      [
+        "Bi Luo Chun",
+        "Suzhou, China"
+      ],
+      [
+        "Jasmine tea",
+        "Fuzhou, China"
+      ],
+      [
+        "Silver Needle",
+        "Fuding, China"
+      ],
+      [
+        "White Peony",
+        "Zhenghe, China"
+      ],
+      [
+        "Junshan Yinzhen",
+        "Hunan, China"
+      ],
+      [
+        "Tieguanyin",
+        "Anxi, China"
+      ],
+      [
+        "Da Hong Pao",
+        "Wuyi Mountains, China"
+      ],
+      [
+        "Phoenix Dan Cong",
+        "Chaozhou, China"
+      ],
+      [
+        "Keemun",
+        "Qimen, China"
+      ],
+      [
+        "Lapsang Souchong",
+        "Wuyi Mountains, China"
+      ],
+      [
+        "Dian Hong",
+        "Yunnan, China"
+      ],
+      [
+        "Raw Pu-erh",
+        "Yunnan, China"
+      ],
+      [
+        "Ripe Pu-erh",
+        "Yunnan, China"
+      ],
+      [
+        "Chrysanthemum tea",
+        "Hangzhou, China"
+      ],
+      [
+        "Whisked tea",
+        "Song dynasty, China"
+      ],
+      [
+        "Bohea",
+        "Boston, 1773"
+      ],
+      [
+        "Dong Ding",
+        "Nantou, Taiwan"
+      ],
+      [
+        "Oriental Beauty",
+        "Hsinchu, Taiwan"
+      ],
+      [
+        "Hadong green tea",
+        "Mount Jiri, Korea"
+      ],
+      [
+        "Omija-cha",
+        "Mungyeong, Korea"
+      ],
+      [
+        "Lotus tea",
+        "Hanoi, Vietnam"
+      ],
+      [
+        "Darjeeling",
+        "West Bengal, India"
+      ],
+      [
+        "Masala chai",
+        "India"
+      ],
+      [
+        "Noon chai",
+        "Kashmir"
+      ],
+      [
+        "Kahwa",
+        "Kashmir"
+      ],
+      [
+        "Ceylon",
+        "Nuwara Eliya, Sri Lanka"
+      ],
+      [
+        "Butter tea",
+        "Po cha, Tibet"
+      ],
+      [
+        "Kenyan black",
+        "Kericho, Kenya"
+      ],
+      [
+        "Rooibos",
+        "Cederberg, South Africa"
+      ],
+      [
+        "Karkade",
+        "Aswan, Egypt"
+      ],
+      [
+        "Mint tea",
+        "Morocco"
+      ],
+      [
+        "Turkish tea",
+        "Rize, Türkiye"
+      ],
+      [
+        "Persian tea",
+        "Lahijan, Iran"
+      ],
+      [
+        "Russian Caravan",
+        "Kyakhta to Moscow"
+      ],
+      [
+        "Earl Grey",
+        "England"
+      ],
+      [
+        "Breakfast tea",
+        "Britain and Ireland"
+      ],
+      [
+        "East Frisian tea",
+        "East Frisia, Germany"
+      ],
+      [
+        "Chamomile",
+        "Europe"
+      ],
+      [
+        "Linden blossom",
+        "France"
+      ],
+      [
+        "Thai tea",
+        "Thailand"
+      ],
+      [
+        "Butterfly pea",
+        "Thailand"
+      ],
+      [
+        "Milk tea",
+        "Hong Kong"
+      ],
+      [
+        "Mate",
+        "Misiones, Argentina"
+      ]
+    ],
+    "done": {
+      "draw": "tea",
+      "images": [
+        "assam.webp",
+        "matcha.webp",
+        "sencha.webp",
+        "gyokuro.webp",
+        "hojicha.webp",
+        "genmaicha.webp",
+        "mugicha.webp",
+        "sakurayu.webp",
+        "longjing.webp",
+        "biluochun.webp",
+        "jasmine.webp",
+        "silver-needle.webp",
+        "white-peony.webp",
+        "yellow.webp",
+        "tieguanyin.webp",
+        "da-hong-pao.webp",
+        "dancong.webp",
+        "keemun.webp",
+        "lapsang.webp",
+        "dianhong.webp",
+        "sheng-puer.webp",
+        "shou-puer.webp",
+        "chrysanthemum.webp",
+        "song-tea.webp",
+        "bohea.webp",
+        "dong-ding.webp",
+        "oriental-beauty.webp",
+        "korean-green.webp",
+        "omija.webp",
+        "lotus.webp",
+        "darjeeling.webp",
+        "masala-chai.webp",
+        "noon-chai.webp",
+        "kahwa.webp",
+        "ceylon.webp",
+        "butter-tea.webp",
+        "kenya.webp",
+        "rooibos.webp",
+        "karkade.webp",
+        "moroccan-mint.webp",
+        "rize.webp",
+        "persian.webp",
+        "russian-caravan.webp",
+        "earl-grey.webp",
+        "english-breakfast.webp",
+        "east-frisian.webp",
+        "chamomile.webp",
+        "linden.webp",
+        "thai-tea.webp",
+        "butterfly-pea.webp",
+        "hong-kong.webp",
+        "yerba-mate.webp"
+      ],
+      "cups": [
+        {
+          "rim": [
+            0.497,
+            0.141,
+            0.318,
+            0.134,
+            0.013
+          ],
+          "deep": 0.444,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#8c2c10",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.495,
+            0.137,
+            0.42,
+            0.112,
+            -0.05
+          ],
+          "deep": 0.637,
+          "floor": 0.62,
+          "curve": 4,
+          "tea": "#7f9c34",
+          "kind": "froth"
+        },
+        {
+          "rim": [
+            0.497,
+            0.108,
+            0.485,
+            0.1,
+            0
+          ],
+          "deep": 0.685,
+          "floor": 0.62,
+          "curve": 4,
+          "tea": "#c3bd55",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.499,
+            0.14,
+            0.492,
+            0.13,
+            -0.02
+          ],
+          "deep": 0.35,
+          "floor": 0.3,
+          "curve": 1.15,
+          "tea": "#bcc069",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.495,
+            0.181,
+            0.488,
+            0.172,
+            -0.004
+          ],
+          "deep": 0.378,
+          "floor": 0.3,
+          "curve": 1.15,
+          "tea": "#a65420",
+          "kind": "clear",
+          "glow": 0.5
+        },
+        {
+          "rim": [
+            0.5,
+            0.195,
+            0.455,
+            0.18,
+            -0.015
+          ],
+          "deep": 0.697,
+          "floor": 0.62,
+          "curve": 4,
+          "tea": "#cda63a",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.497,
+            0.095,
+            0.485,
+            0.088,
+            0
+          ],
+          "deep": 0.73,
+          "floor": 0.62,
+          "curve": 4,
+          "tea": "#8f4c18",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.503,
+            0.138,
+            0.465,
+            0.122,
+            0.01
+          ],
+          "deep": 0.556,
+          "floor": 0.62,
+          "curve": 4,
+          "tea": "#ecbfc0",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.503,
+            0.232,
+            0.487,
+            0.224,
+            0.01
+          ],
+          "deep": 0.402,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#d3c768",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.07,
+            0.47,
+            0.05,
+            -0.02
+          ],
+          "deep": 0.604,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#cec873",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.15,
+            0.47,
+            0.105,
+            0
+          ],
+          "deep": 0.507,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#d6b75a",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.105,
+            0.49,
+            0.1,
+            0
+          ],
+          "deep": 0.418,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#ead391",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.483,
+            0.1,
+            0.285,
+            0.088,
+            0
+          ],
+          "deep": 0.269,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#dfb255",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.08,
+            0.475,
+            0.07,
+            0.005
+          ],
+          "deep": 0.428,
+          "floor": 0.3,
+          "curve": 1.15,
+          "tea": "#dcb850",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.497,
+            0.099,
+            0.477,
+            0.095,
+            0.019
+          ],
+          "deep": 0.336,
+          "floor": 0.3,
+          "curve": 1.15,
+          "tea": "#cfa540",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.13,
+            0.488,
+            0.124,
+            0
+          ],
+          "deep": 0.356,
+          "floor": 0.3,
+          "curve": 1.15,
+          "tea": "#b4561c",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.097,
+            0.488,
+            0.093,
+            0
+          ],
+          "deep": 0.465,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#d18424",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.135,
+            0.487,
+            0.13,
+            0
+          ],
+          "deep": 0.44,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#a8321a",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.15,
+            0.485,
+            0.143,
+            0
+          ],
+          "deep": 0.688,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#9c3416",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.09,
+            0.48,
+            0.084,
+            0
+          ],
+          "deep": 0.56,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#b4430f",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.058,
+            0.49,
+            0.052,
+            0
+          ],
+          "deep": 0.479,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#d3932c",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.056,
+            0.47,
+            0.048,
+            0
+          ],
+          "deep": 0.487,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#7c2a14",
+          "kind": "clear",
+          "glow": 0.85
+        },
+        {
+          "rim": [
+            0.5,
+            0.085,
+            0.48,
+            0.066,
+            0
+          ],
+          "deep": 0.567,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#dcb236",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.066,
+            0.485,
+            0.06,
+            0
+          ],
+          "deep": 0.468,
+          "floor": 0.3,
+          "curve": 1.15,
+          "tea": "#ece8d6",
+          "kind": "froth"
+        },
+        {
+          "rim": [
+            0.5,
+            0.1,
+            0.485,
+            0.094,
+            0
+          ],
+          "deep": 0.496,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#8e3b16",
+          "kind": "clear",
+          "glow": 0.55
+        },
+        {
+          "rim": [
+            0.5,
+            0.1,
+            0.485,
+            0.092,
+            0
+          ],
+          "deep": 0.505,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#cf942c",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.143,
+            0.487,
+            0.134,
+            -0.005
+          ],
+          "deep": 0.52,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#c9691b",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.488,
+            0.062,
+            0.445,
+            0.054,
+            -0.012
+          ],
+          "deep": 0.599,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#c6c36c",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.243,
+            0.488,
+            0.228,
+            -0.01
+          ],
+          "deep": 0.303,
+          "floor": 0.3,
+          "curve": 1.15,
+          "tea": "#bf3850",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.092,
+            0.487,
+            0.086,
+            0
+          ],
+          "deep": 0.358,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#d2b84a",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.502,
+            0.132,
+            0.49,
+            0.124,
+            0
+          ],
+          "deep": 0.54,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#d38730",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.479,
+            0.096,
+            0.313,
+            0.09,
+            -0.012
+          ],
+          "deep": 0.356,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#b87d4c",
+          "kind": "milk"
+        },
+        {
+          "rim": [
+            0.428,
+            0.124,
+            0.418,
+            0.12,
+            0
+          ],
+          "deep": 0.563,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#dc9a96",
+          "kind": "milk"
+        },
+        {
+          "rim": [
+            0.493,
+            0.055,
+            0.285,
+            0.05,
+            0
+          ],
+          "deep": 0.323,
+          "floor": 0.3,
+          "curve": 1.15,
+          "tea": "#dba22a",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.497,
+            0.072,
+            0.24,
+            0.063,
+            0.01
+          ],
+          "deep": 0.301,
+          "floor": 0.3,
+          "curve": 1.15,
+          "tea": "#c05312",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.505,
+            0.153,
+            0.455,
+            0.146,
+            0
+          ],
+          "deep": 0.606,
+          "floor": 0.62,
+          "curve": 4,
+          "tea": "#c79a70",
+          "kind": "milk"
+        },
+        {
+          "rim": [
+            0.506,
+            0.063,
+            0.28,
+            0.054,
+            0
+          ],
+          "deep": 0.325,
+          "floor": 0.3,
+          "curve": 1.15,
+          "tea": "#9e2f10",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.42,
+            0.185,
+            0.405,
+            0.083,
+            0
+          ],
+          "deep": 0.4,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#a83212",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.066,
+            0.48,
+            0.056,
+            0
+          ],
+          "deep": 0.558,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#96122f",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.501,
+            0.081,
+            0.485,
+            0.073,
+            0.005
+          ],
+          "deep": 0.484,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#c08f2a",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.06,
+            0.485,
+            0.05,
+            0
+          ],
+          "deep": 0.515,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#a52a14",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.54,
+            0.062,
+            0.27,
+            0.05,
+            -0.01
+          ],
+          "deep": 0.343,
+          "floor": 0.62,
+          "curve": 4,
+          "tea": "#a93a16",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.494,
+            0.093,
+            0.29,
+            0.086,
+            0.015
+          ],
+          "deep": 0.342,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#94381a",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.486,
+            0.105,
+            0.315,
+            0.097,
+            -0.007
+          ],
+          "deep": 0.307,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#a5481a",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.496,
+            0.236,
+            0.487,
+            0.225,
+            0.006
+          ],
+          "deep": 0.582,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#b26c3a",
+          "kind": "milk"
+        },
+        {
+          "rim": [
+            0.475,
+            0.104,
+            0.298,
+            0.094,
+            -0.015
+          ],
+          "deep": 0.316,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#7d2c12",
+          "kind": "cream"
+        },
+        {
+          "rim": [
+            0.486,
+            0.108,
+            0.29,
+            0.097,
+            0
+          ],
+          "deep": 0.304,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#d6a433",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.496,
+            0.106,
+            0.252,
+            0.096,
+            0
+          ],
+          "deep": 0.381,
+          "floor": 0.62,
+          "curve": 4,
+          "tea": "#dfba5c",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.093,
+            0.48,
+            0.082,
+            -0.01
+          ],
+          "deep": 0.448,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#dd7a30",
+          "kind": "milk"
+        },
+        {
+          "rim": [
+            0.5,
+            0.105,
+            0.485,
+            0.095,
+            0
+          ],
+          "deep": 0.507,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#2a3da4",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.482,
+            0.063,
+            0.265,
+            0.053,
+            -0.01
+          ],
+          "deep": 0.342,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#b87848",
+          "kind": "milk"
+        },
+        {
+          "rim": [
+            0.5,
+            0.082,
+            0.485,
+            0.07,
+            0
+          ],
+          "deep": 0.538,
+          "floor": 0.3,
+          "curve": 1.15,
+          "tea": "#b9ab35",
+          "kind": "clear",
+          "glow": 0.8
+        }
+      ],
+      "thumbs": [
+        "small-done-0.webp",
+        "small-done-1.webp",
+        "small-done-2.webp",
+        "small-done-3.webp",
+        "small-done-4.webp",
+        "small-done-5.webp",
+        "small-done-6.webp",
+        "small-done-7.webp"
+      ]
+    },
+    "abandoned": {
+      "draw": "tea",
+      "cups": [
+        {
+          "rim": [
+            0.497,
+            0.141,
+            0.318,
+            0.134,
+            0.013
+          ],
+          "deep": 0.444,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#8c2c10",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.495,
+            0.137,
+            0.42,
+            0.112,
+            -0.05
+          ],
+          "deep": 0.637,
+          "floor": 0.62,
+          "curve": 4,
+          "tea": "#7f9c34",
+          "kind": "froth"
+        },
+        {
+          "rim": [
+            0.497,
+            0.108,
+            0.485,
+            0.1,
+            0
+          ],
+          "deep": 0.685,
+          "floor": 0.62,
+          "curve": 4,
+          "tea": "#c3bd55",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.499,
+            0.14,
+            0.492,
+            0.13,
+            -0.02
+          ],
+          "deep": 0.35,
+          "floor": 0.3,
+          "curve": 1.15,
+          "tea": "#bcc069",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.495,
+            0.181,
+            0.488,
+            0.172,
+            -0.004
+          ],
+          "deep": 0.378,
+          "floor": 0.3,
+          "curve": 1.15,
+          "tea": "#a65420",
+          "kind": "clear",
+          "glow": 0.5
+        },
+        {
+          "rim": [
+            0.5,
+            0.195,
+            0.455,
+            0.18,
+            -0.015
+          ],
+          "deep": 0.697,
+          "floor": 0.62,
+          "curve": 4,
+          "tea": "#cda63a",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.497,
+            0.095,
+            0.485,
+            0.088,
+            0
+          ],
+          "deep": 0.73,
+          "floor": 0.62,
+          "curve": 4,
+          "tea": "#8f4c18",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.503,
+            0.138,
+            0.465,
+            0.122,
+            0.01
+          ],
+          "deep": 0.556,
+          "floor": 0.62,
+          "curve": 4,
+          "tea": "#ecbfc0",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.503,
+            0.232,
+            0.487,
+            0.224,
+            0.01
+          ],
+          "deep": 0.402,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#d3c768",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.07,
+            0.47,
+            0.05,
+            -0.02
+          ],
+          "deep": 0.604,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#cec873",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.15,
+            0.47,
+            0.105,
+            0
+          ],
+          "deep": 0.507,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#d6b75a",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.105,
+            0.49,
+            0.1,
+            0
+          ],
+          "deep": 0.418,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#ead391",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.483,
+            0.1,
+            0.285,
+            0.088,
+            0
+          ],
+          "deep": 0.269,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#dfb255",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.08,
+            0.475,
+            0.07,
+            0.005
+          ],
+          "deep": 0.428,
+          "floor": 0.3,
+          "curve": 1.15,
+          "tea": "#dcb850",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.497,
+            0.099,
+            0.477,
+            0.095,
+            0.019
+          ],
+          "deep": 0.336,
+          "floor": 0.3,
+          "curve": 1.15,
+          "tea": "#cfa540",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.13,
+            0.488,
+            0.124,
+            0
+          ],
+          "deep": 0.356,
+          "floor": 0.3,
+          "curve": 1.15,
+          "tea": "#b4561c",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.097,
+            0.488,
+            0.093,
+            0
+          ],
+          "deep": 0.465,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#d18424",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.135,
+            0.487,
+            0.13,
+            0
+          ],
+          "deep": 0.44,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#a8321a",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.15,
+            0.485,
+            0.143,
+            0
+          ],
+          "deep": 0.688,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#9c3416",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.09,
+            0.48,
+            0.084,
+            0
+          ],
+          "deep": 0.56,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#b4430f",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.058,
+            0.49,
+            0.052,
+            0
+          ],
+          "deep": 0.479,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#d3932c",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.056,
+            0.47,
+            0.048,
+            0
+          ],
+          "deep": 0.487,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#7c2a14",
+          "kind": "clear",
+          "glow": 0.85
+        },
+        {
+          "rim": [
+            0.5,
+            0.085,
+            0.48,
+            0.066,
+            0
+          ],
+          "deep": 0.567,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#dcb236",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.066,
+            0.485,
+            0.06,
+            0
+          ],
+          "deep": 0.468,
+          "floor": 0.3,
+          "curve": 1.15,
+          "tea": "#ece8d6",
+          "kind": "froth"
+        },
+        {
+          "rim": [
+            0.5,
+            0.1,
+            0.485,
+            0.094,
+            0
+          ],
+          "deep": 0.496,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#8e3b16",
+          "kind": "clear",
+          "glow": 0.55
+        },
+        {
+          "rim": [
+            0.5,
+            0.1,
+            0.485,
+            0.092,
+            0
+          ],
+          "deep": 0.505,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#cf942c",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.143,
+            0.487,
+            0.134,
+            -0.005
+          ],
+          "deep": 0.52,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#c9691b",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.488,
+            0.062,
+            0.445,
+            0.054,
+            -0.012
+          ],
+          "deep": 0.599,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#c6c36c",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.243,
+            0.488,
+            0.228,
+            -0.01
+          ],
+          "deep": 0.303,
+          "floor": 0.3,
+          "curve": 1.15,
+          "tea": "#bf3850",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.092,
+            0.487,
+            0.086,
+            0
+          ],
+          "deep": 0.358,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#d2b84a",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.502,
+            0.132,
+            0.49,
+            0.124,
+            0
+          ],
+          "deep": 0.54,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#d38730",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.479,
+            0.096,
+            0.313,
+            0.09,
+            -0.012
+          ],
+          "deep": 0.356,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#b87d4c",
+          "kind": "milk"
+        },
+        {
+          "rim": [
+            0.428,
+            0.124,
+            0.418,
+            0.12,
+            0
+          ],
+          "deep": 0.563,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#dc9a96",
+          "kind": "milk"
+        },
+        {
+          "rim": [
+            0.493,
+            0.055,
+            0.285,
+            0.05,
+            0
+          ],
+          "deep": 0.323,
+          "floor": 0.3,
+          "curve": 1.15,
+          "tea": "#dba22a",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.497,
+            0.072,
+            0.24,
+            0.063,
+            0.01
+          ],
+          "deep": 0.301,
+          "floor": 0.3,
+          "curve": 1.15,
+          "tea": "#c05312",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.505,
+            0.153,
+            0.455,
+            0.146,
+            0
+          ],
+          "deep": 0.606,
+          "floor": 0.62,
+          "curve": 4,
+          "tea": "#c79a70",
+          "kind": "milk"
+        },
+        {
+          "rim": [
+            0.506,
+            0.063,
+            0.28,
+            0.054,
+            0
+          ],
+          "deep": 0.325,
+          "floor": 0.3,
+          "curve": 1.15,
+          "tea": "#9e2f10",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.42,
+            0.185,
+            0.405,
+            0.083,
+            0
+          ],
+          "deep": 0.4,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#a83212",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.066,
+            0.48,
+            0.056,
+            0
+          ],
+          "deep": 0.558,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#96122f",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.501,
+            0.081,
+            0.485,
+            0.073,
+            0.005
+          ],
+          "deep": 0.484,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#c08f2a",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.06,
+            0.485,
+            0.05,
+            0
+          ],
+          "deep": 0.515,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#a52a14",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.54,
+            0.062,
+            0.27,
+            0.05,
+            -0.01
+          ],
+          "deep": 0.343,
+          "floor": 0.62,
+          "curve": 4,
+          "tea": "#a93a16",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.494,
+            0.093,
+            0.29,
+            0.086,
+            0.015
+          ],
+          "deep": 0.342,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#94381a",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.486,
+            0.105,
+            0.315,
+            0.097,
+            -0.007
+          ],
+          "deep": 0.307,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#a5481a",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.496,
+            0.236,
+            0.487,
+            0.225,
+            0.006
+          ],
+          "deep": 0.582,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#b26c3a",
+          "kind": "milk"
+        },
+        {
+          "rim": [
+            0.475,
+            0.104,
+            0.298,
+            0.094,
+            -0.015
+          ],
+          "deep": 0.316,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#7d2c12",
+          "kind": "cream"
+        },
+        {
+          "rim": [
+            0.486,
+            0.108,
+            0.29,
+            0.097,
+            0
+          ],
+          "deep": 0.304,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#d6a433",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.496,
+            0.106,
+            0.252,
+            0.096,
+            0
+          ],
+          "deep": 0.381,
+          "floor": 0.62,
+          "curve": 4,
+          "tea": "#dfba5c",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.5,
+            0.093,
+            0.48,
+            0.082,
+            -0.01
+          ],
+          "deep": 0.448,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#dd7a30",
+          "kind": "milk"
+        },
+        {
+          "rim": [
+            0.5,
+            0.105,
+            0.485,
+            0.095,
+            0
+          ],
+          "deep": 0.507,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#2a3da4",
+          "kind": "clear"
+        },
+        {
+          "rim": [
+            0.482,
+            0.063,
+            0.265,
+            0.053,
+            -0.01
+          ],
+          "deep": 0.342,
+          "floor": 0.5,
+          "curve": 2,
+          "tea": "#b87848",
+          "kind": "milk"
+        },
+        {
+          "rim": [
+            0.5,
+            0.082,
+            0.485,
+            0.07,
+            0
+          ],
+          "deep": 0.538,
+          "floor": 0.3,
+          "curve": 1.15,
+          "tea": "#b9ab35",
+          "kind": "clear",
+          "glow": 0.8
+        }
+      ],
+      "thumbs": [
+        "small-abandoned-0.webp",
+        "small-abandoned-1.webp",
+        "small-abandoned-2.webp",
+        "small-abandoned-3.webp",
+        "small-abandoned-4.webp",
+        "small-abandoned-5.webp",
+        "small-abandoned-6.webp",
+        "small-abandoned-7.webp"
+      ]
+    },
+    "rare": [
+      {
+        "id": "lucky-stalk",
+        "name": "Lucky stalk",
+        "second": "Chabashira, the standing stalk",
+        "glow": "rgba(222,205,130,.6)",
+        "style": {
+          "stalk": true
+        },
+        "fact": {
+          "text": "Now and then a tea stalk slips through the strainer and floats upright in the cup. In Japan that is a sign of good luck.",
+          "source": "The Japan Times, April 17, 2017"
+        }
+      },
+      {
+        "id": "golden-cup",
+        "name": "Golden cup",
+        "second": "After Hideyoshi’s golden tea room",
+        "gild": true,
+        "fact": {
+          "text": "In 1586 the warlord Toyotomi Hideyoshi served tea to Emperor Ogimachi in a tea room covered in gold, which he could take apart and carry with him.",
+          "source": "MOA Museum of Art, The Golden Tea Room"
+        }
+      }
+    ]
+  },
+  "scene": {
+    "type": "pile",
+    "bounce": 0.1,
+    "size": 1.08,
+    "turn": 0.16
+  },
+  "clockArt": {
+    "painter": "tea",
+    "size": 0.56
+  },
+  "words": {
+    "goalDone": "Pour the golden cup", "doneTitle": "Your tea is ready",
+    "breakOver": "Ready for another cup?",
+    "heap": "tea tray",
+    "giveUp": "The cup will stay part full, with the tea still weak."
+  },
+  "quotes": [
+    "Meanwhile, let us have a sip of tea. (The Book of Tea)",
+    "The kettle sings well. (The Book of Tea)",
+    "The Present is the moving Infinity. (The Book of Tea)",
+    "Perfection is everywhere if we only choose to recognise it. (The Book of Tea)",
+    "Good tea takes the time it takes.",
+    "Warm the cup first.",
+    "One cup, one thing.",
+    "Let it steep."
+  ],
+  "endings": [
+    "Drink it while it is hot.",
+    "In art the present is the eternal. (The Book of Tea)",
+    "Let us dream of evanescence, and linger in the beautiful foolishness of things. (The Book of Tea)",
+    "Hold the cup with both hands.",
+    "The leaves are good for another pour.",
+    "Nothing to do now but sip."
+  ],
+  "sound": {
+    "file": "alarm.mp3",
+    "name": "China Cups",
+    "every": 10
+  },
+  "facts": "facts.json",
+  "plates": [
+    "Thea viridis",
+    "Thea laxa"
+  ],
+  "platePictures": {
+    "one": "plant",
+    "names": [
+      [
+        "Tea plant, 1807",
+        "Thea chinensis"
+      ],
+      [
+        "Tea plant, 1757",
+        "Thea sinensis"
+      ],
+      [
+        "Tea plant, 1832",
+        "Thea viridis"
+      ],
+      [
+        "Tea plant, 1842",
+        "Thea laxa"
+      ],
+      [
+        "Tea plant, 1820",
+        "Thea bohea"
+      ],
+      [
+        "Tea plant, 1831",
+        "Thea chinensis"
+      ],
+      [
+        "Tea plant, 1880",
+        "Camellia thea"
+      ],
+      [
+        "Tea tree, 1855",
+        "Thea"
+      ],
+      [
+        "Jasmine, c. 1807",
+        "Jasminum sambac"
+      ],
+      [
+        "Chrysanthemum, 1829",
+        "Chrysanthemum indicum"
+      ],
+      [
+        "Roselle, 1821",
+        "Hibiscus sabdariffa"
+      ],
+      [
+        "Spearmint, 1832",
+        "Mentha viridis"
+      ],
+      [
+        "Sacred lotus, 1896",
+        "Nelumbium speciosum"
+      ],
+      [
+        "Chamomile, 1889",
+        "Matricaria chamomilla"
+      ],
+      [
+        "Cherry, 1902",
+        "Prunus pseudocerasus"
+      ],
+      [
+        "Linden, 1886",
+        "Tilia parvifolia"
+      ],
+      [
+        "Butterfly pea, 1847",
+        "Clitoria ternatea"
+      ],
+      [
+        "Omija, 1862",
+        "Maximowiczia chinensis"
+      ],
+      [
+        "Mate, 1843",
+        "Ilex paraguayensis"
+      ],
+      [
+        "Saffron, 1890",
+        "Crocus sativus"
+      ],
+      [
+        "Ginger, 1899",
+        "Zingiber officinale"
+      ],
+      [
+        "Rice, 1880",
+        "Oryza sativa"
+      ],
+      [
+        "Barley, 1886",
+        "Hordeum vulgare"
+      ]
+    ],
+    "images": [
+      "leaf-curtis.webp",
+      "leaf-blackwell.webp",
+      "leaf-stephenson.webp",
+      "leaf-donovan.webp",
+      "leaf-herbier.webp",
+      "leaf-dietrich.webp",
+      "leaf-bentley.webp",
+      "leaf-flora.webp",
+      "leaf-jasmine.webp",
+      "leaf-chrysanthemum.webp",
+      "leaf-hibiscus.webp",
+      "leaf-mint.webp",
+      "leaf-lotus.webp",
+      "leaf-chamomile.webp",
+      "leaf-cherry.webp",
+      "leaf-linden.webp",
+      "leaf-butterfly-pea.webp",
+      "leaf-omija.webp",
+      "leaf-mate.webp",
+      "leaf-saffron.webp",
+      "leaf-ginger.webp",
+      "leaf-rice.webp",
+      "leaf-barley.webp"
+    ],
+    "of": [
+      6,
+      2,
+      2,
+      2,
+      2,
+      21,
+      22,
+      14,
+      1,
+      1,
+      8,
+      5,
+      5,
+      5,
+      3,
+      0,
+      3,
+      3,
+      0,
+      4,
+      4,
+      4,
+      9,
+      1,
+      0,
+      4,
+      4,
+      2,
+      17,
+      12,
+      6,
+      20,
+      6,
+      19,
+      6,
+      5,
+      6,
+      -1,
+      10,
+      11,
+      7,
+      7,
+      0,
+      7,
+      7,
+      7,
+      13,
+      15,
+      6,
+      16,
+      4,
+      18
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+/* "Theme clock" is the font named in theme.json. */
+.digits, .big-time { font-weight: 500; }
+.digits .colon { transform: translateY(-.07em); }
+.bar h1, .set h1, .sheet h2, .panel h2, .done-card h2, .sum h3, .set h3 { font-family: 'Theme clock', var(--font); font-weight: 500; }
+.bar h1 { font-size: 19px; }
+.set h1 { font-size: 26px; }
+.sum h3, .set h3 { font-size: 14.5px; }
+
+/* A plain button under the clock, and a solid one in the pile. */
+.main-button { backdrop-filter: none; box-shadow: 0 4px 14px rgba(40,16,40,.22); }
+.bubble { height: 42px; border-radius: 21px; background: rgba(var(--ink), .12); color: var(--text); }
+.bubble::before { display: none; }
+.bubble:hover { background: rgba(var(--ink), .2); filter: none; }
+
+/* Sessions that were given up are pale in the light version, so their words are dark. */
+[data-mode=light] .block.sad, [data-mode=light] .block.sad :is(span, p) { color: var(--text); }

@@ -1,0 +1,1569 @@
+{
+ "title": "About this tea",
+ "note": "Amounts and times are a starting point. If the packet says something else, go by the packet.",
+ "entries": {
+  "Assam": {
+   "badge": [
+    "Black tea",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "Just off the boil"
+    ],
+    [
+     "Leaf",
+     "1 teaspoon a cup"
+    ],
+    [
+     "Steep",
+     "3 to 5 minutes"
+    ],
+    [
+     "Taste",
+     "Malty, brisk and strong. Takes milk well."
+    ],
+    [
+     "This cup",
+     "Yellow stoneware printed in black, France, before 1850"
+    ]
+   ],
+   "text": "Grown on flat river land, close to sea level. Robert Bruce, a Scottish adventurer, came across the wild plant in 1823, when the Singpho people brewed tea from it. The tea gardens still keep their own time, an hour ahead of the rest of India, to use the early light. Many breakfast blends have Assam in them.",
+   "source": "Cup: Cooper Hewitt, Smithsonian, 2006-20-15-a_b"
+  },
+  "Matcha": {
+   "badge": [
+    "Green tea",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "70 to 80°C (160 to 175°F), 70 ml"
+    ],
+    [
+     "Leaf",
+     "2 g of powder, about 1 teaspoon"
+    ],
+    [
+     "Steep",
+     "None. Whisk until it foams."
+    ],
+    [
+     "Taste",
+     "Savory and fresh, with a little bitterness"
+    ],
+    [
+     "This cup",
+     "Black Raku style bowl named Okina, Kyoto, 19th century"
+    ]
+   ],
+   "text": "The bushes stand in the shade for about three weeks before the harvest. The leaves are steamed and dried, the stems and veins are taken out, and the rest is ground to powder. So you drink the whole leaf, not an infusion of it. Water that is too hot makes it bitter.",
+   "source": "Cup: National Museum of Asian Art, Smithsonian, F1897.36"
+  },
+  "Sencha": {
+   "badge": [
+    "Green tea",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "70 to 80°C (160 to 175°F)"
+    ],
+    [
+     "Leaf",
+     "2 teaspoons for 180 ml"
+    ],
+    [
+     "Steep",
+     "1 minute"
+    ],
+    [
+     "Taste",
+     "Grassy and fresh, sometimes like the sea"
+    ],
+    [
+     "This cup",
+     "Porcelain soba cup, Japan, 19th century"
+    ]
+   ],
+   "text": "The everyday tea of Japan, and about 80 percent of what the country grows. The leaves are steamed for 15 to 20 seconds, which keeps them green, and then rolled into thin needles. Cooler water makes a mellow cup, hotter water a sharp one.",
+   "source": "Cup: The Metropolitan Museum of Art, 1975.268.653"
+  },
+  "Gyokuro": {
+   "badge": [
+    "Green tea",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "40 to 60°C (105 to 140°F)"
+    ],
+    [
+     "Leaf",
+     "5 g for 150 ml"
+    ],
+    [
+     "Steep",
+     "2 minutes"
+    ],
+    [
+     "Taste",
+     "Sweet and savory, hardly bitter"
+    ],
+    [
+     "This cup",
+     "Arita bowl with a phoenix, 1670 to 1700"
+    ]
+   ],
+   "text": "The name means jewel dew. The bushes are kept in the shade for about 20 days before the harvest, which makes the tea sweeter and less sharp than sencha. The water can be as cool as a warm bath. More than 40 percent of all gyokuro comes from Yame, in Fukuoka.",
+   "source": "Cup: National Museum of Asian Art, Smithsonian, F1899.23"
+  },
+  "Hojicha": {
+   "badge": [
+    "Green tea, roasted",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "80°C (175°F) or hotter"
+    ],
+    [
+     "Leaf",
+     "2 teaspoons a cup"
+    ],
+    [
+     "Steep",
+     "30 seconds to 3 minutes"
+    ],
+    [
+     "Taste",
+     "Nutty and toasty, with a hint of caramel"
+    ],
+    [
+     "This cup",
+     "Stoneware bowl with a metal rim, Japan, late 18th or 19th century"
+    ]
+   ],
+   "text": "In 1920 a merchant in Kyoto roasted tea leaves that he could not sell, and came out with a new flavor. The heat turns the leaves reddish brown and takes away the bitterness and some of the caffeine.",
+   "source": "Cup: National Museum of Asian Art, Smithsonian, F1898.134"
+  },
+  "Genmaicha": {
+   "badge": [
+    "Green tea, rice",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "About 90°C (195°F)"
+    ],
+    [
+     "Leaf",
+     "2 teaspoons a cup"
+    ],
+    [
+     "Steep",
+     "1 to 2 minutes"
+    ],
+    [
+     "Taste",
+     "Mild and nutty, like warm rice"
+    ],
+    [
+     "This cup",
+     "Kyoto bowl with a poem about Sumiyoshi Shrine, 19th century"
+    ]
+   ],
+   "text": "Green tea with roasted brown rice in it. A few grains pop in the heat, so it is also called popcorn tea. The rice once made the tea go further and cost less, and it was known as the people's tea. Very hot water brings out the smell of the rice.",
+   "source": "Cup: National Museum of Asian Art, Smithsonian, F1897.8"
+  },
+  "Barley tea": {
+   "badge": [
+    "Herbal",
+    "care"
+   ],
+   "rows": [
+    [
+     "Water",
+     "Boiling, then chilled"
+    ],
+    [
+     "Leaf",
+     "2 tablespoons for a liter"
+    ],
+    [
+     "Steep",
+     "Simmer 5 to 10 minutes"
+    ],
+    [
+     "Taste",
+     "Toasted grain, a little like coffee"
+    ],
+    [
+     "This cup",
+     "Oribe style bowl, Kuwana, 1832 to 1868"
+    ]
+   ],
+   "text": "Not from the tea plant. This is roasted barley, and it has no caffeine. It is the summer drink of Japan: families used to roast the grain, brew it in a big kettle and keep it cold. One mill in Tokyo, founded in 1940, still roasts it in hot sand, where the grains swell to three times their size.",
+   "source": "Cup: National Museum of Asian Art, Smithsonian, F1898.79"
+  },
+  "Cherry blossom tea": {
+   "badge": [
+    "Herbal",
+    "care"
+   ],
+   "rows": [
+    [
+     "Water",
+     "Just boiled"
+    ],
+    [
+     "Leaf",
+     "2 or 3 pickled blossoms"
+    ],
+    [
+     "Steep",
+     "Until the petals open"
+    ],
+    [
+     "Taste",
+     "Lightly salty and a little sweet"
+    ],
+    [
+     "This cup",
+     "Shino style bowl, Seto, 1800 to 1868"
+    ]
+   ],
+   "text": "Not from the tea plant. These are cherry blossoms pickled in plum vinegar and salt, which open again in hot water and float. It is served at weddings. Green tea is avoided there, because the Japanese phrase for making tea cloudy also means being evasive. The blossoms stand for a beginning.",
+   "source": "Cup: National Museum of Asian Art, Smithsonian, F1897.48"
+  },
+  "Dragon Well": {
+   "badge": [
+    "Green tea",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "80°C (175°F)"
+    ],
+    [
+     "Leaf",
+     "1 heaped teaspoon a cup"
+    ],
+    [
+     "Steep",
+     "1 to 3 minutes"
+    ],
+    [
+     "Taste",
+     "Sweet and mellow, like roasted chestnut"
+    ],
+    [
+     "This cup",
+     "Celadon cup from Longquan, Song dynasty (960 to 1279)"
+    ]
+   ],
+   "text": "Named after a well near West Lake. The leaves are pressed flat by hand in a hot pan. The most prized ones are picked before the Qingming festival in early April. Legend says that the Qianlong Emperor liked the tea so much that he gave 18 of the bushes imperial status.",
+   "source": "Cup: The Metropolitan Museum of Art, 17.37"
+  },
+  "Bi Luo Chun": {
+   "badge": [
+    "Green tea",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "75 to 80°C (170 to 175°F)"
+    ],
+    [
+     "Leaf",
+     "1 heaped teaspoon a cup"
+    ],
+    [
+     "Steep",
+     "1 to 2 minutes"
+    ],
+    [
+     "Taste",
+     "Light and fruity, with a smell of flowers"
+    ],
+    [
+     "This cup",
+     "Blue and white cup, China, around 1600"
+    ]
+   ],
+   "text": "The name means green snail spring, after the tight little spirals and the early harvest. A kilogram takes 14,000 to 15,000 young shoots. An older name for it translates as scary fragrance, because it smells so strong.",
+   "source": "Cup: The Metropolitan Museum of Art, 79.2.160"
+  },
+  "Jasmine tea": {
+   "badge": [
+    "Scented tea",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "80 to 85°C (175 to 185°F)"
+    ],
+    [
+     "Leaf",
+     "1 heaped teaspoon a cup"
+    ],
+    [
+     "Steep",
+     "2 to 3 minutes"
+    ],
+    [
+     "Taste",
+     "Soft and sweet, with jasmine over it"
+    ],
+    [
+     "This cup",
+     "Painted porcelain cup, China, early 19th century"
+    ]
+   ],
+   "text": "Jasmine opens at night. The flowers are picked in the day while they are closed, and mixed with the tea at about nine in the evening, just as they open. The leaves take in the scent until the next day. The best grades go through this six or seven times. Fuzhou is seen as the home of the method.",
+   "source": "Cup: The Metropolitan Museum of Art, 79.2.1108"
+  },
+  "Silver Needle": {
+   "badge": [
+    "White tea",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "75 to 80°C (170 to 175°F)"
+    ],
+    [
+     "Leaf",
+     "2 heaped teaspoons a cup"
+    ],
+    [
+     "Steep",
+     "Up to 5 minutes"
+    ],
+    [
+     "Taste",
+     "Sweet and delicate, like fresh hay"
+    ],
+    [
+     "This cup",
+     "Chicken Cup, made for wine under the Chenghua Emperor, 1465 to 1487"
+    ]
+   ],
+   "text": [
+    "Only the unopened buds, picked from late March to early April. They wilt in shallow baskets and are dried at a low heat.",
+    "The cup is a famous one. About 19 Chicken Cups are left. One was sold in 2014 for 36 million dollars, and its new owner was photographed drinking tea from it."
+   ],
+   "source": "Cup: The Metropolitan Museum of Art, 1987.85"
+  },
+  "White Peony": {
+   "badge": [
+    "White tea",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "80 to 90°C (175 to 195°F)"
+    ],
+    [
+     "Leaf",
+     "2 heaped teaspoons a cup"
+    ],
+    [
+     "Steep",
+     "3 to 5 minutes"
+    ],
+    [
+     "Taste",
+     "Fuller than Silver Needle, still soft"
+    ],
+    [
+     "This cup",
+     "Cup and saucer, Ilmenau, Germany, about 1775"
+    ]
+   ],
+   "text": "One bud with its two youngest leaves, wilted and then dried. Nothing is rolled or pressed, so the leaves keep their shape. The leaves give it more body than Silver Needle, which is made of buds alone.",
+   "source": "Cup: The Metropolitan Museum of Art, 1995.268.167, .168"
+  },
+  "Junshan Yinzhen": {
+   "badge": [
+    "Yellow tea",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "80 to 85°C (175 to 185°F)"
+    ],
+    [
+     "Leaf",
+     "1 heaped teaspoon a cup"
+    ],
+    [
+     "Steep",
+     "2 to 3 minutes"
+    ],
+    [
+     "Taste",
+     "Flowery and round, and more so as it cools"
+    ],
+    [
+     "This cup",
+     "Porcelain cup, Yongle period, 1403 to 1424"
+    ]
+   ],
+   "text": "From Junshan, an island about a kilometer wide in Dongting Lake. The buds are heated in a pan, wrapped in thick paper and left in a wooden chest, where they slowly turn yellow. It takes about three days. Only around 500 kilograms are made in a year, with some 60,000 buds in each.",
+   "source": "Cup: The Metropolitan Museum of Art, 18.56.38"
+  },
+  "Tieguanyin": {
+   "badge": [
+    "Oolong",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "90 to 95°C (195 to 205°F)"
+    ],
+    [
+     "Leaf",
+     "5 g for a small pot"
+    ],
+    [
+     "Steep",
+     "30 to 60 seconds, many times"
+    ],
+    [
+     "Taste",
+     "Flowery and fresh, sometimes like berries"
+    ],
+    [
+     "This cup",
+     "Orange cup with flowers, China, Qing dynasty"
+    ]
+   ],
+   "text": "Iron Goddess of Mercy. In the best known story, a farmer named Wei Yin dreamed of the goddess Guanyin and found a tea bush in a crack in the rocks the next day. His leaves came out dark and heavy as iron. Nobody can prove it, but the name stayed.",
+   "source": "Cup: The Metropolitan Museum of Art, 79.2.924"
+  },
+  "Da Hong Pao": {
+   "badge": [
+    "Oolong",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "Boiling"
+    ],
+    [
+     "Leaf",
+     "6 g for a small pot"
+    ],
+    [
+     "Steep",
+     "20 to 40 seconds, many times"
+    ],
+    [
+     "Taste",
+     "Roasted, with orchid and a long sweet finish"
+    ],
+    [
+     "This cup",
+     "Tea bowl, probably Jian ware, 1127 to 1279"
+    ]
+   ],
+   "text": "Big Red Robe. An emperor is said to have hung his red robe over the bushes whose tea had cured him. Six of the old bushes still grow on a cliff in the Wuyi Mountains. In 2005, 20 grams of their tea sold for 208,000 yuan. The third and fourth pour are often the best.",
+   "source": "Cup: The Metropolitan Museum of Art, 17.179.5"
+  },
+  "Phoenix Dan Cong": {
+   "badge": [
+    "Oolong",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "90 to 95°C (195 to 205°F)"
+    ],
+    [
+     "Leaf",
+     "5 g for a small pot"
+    ],
+    [
+     "Steep",
+     "15 to 30 seconds, many times"
+    ],
+    [
+     "Taste",
+     "Like honey, orchid or ripe fruit, by the tree"
+    ],
+    [
+     "This cup",
+     "Porcelain cup painted in black and gold, 1736 to 1795"
+    ]
+   ],
+   "text": "Dan cong means single bush, for tea said to come from one tree with a scent of its own. The kinds are named for what they smell like: honey orchid, gardenia, ginger flower. One of the most famous is called duck shit fragrance, and it smells much better than that. Steeped too long, it turns bitter.",
+   "source": "Cup: The Metropolitan Museum of Art, 79.2.926"
+  },
+  "Keemun": {
+   "badge": [
+    "Black tea",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "90 to 95°C (195 to 205°F)"
+    ],
+    [
+     "Leaf",
+     "1 teaspoon a cup"
+    ],
+    [
+     "Steep",
+     "3 to 4 minutes"
+    ],
+    [
+     "Taste",
+     "Gentle, with cocoa, fruit and a little smoke"
+    ],
+    [
+     "This cup",
+     "Ruby red cup, Yongzheng period, 1723 to 1735"
+    ]
+   ],
+   "text": "Black tea has been made in Qimen since 1875, with a method learned from farmers in Fujian. It is light and never harsh, a little like unsweetened cocoa. It often goes into fine blends, such as Earl Grey.",
+   "source": "Cup: The Metropolitan Museum of Art, 24.80.287"
+  },
+  "Lapsang Souchong": {
+   "badge": [
+    "Black tea, smoked",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "Just off the boil"
+    ],
+    [
+     "Leaf",
+     "1 teaspoon a cup"
+    ],
+    [
+     "Steep",
+     "3 to 4 minutes"
+    ],
+    [
+     "Taste",
+     "Pine smoke, resin and dried longan"
+    ],
+    [
+     "This cup",
+     "Black and gold cup, China, 1736 to 1795"
+    ]
+   ],
+   "text": "The leaves are dried over a fire of pine wood. One story puts its start in 1646, when soldiers were coming and the villagers had to dry their tea in a hurry. Dutch traders were among the first to buy it. Winston Churchill is said to have loved it.",
+   "source": "Cup: The Metropolitan Museum of Art, 79.2.829"
+  },
+  "Dian Hong": {
+   "badge": [
+    "Black tea",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "90 to 95°C (195 to 205°F)"
+    ],
+    [
+     "Leaf",
+     "1 teaspoon a cup"
+    ],
+    [
+     "Steep",
+     "3 to 4 minutes"
+    ],
+    [
+     "Taste",
+     "Malty and sweet, with honey and chocolate"
+    ],
+    [
+     "This cup",
+     "Red cup with green dragons, Jiajing period, 1522 to 1566"
+    ]
+   ],
+   "text": "Dian is an old short name for Yunnan, and hong means red, the Chinese name for black tea. It is young for a Chinese tea, from the early 20th century. Look for the golden tips among the dark leaves: they are the buds, and this tea has more of them than others.",
+   "source": "Cup: The Metropolitan Museum of Art, 50.221.37"
+  },
+  "Raw Pu-erh": {
+   "badge": [
+    "Dark tea, raw",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "90 to 95°C (195 to 205°F)"
+    ],
+    [
+     "Leaf",
+     "5 g for a small pot"
+    ],
+    [
+     "Steep",
+     "15 to 30 seconds, many times"
+    ],
+    [
+     "Taste",
+     "Sharp when young, smooth and earthy with age"
+    ],
+    [
+     "This cup",
+     "Cup with the sign for long life, China, early 17th century"
+    ]
+   ],
+   "text": "Pressed into cakes and left to age, like wine. The classic cake weighs 357 grams, and seven are packed in a stack. Young cakes can be bitter. After 10 or 20 years they turn smooth. Pour a first splash of hot water over the leaves and throw it away before you brew.",
+   "source": "Cup: The Metropolitan Museum of Art, 23.251.4"
+  },
+  "Ripe Pu-erh": {
+   "badge": [
+    "Dark tea, ripe",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "Boiling"
+    ],
+    [
+     "Leaf",
+     "5 g for a small pot"
+    ],
+    [
+     "Steep",
+     "15 to 30 seconds, many times"
+    ],
+    [
+     "Taste",
+     "Dark, smooth and earthy, like jujube"
+    ],
+    [
+     "This cup",
+     "Tea bowl with a hare's fur glaze, Seto, Japan, 18th century"
+    ]
+   ],
+   "text": "A shortcut to old tea. In 1973 the Kunming Tea Factory worked out how to pile the leaves up wet, so that they ferment in 45 to 60 days instead of over many years. Rinse the leaves with a splash of hot water first. It is hard to brew too strong.",
+   "source": "Cup: The Metropolitan Museum of Art, 91.1.222"
+  },
+  "Chrysanthemum tea": {
+   "badge": [
+    "Herbal",
+    "care"
+   ],
+   "rows": [
+    [
+     "Water",
+     "90 to 95°C (195 to 205°F)"
+    ],
+    [
+     "Leaf",
+     "5 or 6 dried flowers a cup"
+    ],
+    [
+     "Steep",
+     "2 to 3 minutes"
+    ],
+    [
+     "Taste",
+     "Clear and flowery. Good with rock sugar."
+    ],
+    [
+     "This cup",
+     "Cup with chrysanthemums, China, early 18th century"
+    ]
+   ],
+   "text": "Not from the tea plant. Whole dried flowers open up in the cup. It became popular in the Song dynasty, and the small white flowers grown near Hangzhou are among the best known. Keep adding hot water to the same flowers. Each cup is a little weaker.",
+   "source": "Cup: The Metropolitan Museum of Art, 79.2.837"
+  },
+  "Whisked tea": {
+   "badge": [
+    "Powdered tea",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "80°C (175°F)"
+    ],
+    [
+     "Leaf",
+     "2 g of powdered green tea"
+    ],
+    [
+     "Steep",
+     "None. Whisk until it foams."
+    ],
+    [
+     "Taste",
+     "Thick, fresh and green"
+    ],
+    [
+     "This cup",
+     "Jian tea bowl with a hare's fur glaze, 12th century"
+    ]
+   ],
+   "text": "In the Song dynasty people ground their tea in a small stone mill and whipped it in hot water with a split bamboo whisk. Matcha comes from this. The kilns at Jian made almost nothing but tea bowls. Iron that came out of the glaze in the fire left the fine streaks called hare's fur.",
+   "source": "Cup: The Metropolitan Museum of Art, 91.1.226"
+  },
+  "Bohea": {
+   "badge": [
+    "Black tea",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "Just off the boil"
+    ],
+    [
+     "Leaf",
+     "1 teaspoon a cup"
+    ],
+    [
+     "Steep",
+     "3 to 5 minutes"
+    ],
+    [
+     "Taste",
+     "Plain, dark and a little smoky"
+    ],
+    [
+     "This cup",
+     "Cup with a ship, made in China for export, 1736 to 1795"
+    ]
+   ],
+   "text": "On December 16, 1773, people in Boston threw 340 chests of tea into the harbor. It came from China, and 240 of the chests were Bohea, a black tea from the Wuyi Mountains. The name is an old way of writing Wuyi. The cup is from the same years, and it has a European ship on it.",
+   "source": "Cup: The Metropolitan Museum of Art, 79.2.652"
+  },
+  "Dong Ding": {
+   "badge": [
+    "Oolong",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "Just boiled"
+    ],
+    [
+     "Leaf",
+     "6 g for 240 ml"
+    ],
+    [
+     "Steep",
+     "1 to 2 minutes, many times"
+    ],
+    [
+     "Taste",
+     "Smooth and nutty, with some caramel"
+    ],
+    [
+     "This cup",
+     "Brown cup, blue and white inside, China, 18th century"
+    ]
+   ],
+   "text": "Named after a mountain in Lugu whose name means Frozen Summit. The bushes came from the Wuyi Mountains in China about 150 years ago. Sunny mornings and foggy afternoons suit them. The leaves are rolled into little balls and roasted, by tradition over charcoal.",
+   "source": "Cup: The Metropolitan Museum of Art, 79.2.525"
+  },
+  "Oriental Beauty": {
+   "badge": [
+    "Oolong",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "80 to 85°C (175 to 185°F)"
+    ],
+    [
+     "Leaf",
+     "1 heaped teaspoon a cup"
+    ],
+    [
+     "Steep",
+     "1 to 2 minutes, then longer"
+    ],
+    [
+     "Taste",
+     "Honey and ripe fruit, with no bitterness"
+    ],
+    [
+     "This cup",
+     "Cup with a coat of arms, made in China, late 18th century"
+    ]
+   ],
+   "text": "It needs an insect. Tiny leafhoppers bite the young leaves, and the plant answers with the scent of honey. A farmer in Beipu once sold his bitten leaves for double the usual price. His neighbors did not believe him, so it is also called braggart's tea.",
+   "source": "Cup: Cooper Hewitt, Smithsonian, 1992-5-17"
+  },
+  "Hadong green tea": {
+   "badge": [
+    "Green tea",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "70 to 80°C (160 to 175°F)"
+    ],
+    [
+     "Leaf",
+     "1 heaped teaspoon a cup"
+    ],
+    [
+     "Steep",
+     "1 to 2 minutes"
+    ],
+    [
+     "Taste",
+     "Soft and nutty"
+    ],
+    [
+     "This cup",
+     "Celadon cup with inlaid chrysanthemums, Goryeo, 12th century"
+    ]
+   ],
+   "text": "In 828 King Heungdeok had tea seeds from China planted on Mount Jiri. Tea still grows on those slopes around Hadong, about 1,200 years later. The teas are named for the size of the leaf. The first picking is ujeon, before the rain, and the next is sejak, thin sparrow.",
+   "source": "Cup: The Metropolitan Museum of Art, 15.160.15"
+  },
+  "Omija-cha": {
+   "badge": [
+    "Herbal",
+    "care"
+   ],
+   "rows": [
+    [
+     "Water",
+     "Cold"
+    ],
+    [
+     "Leaf",
+     "2 tablespoons of dried berries for a liter"
+    ],
+    [
+     "Steep",
+     "Overnight in the fridge"
+    ],
+    [
+     "Taste",
+     "Sweet, sour, salty, bitter and spicy at once"
+    ],
+    [
+     "This cup",
+     "Tea bowl with brushed white slip, Kyoto, 1800 to 1850"
+    ]
+   ],
+   "text": "Not from the tea plant. Omija means five flavor berry, and all five are in it. The dried berries are steeped in cold water, which turns pink. Mungyeong grows about 45 percent of all the omija in Korea, and picks it by hand from late August.",
+   "source": "Cup: National Museum of Asian Art, Smithsonian, F1898.498"
+  },
+  "Lotus tea": {
+   "badge": [
+    "Scented tea",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "80°C (175°F)"
+    ],
+    [
+     "Leaf",
+     "1 heaped teaspoon a cup"
+    ],
+    [
+     "Steep",
+     "1 to 2 minutes"
+    ],
+    [
+     "Taste",
+     "Green tea with a soft, sweet scent of lotus"
+    ],
+    [
+     "This cup",
+     "Cup with a turquoise inside, Tongzhi period, 1862 to 1874"
+    ]
+   ],
+   "text": "Green tea scented with lotus from the edge of West Lake in Hanoi. The tea is layered with the tiny white grains at the tips of the stamens, called lotus rice, again and again over many days. One batch can take thousands of flowers.",
+   "source": "Cup: The Metropolitan Museum of Art, 79.2.876"
+  },
+  "Darjeeling": {
+   "badge": [
+    "Black tea",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "90 to 95°C (195 to 205°F)"
+    ],
+    [
+     "Leaf",
+     "1 teaspoon a cup"
+    ],
+    [
+     "Steep",
+     "3 to 4 minutes"
+    ],
+    [
+     "Taste",
+     "Light and flowery, or like muscat grapes"
+    ],
+    [
+     "This cup",
+     "Bowl and deep saucer, England, about 1755"
+    ]
+   ],
+   "text": "Grown on steep hills between 600 and 2,000 meters. The first picking, from March, is light and flowery. The second, in May and June, has the taste of muscat grapes that made the name. In 2004 it became the first product in India with a legally protected place name.",
+   "source": "Cup: Cooper Hewitt, Smithsonian, 1985-120-5-a_b"
+  },
+  "Masala chai": {
+   "badge": [
+    "Black tea, spiced",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "Simmered in the pan"
+    ],
+    [
+     "Leaf",
+     "1 teaspoon of strong tea a cup"
+    ],
+    [
+     "Steep",
+     "5 minutes with the spices, then milk"
+    ],
+    [
+     "Taste",
+     "Sweet, milky and warm with spice"
+    ],
+    [
+     "This cup",
+     "Cup and saucer, England, around 1800"
+    ]
+   ],
+   "text": "Masala means mixed spice and chai means tea: cardamom, ginger and cinnamon, often cloves and pepper. In the early 1900s the tea industry pushed tea in India and frowned on sellers who added spices and more milk, because they used fewer leaves. The sellers won.",
+   "source": "Cup: Cooper Hewitt, Smithsonian, 1953-17-126-a_b"
+  },
+  "Noon chai": {
+   "badge": [
+    "Green tea, salted",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "Boiled for about an hour"
+    ],
+    [
+     "Leaf",
+     "1 tablespoon for half a liter"
+    ],
+    [
+     "Steep",
+     "Then cold water, milk and salt"
+    ],
+    [
+     "Taste",
+     "Salty, creamy and a little earthy"
+    ],
+    [
+     "This cup",
+     "Pink printed cup, England, early 19th century"
+    ]
+   ],
+   "text": "The pink comes from green tea. Boiled for a long time with a pinch of baking soda, it turns dark red, and milk makes it pink. It is ladled up and poured back to make it foam. In Kashmir people drink it many times a day, with bread.",
+   "source": "Cup: Cooper Hewitt, Smithsonian, 1970-7-2"
+  },
+  "Kahwa": {
+   "badge": [
+    "Green tea, spiced",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "Simmered gently"
+    ],
+    [
+     "Leaf",
+     "1 teaspoon of green tea a cup"
+    ],
+    [
+     "Steep",
+     "3 to 5 minutes with the spices"
+    ],
+    [
+     "Taste",
+     "Saffron, cardamom and honey"
+    ],
+    [
+     "This cup",
+     "Cup and saucer, United States, about 1876"
+    ]
+   ],
+   "text": "Green tea with saffron, cardamom and cinnamon, served with honey and crushed almonds. By tradition it is made in a samovar, a copper urn with live coals in the middle. It is poured for guests and after a feast, and most of all in the cold months.",
+   "source": "Cup: The Metropolitan Museum of Art, 69.194.9, .10"
+  },
+  "Ceylon": {
+   "badge": [
+    "Black tea",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "Just off the boil"
+    ],
+    [
+     "Leaf",
+     "1 teaspoon a cup"
+    ],
+    [
+     "Steep",
+     "3 to 4 minutes"
+    ],
+    [
+     "Taste",
+     "Bright, light and brisk"
+    ],
+    [
+     "This cup",
+     "Cup in a socketed saucer, England, 1878"
+    ]
+   ],
+   "text": "In 1867 James Taylor planted 19 acres of tea at Loolecondera, in the hills near Kandy. That was the first tea estate in Ceylon, as Sri Lanka was then called. In 1875 he sent the first shipment to the London tea auction. This cup was made three years later.",
+   "source": "Cup: Cooper Hewitt, Smithsonian, 1994-3-4-a_b"
+  },
+  "Butter tea": {
+   "badge": [
+    "Dark tea, salted",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "Boiled for hours"
+    ],
+    [
+     "Leaf",
+     "Brick tea or pu-erh"
+    ],
+    [
+     "Steep",
+     "Then churned with butter and salt"
+    ],
+    [
+     "Taste",
+     "Rich and salty, more like broth than tea"
+    ],
+    [
+     "This cup",
+     "Red Raku bowl, Kyoto, 17th century or later"
+    ]
+   ],
+   "text": "The best is made from leaves boiled for half a day, then churned with yak butter and salt until it is thick. Your host fills the bowl again after every sip. If you have had enough, leave it full, and drink it up when you go. Some Tibetans drink up to 60 small cups a day.",
+   "source": "Cup: National Museum of Asian Art, Smithsonian, F1898.510"
+  },
+  "Kenyan black": {
+   "badge": [
+    "Black tea",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "Just off the boil"
+    ],
+    [
+     "Leaf",
+     "1 teaspoon a cup"
+    ],
+    [
+     "Steep",
+     "3 to 5 minutes"
+    ],
+    [
+     "Taste",
+     "Strong, bright and brisk. Takes milk well."
+    ],
+    [
+     "This cup",
+     "Blue and gold cup, United States, about 1876"
+    ]
+   ],
+   "text": "The first tea in Kenya was planted in 1903, at Limuru. Now the country is the third largest exporter in the world. Around 600,000 small farmers grow it next to the big estates. Most of it is cut small and rolled into grains, and goes into tea bags everywhere.",
+   "source": "Cup: The Metropolitan Museum of Art, 1997.430.1"
+  },
+  "Rooibos": {
+   "badge": [
+    "Herbal",
+    "care"
+   ],
+   "rows": [
+    [
+     "Water",
+     "Boiling"
+    ],
+    [
+     "Leaf",
+     "1 teaspoon a cup"
+    ],
+    [
+     "Steep",
+     "5 minutes or longer"
+    ],
+    [
+     "Taste",
+     "Sweet and woody, with no sharp edge"
+    ],
+    [
+     "This cup",
+     "Painted glass cup, Austria, 19th century"
+    ]
+   ],
+   "text": "Not from the tea plant. Rooibos means red bush in Afrikaans, and it grows mainly in the Cederberg in South Africa. The needles are green and turn red as they oxidize. It has no caffeine. Since 2021 the name is protected in the European Union, like Champagne.",
+   "source": "Cup: Cooper Hewitt, Smithsonian, 1938-57-749-a_b"
+  },
+  "Karkade": {
+   "badge": [
+    "Herbal",
+    "care"
+   ],
+   "rows": [
+    [
+     "Water",
+     "Boiling"
+    ],
+    [
+     "Leaf",
+     "1 tablespoon a cup"
+    ],
+    [
+     "Steep",
+     "5 to 10 minutes"
+    ],
+    [
+     "Taste",
+     "Tart, like cranberry. Good with sugar."
+    ],
+    [
+     "This cup",
+     "Porcelain cup, Florence, about 1770"
+    ]
+   ],
+   "text": "Not from the tea plant. This is hibiscus, but not the petals: it is the red cup of leaves that holds the flower. In Egypt and Sudan people drink it hot or with ice, and by tradition a glass of it is raised at weddings.",
+   "source": "Cup: The Metropolitan Museum of Art, 02.6.212"
+  },
+  "Mint tea": {
+   "badge": [
+    "Green tea, mint",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "Boiling"
+    ],
+    [
+     "Leaf",
+     "2 teaspoons for a small pot"
+    ],
+    [
+     "Steep",
+     "3 to 5 minutes, with fresh mint and sugar"
+    ],
+    [
+     "Taste",
+     "Very sweet, cool and strong"
+    ],
+    [
+     "This cup",
+     "Cup with bamboo, Yongzheng period, 1723 to 1735"
+    ]
+   ],
+   "text": "Gunpowder green tea, fresh spearmint and a lot of sugar. It is poured from high above the glass to give it air. The leaves stay in the pot, so each of the three glasses tastes different. A saying goes that the first is as bitter as life, the second as strong as love, and the third as soothing as death.",
+   "source": "Cup: The Metropolitan Museum of Art, 65.86.62"
+  },
+  "Turkish tea": {
+   "badge": [
+    "Black tea",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "Boiling, in two stacked pots"
+    ],
+    [
+     "Leaf",
+     "2 tablespoons for a small pot"
+    ],
+    [
+     "Steep",
+     "15 minutes over the steam"
+    ],
+    [
+     "Taste",
+     "Strong and clear, thinned with hot water"
+    ],
+    [
+     "This cup",
+     "Porcelain cup, Japan, 18th century"
+    ]
+   ],
+   "text": "Tea is brewed strong in the top pot while water boils in the one below. You choose how much of each goes in your glass: dark, or light. Never milk. People in Türkiye drink more tea than anyone else, over 3 kilograms of leaves a year each. Most of it grows in Rize, by the Black Sea.",
+   "source": "Cup: The Metropolitan Museum of Art, 2005.364.45"
+  },
+  "Persian tea": {
+   "badge": [
+    "Black tea",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "Just off the boil"
+    ],
+    [
+     "Leaf",
+     "1 tablespoon for a small pot"
+    ],
+    [
+     "Steep",
+     "10 minutes, kept warm"
+    ],
+    [
+     "Taste",
+     "Clear and gentle, sipped through sugar"
+    ],
+    [
+     "This cup",
+     "Eight-sided cup and saucer, Germany, 1735 to 1745"
+    ]
+   ],
+   "text": "Around 1900 an Iranian consul in India, Kashef as-Saltaneh, posed as a French merchant to learn how tea was grown, and brought home about 4,000 young plants. He is buried in Lahijan, in what is now the tea museum. Many people hold a sugar cube in the mouth and sip the tea through it.",
+   "source": "Cup: Cooper Hewitt, Smithsonian, 1938-57-439-a_b"
+  },
+  "Russian Caravan": {
+   "badge": [
+    "Black tea blend",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "Just off the boil"
+    ],
+    [
+     "Leaf",
+     "1 teaspoon a cup"
+    ],
+    [
+     "Steep",
+     "3 to 4 minutes"
+    ],
+    [
+     "Taste",
+     "Smooth, with a trace of smoke"
+    ],
+    [
+     "This cup",
+     "Porcelain cup and saucer, Russia, late 19th century"
+    ]
+   ],
+   "text": "Tea used to reach Russia by camel, across Mongolia and Siberia. The trip was about 6,000 miles and took at least half a year. The smoky taste is said to come from all the campfires on the way. Today it is a blend, often of Keemun, oolong and a little Lapsang Souchong.",
+   "source": "Cup: Cooper Hewitt, Smithsonian, 1988-96-4-a_b"
+  },
+  "Earl Grey": {
+   "badge": [
+    "Black tea, scented",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "Just off the boil"
+    ],
+    [
+     "Leaf",
+     "1 teaspoon a cup"
+    ],
+    [
+     "Steep",
+     "2 to 3 minutes"
+    ],
+    [
+     "Taste",
+     "Black tea with a bright citrus smell"
+    ],
+    [
+     "This cup",
+     "Porcelain cup and saucer, England, about 1775"
+    ]
+   ],
+   "text": "The scent is oil from the skin of the bergamot, a sour citrus fruit that grows mostly in Calabria, in Italy. The story of a grateful Chinese mandarin is not true, since Lord Grey never went to China. In 1837 a company got into trouble for secretly adding bergamot to cheap tea.",
+   "source": "Cup: Cooper Hewitt, Smithsonian, 1936-13-47-a_b"
+  },
+  "Breakfast tea": {
+   "badge": [
+    "Black tea",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "Just off the boil"
+    ],
+    [
+     "Leaf",
+     "1 teaspoon a cup"
+    ],
+    [
+     "Steep",
+     "3 to 5 minutes"
+    ],
+    [
+     "Taste",
+     "Full and strong. Made for milk."
+    ],
+    [
+     "This cup",
+     "Tea bowl, England, about 1770"
+    ]
+   ],
+   "text": "A blend, mostly of Assam, Ceylon and Kenyan tea. It may not even be English. One account gives it to a New York merchant, Richard Davies, who sold a mix of Chinese teas under that name in about 1843. It did so well that others copied it.",
+   "source": "Cup: Cooper Hewitt, Smithsonian, 1938-57-595-a_b"
+  },
+  "East Frisian tea": {
+   "badge": [
+    "Black tea",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "Just off the boil"
+    ],
+    [
+     "Leaf",
+     "1 heaped teaspoon a cup"
+    ],
+    [
+     "Steep",
+     "3 to 5 minutes"
+    ],
+    [
+     "Taste",
+     "Strong, then creamy, then sweet"
+    ],
+    [
+     "This cup",
+     "Porcelain cup and saucer, Berlin, about 1780"
+    ]
+   ],
+   "text": "First a lump of rock sugar, which crackles when the tea is poured over it. Then a spoon of cream, let in at the edge so that it rises as a little cloud. Do not stir. Three cups are your right. Put the spoon in the cup when you have had enough. People there drink about 300 liters a year, a world record.",
+   "source": "Cup: The Metropolitan Museum of Art, 1995.268.249, .250"
+  },
+  "Chamomile": {
+   "badge": [
+    "Herbal",
+    "care"
+   ],
+   "rows": [
+    [
+     "Water",
+     "Boiling"
+    ],
+    [
+     "Leaf",
+     "1 tablespoon of dried flowers a cup"
+    ],
+    [
+     "Steep",
+     "5 minutes, covered"
+    ],
+    [
+     "Taste",
+     "Soft and sweet, like apples"
+    ],
+    [
+     "This cup",
+     "Porcelain cup and saucer, Germany, mid-18th century"
+    ]
+   ],
+   "text": "Not from the tea plant. The name comes from the Greek for earth apple, because the plant smells of apples. It comes from southern and eastern Europe and now grows on every continent. It is a relative of ragweed, so people with that allergy may react to it.",
+   "source": "Cup: Cooper Hewitt, Smithsonian, 1912-13-10-a_b"
+  },
+  "Linden blossom": {
+   "badge": [
+    "Herbal",
+    "care"
+   ],
+   "rows": [
+    [
+     "Water",
+     "Boiling"
+    ],
+    [
+     "Leaf",
+     "1 tablespoon of dried blossom a cup"
+    ],
+    [
+     "Steep",
+     "5 to 6 minutes"
+    ],
+    [
+     "Taste",
+     "Flowery and mild, with some honey"
+    ],
+    [
+     "This cup",
+     "Porcelain cup and saucer, France, 1775 to 1776"
+    ]
+   ],
+   "text": "Not from the tea plant. This is the blossom of the lime tree, called tilleul in France. Bees love it too, and make a pale honey from it. In Proust's novel, the taste of a madeleine brings back the ones his aunt dipped in her cup of it.",
+   "source": "Cup: Cooper Hewitt, Smithsonian, 1942-25-20-a_c"
+  },
+  "Thai tea": {
+   "badge": [
+    "Black tea, milky",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "Just off the boil"
+    ],
+    [
+     "Leaf",
+     "2 tablespoons for a glass"
+    ],
+    [
+     "Steep",
+     "5 minutes, then condensed milk and ice"
+    ],
+    [
+     "Taste",
+     "Sweet and creamy, with some vanilla"
+    ],
+    [
+     "This cup",
+     "Bowl with vases and flowers, China, around 1800"
+    ]
+   ],
+   "text": "Strong black tea with condensed milk, usually over ice. The orange is not from the leaves. Makers added food coloring over the years because it looked better, and now that is what the drink is known for. In the morning it is also served hot, with fried dough.",
+   "source": "Cup: The Metropolitan Museum of Art, 79.2.522"
+  },
+  "Butterfly pea": {
+   "badge": [
+    "Herbal",
+    "care"
+   ],
+   "rows": [
+    [
+     "Water",
+     "Just off the boil"
+    ],
+    [
+     "Leaf",
+     "5 to 10 dried flowers a cup"
+    ],
+    [
+     "Steep",
+     "5 minutes"
+    ],
+    [
+     "Taste",
+     "Mild and earthy. Good with honey and lemon."
+    ],
+    [
+     "This cup",
+     "Tea bowl with gold figures, Germany, 1720 to 1730"
+    ]
+   ],
+   "text": "Not from the tea plant, and no caffeine. The petals make the water deep blue. Add a few drops of lemon and it turns purple, because the color changes with the acid. In Thailand it is served hot or cold with honey and lemon.",
+   "source": "Cup: Cooper Hewitt, Smithsonian, 1938-57-636-a_b"
+  },
+  "Milk tea": {
+   "badge": [
+    "Black tea, milky",
+    "good"
+   ],
+   "rows": [
+    [
+     "Water",
+     "96 to 98°C (205 to 210°F)"
+    ],
+    [
+     "Leaf",
+     "A blend of four black teas"
+    ],
+    [
+     "Steep",
+     "12 minutes, then evaporated milk"
+    ],
+    [
+     "Taste",
+     "Strong, smooth and creamy"
+    ],
+    [
+     "This cup",
+     "Small cup and saucer, made in China, about 1860"
+    ]
+   ],
+   "text": "Also called silk stocking tea, after the cloth bag it is strained through, which goes brown like a stocking. The tea is poured back and forth through the bag four times. Many cafes keep their blend a secret. In 2017 Hong Kong put the method on its list of living heritage.",
+   "source": "Cup: The Metropolitan Museum of Art, 60.111.203, .214"
+  },
+  "Mate": {
+   "badge": [
+    "Herbal",
+    "care"
+   ],
+   "rows": [
+    [
+     "Water",
+     "70 to 85°C (160 to 185°F)"
+    ],
+    [
+     "Leaf",
+     "Half a cup of leaves for a gourd"
+    ],
+    [
+     "Steep",
+     "Sip at once and keep refilling"
+    ],
+    [
+     "Taste",
+     "Bitter and green, like hay and smoke"
+    ],
+    [
+     "This cup",
+     "Brown mottled cup, United States, about 1850"
+    ]
+   ],
+   "text": "Not from the tea plant, but it has plenty of caffeine. The Guaraní drank it long before Europeans came. It is shared: one person fills the gourd and passes it around, and everybody drinks through the same metal straw. Say thank you only when you do not want any more.",
+   "source": "Cup: The Metropolitan Museum of Art, 18.95.8"
+  }
+ }
+}

@@ -1,0 +1,1779 @@
+{
+ "title": "About this light",
+ "note": "Distances in space are estimates, and good sources often differ a little.",
+ "entries": {
+  "Ring Nebula": {
+   "badge": [
+    "Planetary nebula",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 2,600 light-years"
+    ],
+    [
+     "Light left",
+     "When Cyrus the Great ruled Persia"
+    ],
+    [
+     "Found",
+     "Charles Messier, 1779, while looking for comets"
+    ]
+   ],
+   "text": [
+    "A dying star like the Sun puffed off its outer layers. The ring is still growing, and what is left of the star is the tiny white dot in the middle.",
+    "Lyra is the lyre of Orpheus. He played so well that the underworld let his dead wife Eurydice go, as long as he did not look back. He looked. The Muses set his lyre among the stars."
+   ],
+   "source": "Photo: NASA, ESA, and C. Robert O’Dell (Vanderbilt University). CC BY 4.0, cut out from its background."
+  },
+  "Helix Nebula": {
+   "badge": [
+    "Planetary nebula",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 650 light-years"
+    ],
+    [
+     "Light left",
+     "In the 1300s, in Chaucer's lifetime"
+    ],
+    [
+     "Across",
+     "About 2.5 light-years"
+    ]
+   ],
+   "text": [
+    "One of the nearest nebulas of its kind. A dying star shed it over the last 10,600 years or so. Around 40,000 knots of gas with long tails point away from the center.",
+    "Aquarius is Ganymede, a prince of Troy so beautiful that Zeus had an eagle carry him off to be cupbearer of the gods. He is still pouring."
+   ],
+   "source": "Photo: NASA, ESA, C.R. O'Dell (Vanderbilt University), and M. Meixner, P. McCullough, and G. Bacon (Space Telescope Science Institute). CC BY 4.0, cut out from its background."
+  },
+  "Cat's Eye Nebula": {
+   "badge": [
+    "Planetary nebula",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 3,300 light-years"
+    ],
+    [
+     "Light left",
+     "When Ramesses II ruled Egypt"
+    ],
+    [
+     "Found",
+     "William Herschel, February 15, 1786"
+    ]
+   ],
+   "text": [
+    "In 1864 this was the first nebula of its kind to have its light split into colors. That showed it was made of thin, hot gas, not of stars. Its even rings are shells the star threw off earlier.",
+    "Draco is Ladon, the dragon that guarded Hera's golden apples. Heracles killed it with poisoned arrows to get them, and Hera put her dragon in the sky, curled around the north."
+   ],
+   "source": "Photo: ESA, NASA, HEIC and The Hubble Heritage Team (STScI/AURA). CC BY 4.0, cut out from its background."
+  },
+  "Butterfly Nebula": {
+   "badge": [
+    "Planetary nebula",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "3,400 to 4,000 light-years"
+    ],
+    [
+     "Light left",
+     "Around the time of Tutankhamun"
+    ],
+    [
+     "Wind speed",
+     "Over 600,000 miles an hour"
+    ]
+   ],
+   "text": [
+    "The wings are gas at about 36,000 °F, flying out fast enough to go from the Earth to the Moon in 24 minutes. The dying star in the middle is one of the hottest known.",
+    "Scorpius is the scorpion that killed Orion, the hunter who boasted he could kill any beast. The two are kept apart: as one rises, the other sets."
+   ],
+   "source": "Photo: NASA, ESA and the Hubble SM4 ERO Team. CC BY 4.0, cut out from its background."
+  },
+  "Lion Nebula": {
+   "badge": [
+    "Planetary nebula",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 6,500 light-years"
+    ],
+    [
+     "Light left",
+     "Before writing was invented"
+    ],
+    [
+     "Found",
+     "William Herschel, 1787"
+    ]
+   ],
+   "text": [
+    "A star like the Sun near its end, with a bright bubble inside a mane of orange streamers. This was one of the first photos Hubble took after astronauts repaired it in December 1999.",
+    "Gemini are the twins Castor and Pollux. Only Pollux was immortal, and he asked Zeus to let him share that with his brother."
+   ],
+   "source": "Photo: NASA, ESA, Andrew Fruchter (STScI), and the ERO team (STScI + ST-ECF). CC BY 4.0, cut out from its background."
+  },
+  "Southern Ring Nebula": {
+   "badge": [
+    "Planetary nebula",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 2,000 light-years"
+    ],
+    [
+     "Light left",
+     "When Rome had its first emperors"
+    ],
+    [
+     "Also called",
+     "The Eight-Burst Nebula"
+    ]
+   ],
+   "text": [
+    "There are two stars in the middle, and the fainter one made the ring. In July 2022 it was one of the first pictures from the James Webb telescope.",
+    "Vela is the sail of the Argo, the ship that took Jason and about fifty heroes to find the golden fleece. It was one huge constellation until the 1750s, when Lacaille cut it into parts."
+   ],
+   "source": "Photo: Hubble Heritage Team (STScI/AURA/NASA/ESA). CC BY 4.0, cut out from its background."
+  },
+  "Spiral Planetary Nebula": {
+   "badge": [
+    "Planetary nebula",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "1,800 to 3,000 light-years"
+    ],
+    [
+     "Light left",
+     "In the age of ancient Greece and Rome"
+    ],
+    [
+     "Found",
+     "James Dunlop, 1826"
+    ]
+   ],
+   "text": [
+    "Most nebulas like this are round. This one is an S, probably because two stars circle each other in the middle and the gas left them in more than one direction.",
+    "Musca, the fly, has no old myth. Dutch sailors drew it in the late 1500s, when they first charted the southern sky. An early atlas took it for a bee."
+   ],
+   "source": "Photo: NASA, ESA and the Hubble Heritage Team (STScI/AURA). CC BY 4.0, cut out from its background."
+  },
+  "Little Ghost Nebula": {
+   "badge": [
+    "Planetary nebula",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "2,000 to 5,000 light-years"
+    ],
+    [
+     "Light left",
+     "Somewhere between the first pyramids and Rome"
+    ],
+    [
+     "Found",
+     "William Herschel, 1784"
+    ]
+   ],
+   "text": [
+    "A small, pale ghost around a dying star. The Sun will do much the same in about five billion years.",
+    "Ophiuchus is Asclepius, a healer so good that he could raise the dead. Hades complained, so Zeus struck the healer down, and later gave him a place in the sky."
+   ],
+   "source": "Photo: NASA/ESA and The Hubble Heritage Team (STScI/AURA). CC BY 4.0, cut out from its background."
+  },
+  "NGC 2818": {
+   "badge": [
+    "Planetary nebula",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 10,400 light-years"
+    ],
+    [
+     "Light left",
+     "Soon after the last ice age"
+    ],
+    [
+     "Star cluster",
+     "NGC 2818A, almost a billion years old"
+    ]
+   ],
+   "text": [
+    "The nebula sits inside a star cluster, which is rare. For years astronomers argued whether it belongs there or only happens to be in the same line of sight.",
+    "Pyxis, the ship's compass, has no myth. The French astronomer Lacaille added it in the 1750s, beside the old ship Argo that took Jason to the golden fleece."
+   ],
+   "source": "Photo: NASA, ESA and the Hubble Heritage Team (STScI/AURA). CC BY 4.0, cut out from its background."
+  },
+  "Twin Jet Nebula": {
+   "badge": [
+    "Planetary nebula",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 2,100 light-years"
+    ],
+    [
+     "Light left",
+     "In the lifetime of Julius Caesar"
+    ],
+    [
+     "Found",
+     "Rudolph Minkowski, 1947"
+    ]
+   ],
+   "text": [
+    "Two stars circle each other in the middle and squeeze the gas out both ends, like two jet engines, at more than 200 miles a second.",
+    "Ophiuchus is Asclepius, a healer so good that he could raise the dead. Hades complained, so Zeus struck the healer down, and later gave him a place in the sky."
+   ],
+   "source": "Photo: Bruce Balick (University of Washington), Vincent Icke (Leiden University, The Netherlands), Garrelt Mellema (Stockholm University), and NASA/ESA. CC BY 4.0, cut out from its background."
+  },
+  "Red Rectangle Nebula": {
+   "badge": [
+    "Nebula around a dying star",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 2,300 light-years"
+    ],
+    [
+     "Light left",
+     "Not long after Alexander the Great"
+    ],
+    [
+     "Found",
+     "1973, by a rocket flight that mapped heat in the sky"
+    ]
+   ],
+   "text": [
+    "It looks like a ladder. Two close stars in the middle send gas out as two cones, and from the side their edges make an X with rungs.",
+    "Monoceros, the unicorn, has no Greek myth. The Dutch mapmaker Petrus Plancius put it on a globe in 1612, in the dim patch between Orion's two dogs."
+   ],
+   "source": "Photo: ESA/Hubble and NASA. CC BY 4.0, cut out from its background."
+  },
+  "Retina Nebula": {
+   "badge": [
+    "Planetary nebula",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "2,000 to 5,000 light-years"
+    ],
+    [
+     "Light left",
+     "Somewhere between the first pyramids and Rome"
+    ],
+    [
+     "Shape",
+     "A donut, seen from the side"
+    ]
+   ],
+   "text": [
+    "The dark threads of dust look like the blood vessels in the back of an eye. If you could fly around it, you would see a huge ring.",
+    "To the Greeks, Lupus was only \"the wild animal\", caught by the centaur beside it. It became a wolf in the Renaissance."
+   ],
+   "source": "Photo: NASA/ESA and The Hubble Heritage Team STScI/AURA. CC BY 4.0, cut out from its background."
+  },
+  "Orion Nebula": {
+   "badge": [
+    "Star nursery",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 1,350 light-years"
+    ],
+    [
+     "Light left",
+     "While the Tang dynasty ruled China"
+    ],
+    [
+     "See it",
+     "With bare eyes, as a fuzzy spot in Orion's sword"
+    ]
+   ],
+   "text": [
+    "Thousands of stars are being born here. Hubble found more than 150 of them wrapped in flat discs of dust, where planets may be forming.",
+    "Orion was a hunter who boasted he could kill any beast. The Earth sent a scorpion, and it stung him to death. Now he sinks in the west as Scorpius rises in the east."
+   ],
+   "source": "Photo: NASA, ESA, M. Robberto (Space Telescope Science Institute/ESA) and the Hubble Space Telescope Orion Treasury Project Team. CC BY 4.0, cut out from its background."
+  },
+  "Pillars of Creation": {
+   "badge": [
+    "Star nursery",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 7,000 light-years"
+    ],
+    [
+     "Light left",
+     "While farming was still spreading across Europe"
+    ],
+    [
+     "Size",
+     "The tallest pillar is about 4 light-years long"
+    ]
+   ],
+   "text": [
+    "Columns of gas and dust, worn away by the light of young stars above them. New stars hide in the tips. The famous first photo was taken on April 1, 1995.",
+    "Serpens is the snake of Asclepius, the healer. He once saw a dead snake brought back to life with a herb, and used the same herb on people."
+   ],
+   "source": "Photo: NASA, ESA/Hubble and the Hubble Heritage Team. CC BY 4.0, cut out from its background."
+  },
+  "Horsehead Nebula": {
+   "badge": [
+    "Dark nebula, in infrared",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 1,375 light-years"
+    ],
+    [
+     "Light left",
+     "In the 600s, as the Middle Ages began"
+    ],
+    [
+     "Found",
+     "Williamina Fleming, 1888, on a photographic plate at Harvard"
+    ]
+   ],
+   "text": [
+    "A thick cloud of dust that hides the glow behind it. This photo was taken in infrared, so the cloud that is black to our eyes looks like silk.",
+    "Orion was a hunter who boasted he could kill any beast. The Earth sent a scorpion, and it stung him to death. Now he sinks in the west as Scorpius rises in the east."
+   ],
+   "source": "Photo: NASA, ESA, and the Hubble Heritage Team (AURA/STScI). CC BY 4.0, cut out from its background."
+  },
+  "Mystic Mountain": {
+   "badge": [
+    "Star nursery",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 7,500 light-years"
+    ],
+    [
+     "Light left",
+     "While farming was still spreading across Europe"
+    ],
+    [
+     "Height",
+     "3 light-years"
+    ]
+   ],
+   "text": [
+    "A mountain of gas and dust. Bright stars nearby eat it away from outside, while newborn stars inside shoot out jets from the peaks.",
+    "Carina is the keel of the Argo, the ship that took Jason and about fifty heroes to find the golden fleece. It was one huge constellation until the 1750s, when Lacaille cut it into parts."
+   ],
+   "source": "Photo: NASA, ESA, M. Livio and the Hubble 20th Anniversary Team (STScI). CC BY 4.0, cut out from its background."
+  },
+  "Lagoon Nebula": {
+   "badge": [
+    "Star nursery",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 4,100 light-years"
+    ],
+    [
+     "Light left",
+     "When the last mammoths were still alive"
+    ],
+    [
+     "See it",
+     "Just visible with bare eyes from a dark place"
+    ]
+   ],
+   "text": [
+    "A cloud at least 55 light-years wide, first noted by Giovanni Hodierna in 1654. This is its stormy heart, carved by the light of one young giant star.",
+    "Sagittarius is often seen as Crotus, who grew up with the Muses and invented archery."
+   ],
+   "source": "Photo: NASA, ESA, STScI. CC BY 4.0, cut out from its background."
+  },
+  "Bubble Nebula": {
+   "badge": [
+    "Bubble blown by a star",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 8,000 light-years"
+    ],
+    [
+     "Light left",
+     "Around when the sea made Britain an island"
+    ],
+    [
+     "Found",
+     "William Herschel, November 1787"
+    ]
+   ],
+   "text": [
+    "The star that blew it weighs about 44 Suns. Its wind pushes the gas around it into a thin shell. The star is off center because the gas is thicker on one side.",
+    "Queen Cassiopeia boasted that she was more beautiful than the sea nymphs, and a monster came for her kingdom. Now she circles the pole on her throne, often upside down."
+   ],
+   "source": "Photo: NASA, ESA, Hubble Heritage Team. CC BY 4.0, cut out from its background."
+  },
+  "Tarantula Nebula": {
+   "badge": [
+    "Star nursery",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 160,000 light-years"
+    ],
+    [
+     "Light left",
+     "When Neanderthals lived in Europe"
+    ],
+    [
+     "Where",
+     "The Large Magellanic Cloud, a small galaxy next to ours"
+    ]
+   ],
+   "text": [
+    "The brightest star nursery in our part of the universe. If it were as close as the Orion Nebula, its light would cast shadows on the ground.",
+    "Dorado, the dolphinfish, has no old myth. Dutch sailors added it in the late 1500s. It is the mahi-mahi of warm seas, not a goldfish."
+   ],
+   "source": "Photo: NASA, ESA, ESO, D. Lennon, E. Sabbi and others (full list in CREDITS.md). CC BY 4.0, cut out from its background."
+  },
+  "NGC 602": {
+   "badge": [
+    "Star cluster in a nebula",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 200,000 light-years"
+    ],
+    [
+     "Light left",
+     "When Neanderthals lived in Europe"
+    ],
+    [
+     "Where",
+     "The edge of the Small Magellanic Cloud, a small galaxy near ours"
+    ]
+   ],
+   "text": [
+    "Young blue stars have blown a hollow in the cloud they were born from. Some of the small specks around it are whole galaxies far behind.",
+    "Hydrus, the little water snake, has no old myth. Dutch sailors drew it at the end of the 1500s, probably after the sea snakes they saw on the way."
+   ],
+   "source": "Photo: NASA, ESA and the Hubble Heritage Team (STScI/AURA)-ESA/Hubble Collaboration. CC BY 4.0, cut out from its background."
+  },
+  "Cone Nebula": {
+   "badge": [
+    "Star nursery",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 3,000 light-years"
+    ],
+    [
+     "Light left",
+     "Early in the Iron Age"
+    ],
+    [
+     "Height",
+     "7 light-years, of which the photo shows the top 2.5"
+    ]
+   ],
+   "text": [
+    "A pillar of cold gas and dust that young stars are slowly wearing away. The top alone is as tall as 23 million round trips to the Moon.",
+    "Monoceros, the unicorn, has no Greek myth. The Dutch mapmaker Petrus Plancius put it on a globe in 1612, in the dim patch between Orion's two dogs."
+   ],
+   "source": "Photo: NASA, Holland Ford (JHU), the ACS Science Team and ESA. CC BY 4.0, cut out from its background."
+  },
+  "Monkey Head Nebula": {
+   "badge": [
+    "Star nursery",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 6,400 light-years"
+    ],
+    [
+     "Light left",
+     "Before the wheel"
+    ],
+    [
+     "Released",
+     "For Hubble's 24th birthday, in 2014"
+    ]
+   ],
+   "text": [
+    "Knots of dust with young stars inside, seen in infrared, which passes through dust. The whole nebula looks like a monkey's head. This is one corner.",
+    "Orion was a hunter who boasted he could kill any beast. The Earth sent a scorpion, and it stung him to death. Now he sinks in the west as Scorpius rises in the east."
+   ],
+   "source": "Photo: NASA, ESA, and the Hubble Heritage Team (STScI/AURA). CC BY 4.0, cut out from its background."
+  },
+  "Snow Angel": {
+   "badge": [
+    "Newborn star",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 3,300 light-years"
+    ],
+    [
+     "Light left",
+     "When Ramesses II ruled Egypt"
+    ],
+    [
+     "Star",
+     "S106 IR, hidden in the dust at the waist"
+    ]
+   ],
+   "text": [
+    "One newborn star did all this. A ring of dust around its middle holds the gas in, so it spreads out in two wings, like an angel in the snow.",
+    "Cygnus is Zeus, disguised as a swan to win over Leda, queen of Sparta. From an egg came Helen of Troy."
+   ],
+   "source": "Photo: NASA & ESA. CC BY 4.0, cut out from its background."
+  },
+  "Westerlund 2": {
+   "badge": [
+    "Star cluster",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 20,000 light-years"
+    ],
+    [
+     "Light left",
+     "In the depth of the last ice age"
+    ],
+    [
+     "Released",
+     "For Hubble's 25th birthday, in 2015"
+    ]
+   ],
+   "text": [
+    "A crowd of very young, hot stars that light up the cloud they came from.",
+    "Carina is the keel of the Argo, the ship that took Jason and about fifty heroes to find the golden fleece. It was one huge constellation until the 1750s, when Lacaille cut it into parts."
+   ],
+   "source": "Photo: NASA, ESA, the Hubble Heritage Team (STScI/AURA), A. Nota and the Westerlund 2 Science Team. CC BY 4.0, cut out from its background."
+  },
+  "Crab Nebula": {
+   "badge": [
+    "Remains of an exploded star",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 6,500 light-years"
+    ],
+    [
+     "Light left",
+     "Before writing was invented"
+    ],
+    [
+     "Exploded",
+     "1054, seen by Chinese and Japanese stargazers"
+    ]
+   ],
+   "text": [
+    "What is left of a star that blew up. In the middle is its core, a city-sized star that spins 30 times a second. The cloud is now 11 light-years wide and still growing.",
+    "Taurus is Zeus, disguised as a white bull. Princess Europa climbed on his back, and he swam off with her to Crete, where their son Minos became king."
+   ],
+   "source": "Photo: NASA, ESA and Allison Loll/Jeff Hester (Arizona State University). CC BY 4.0, cut out from its background."
+  },
+  "Cassiopeia A": {
+   "badge": [
+    "Remains of an exploded star",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 11,000 light-years"
+    ],
+    [
+     "Light left",
+     "Just after the last ice age"
+    ],
+    [
+     "Light arrived",
+     "Around the 1660s, and nobody is sure that anyone saw it"
+    ]
+   ],
+   "text": [
+    "A star tore itself apart, and these are the shreds. Apart from the Sun it is the brightest thing in the sky, if your eyes are tuned to radio waves.",
+    "Queen Cassiopeia boasted that she was more beautiful than the sea nymphs, and a monster came for her kingdom. Now she circles the pole on her throne, often upside down."
+   ],
+   "source": "Photo: NASA, ESA, and the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration. CC BY 4.0, cut out from its background."
+  },
+  "Red Bauble": {
+   "badge": [
+    "Remains of an exploded star",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 160,000 light-years"
+    ],
+    [
+     "Light left",
+     "When Neanderthals lived in Europe"
+    ],
+    [
+     "Across",
+     "23 light-years"
+    ]
+   ],
+   "text": [
+    "A perfect bubble of gas pushed out by an exploding star, still growing at more than 11 million miles an hour.",
+    "Dorado, the dolphinfish, has no old myth. Dutch sailors added it in the late 1500s. It is the mahi-mahi of warm seas, not a goldfish."
+   ],
+   "source": "Photo: NASA, ESA, and the Hubble Heritage Team (STScI/AURA). CC BY 4.0, cut out from its background."
+  },
+  "Veil Nebula": {
+   "badge": [
+    "Remains of an exploded star",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 2,400 light-years"
+    ],
+    [
+     "Light left",
+     "While Plato taught in Athens"
+    ],
+    [
+     "Found",
+     "William Herschel, September 5, 1784"
+    ]
+   ],
+   "text": [
+    "A star exploded 10,000 to 20,000 years ago, and its thin edges still glow. The whole veil is six Moons wide in our sky, but too faint for bare eyes.",
+    "Cygnus is Zeus, disguised as a swan to win over Leda, queen of Sparta. From an egg came Helen of Troy."
+   ],
+   "source": "Photo: NASA, ESA, Hubble Heritage Team. CC BY 4.0, cut out from its background."
+  },
+  "V838 Monocerotis": {
+   "badge": [
+    "Light echo",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 19,000 light-years"
+    ],
+    [
+     "Light left",
+     "In the depth of the last ice age"
+    ],
+    [
+     "Flared up",
+     "January 2002"
+    ]
+   ],
+   "text": [
+    "Two stars probably crashed together. The flash then swept outward and lit up older dust, shell after shell. The dust did not move. You are seeing light travel.",
+    "Monoceros, the unicorn, has no Greek myth. The Dutch mapmaker Petrus Plancius put it on a globe in 1612, in the dim patch between Orion's two dogs."
+   ],
+   "source": "Photo: NASA, the Hubble Heritage Team (AURA/STScI) and ESA. CC BY 4.0, cut out from its background."
+  },
+  "Eta Carinae": {
+   "badge": [
+    "Giant double star",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 7,500 light-years"
+    ],
+    [
+     "Light left",
+     "While farming was still spreading across Europe"
+    ],
+    [
+     "Peak",
+     "March 1843, the second-brightest star in the sky"
+    ]
+   ],
+   "text": [
+    "It nearly blew up in the 1840s and threw out these two lobes. The pair shines like five million Suns, and the larger star will explode before long, as stars count time.",
+    "Carina is the keel of the Argo, the ship that took Jason and about fifty heroes to find the golden fleece. It was one huge constellation until the 1750s, when Lacaille cut it into parts."
+   ],
+   "source": "Photo: NASA, ESA, N. Smith (University of Arizona, Tucson), and J. Morse (BoldlyGo Institute, New York). CC BY 4.0, cut out from its background."
+  },
+  "WR 124": {
+   "badge": [
+    "Wolf-Rayet star",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "15,000 to 21,000 light-years"
+    ],
+    [
+     "Light left",
+     "During the last ice age"
+    ],
+    [
+     "Found",
+     "Paul Merrill, 1938"
+    ]
+   ],
+   "text": [
+    "A huge, hot star blowing itself away. The clumps around it are about 20,000 years old. In a few hundred thousand years it should explode.",
+    "Sagitta is a single arrow. In one story, Heracles shot it to kill the eagle that ate Prometheus's liver."
+   ],
+   "source": "Photo: ESA/Hubble & NASA. CC BY 4.0, cut out from its background."
+  },
+  "Omega Centauri": {
+   "badge": [
+    "Globular cluster",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 17,000 light-years"
+    ],
+    [
+     "Light left",
+     "About when people painted the cave at Lascaux"
+    ],
+    [
+     "See it",
+     "With bare eyes, from far enough south"
+    ]
+   ],
+   "text": [
+    "About ten million stars, some 12 billion years old. Ptolemy listed it as a star. It may be the heart of a small galaxy that ours swallowed.",
+    "Centaurus is Chiron, the wise centaur who taught heroes. A poisoned arrow of Heracles hit him by accident, and he gave up being immortal so that the pain would end."
+   ],
+   "source": "Photo: NASA, ESA and the Hubble Heritage Team (STScI/AURA). CC BY 4.0, cut out from its background."
+  },
+  "47 Tucanae": {
+   "badge": [
+    "Globular cluster",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 14,500 light-years"
+    ],
+    [
+     "Light left",
+     "During the last ice age"
+    ],
+    [
+     "Found",
+     "Lacaille, in 1751 or 1752"
+    ]
+   ],
+   "text": [
+    "The second-brightest cluster of its kind, after Omega Centauri. It was given a number like a star, because that is what it looks like without a telescope.",
+    "Tucana, the toucan, has no old myth. Dutch sailors charted it in the late 1500s, and it first appeared on a globe in 1598."
+   ],
+   "source": "Photo: NASA, ESA, and the Hubble Heritage (STScI/AURA)-ESA/Hubble Collaboration. CC BY 4.0, cut out from its background."
+  },
+  "Messier 80": {
+   "badge": [
+    "Globular cluster",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "28,000 to 33,000 light-years"
+    ],
+    [
+     "Light left",
+     "About when people painted the Chauvet cave"
+    ],
+    [
+     "Found",
+     "Charles Messier, 1781"
+    ]
+   ],
+   "text": [
+    "Several hundred thousand old stars held together by their own gravity. In 1860 one of them flared up and for a few days outshone all the others.",
+    "Scorpius is the scorpion that killed Orion, the hunter who boasted he could kill any beast. The two are kept apart: as one rises, the other sets."
+   ],
+   "source": "Photo: The Hubble Heritage Team (AURA/STScI/NASA/ESA). CC BY 4.0, cut out from its background."
+  },
+  "Jewel Box": {
+   "badge": [
+    "Open star cluster",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 6,500 light-years"
+    ],
+    [
+     "Light left",
+     "Before writing was invented"
+    ],
+    [
+     "Age",
+     "About 15 million years, which is very young for stars"
+    ]
+   ],
+   "text": [
+    "Just over a hundred stars. John Herschel saw blue ones and a red one together in his telescope and compared them to a piece of jewelry.",
+    "The Greeks saw these stars as part of the Centaur. Earth's slow wobble took them below Europe's horizon and they were forgotten, until sailors going south found a cross."
+   ],
+   "source": "Photo: ESO. CC BY 4.0, cut out from its background."
+  },
+  "Whirlpool Galaxy": {
+   "badge": [
+    "Spiral galaxy",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "23 to 31 million light-years"
+    ],
+    [
+     "Light left",
+     "Long before the first apes walked upright"
+    ],
+    [
+     "Found",
+     "Charles Messier, October 13, 1773"
+    ]
+   ],
+   "text": [
+    "The first galaxy in which anyone saw spiral arms: Lord Rosse in 1845, with the largest telescope of his day. A small galaxy beside it pulls at one arm.",
+    "Canes Venatici are two greyhounds, Asterion and Chara, on the leash of the herdsman Boötes. They have no old myth: Johannes Hevelius drew them in 1687."
+   ],
+   "source": "Photo: NASA, ESA, S. Beckwith (STScI), and The Hubble Heritage Team (STScI/AURA). CC BY 4.0, cut out from its background."
+  },
+  "Pinwheel Galaxy": {
+   "badge": [
+    "Spiral galaxy",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 21 million light-years"
+    ],
+    [
+     "Light left",
+     "Long before the first apes walked upright"
+    ],
+    [
+     "Across",
+     "252,000 light-years, almost three times our galaxy"
+    ]
+   ],
+   "text": [
+    "Found by Pierre Méchain in 1781. In May 2023 an amateur in Japan, Kōichi Itagaki, spotted a star exploding in one of its arms.",
+    "Ursa Major is Callisto, whom Zeus tricked and jealous Hera turned into a bear. Years later her own son almost speared her, so Zeus lifted them both into the sky."
+   ],
+   "source": "Photo: European Space Agency & NASA. CC BY 4.0, cut out from its background."
+  },
+  "Andromeda Galaxy": {
+   "badge": [
+    "Spiral galaxy",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 2.5 million light-years"
+    ],
+    [
+     "Light left",
+     "When our ancestors made early stone tools"
+    ],
+    [
+     "See it",
+     "With bare eyes, the farthest thing most people can see"
+    ]
+   ],
+   "text": [
+    "About a trillion stars. The Persian astronomer al-Sufi wrote of a small smear here around the year 964. It has about an even chance of running into our galaxy in the next ten billion years.",
+    "Princess Andromeda was chained to a rock for a sea monster, because her mother had boasted. Perseus, on his way back with Medusa's head, killed it and married her."
+   ],
+   "source": "Photo: NASA, ESA, Digitized Sky Survey 2 (. CC BY 4.0, cut out from its background."
+  },
+  "Bode's Galaxy": {
+   "badge": [
+    "Spiral galaxy",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 12 million light-years"
+    ],
+    [
+     "Light left",
+     "When apes lived in Europe's forests"
+    ],
+    [
+     "Found",
+     "Johann Elert Bode, December 31, 1774"
+    ]
+   ],
+   "text": [
+    "A neat spiral with a black hole of about 70 million Suns in the middle. It has pulled its neighbor, the Cigar Galaxy, out of shape.",
+    "Ursa Major is Callisto, whom Zeus tricked and jealous Hera turned into a bear. Years later her own son almost speared her, so Zeus lifted them both into the sky."
+   ],
+   "source": "Photo: NASA, ESA and the Hubble Heritage Team (STScI/AURA). CC BY 4.0, cut out from its background."
+  },
+  "Cigar Galaxy": {
+   "badge": [
+    "Starburst galaxy",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 12 million light-years"
+    ],
+    [
+     "Light left",
+     "When apes lived in Europe's forests"
+    ],
+    [
+     "Found",
+     "Johann Elert Bode, 1774"
+    ]
+   ],
+   "text": [
+    "A pass by its larger neighbor stirred up its gas, and now it makes stars ten times as fast as our galaxy. Their wind blows the red plumes out of the middle.",
+    "Ursa Major is Callisto, whom Zeus tricked and jealous Hera turned into a bear. Years later her own son almost speared her, so Zeus lifted them both into the sky."
+   ],
+   "source": "Photo: NASA, ESA and the Hubble Heritage Team (STScI/AURA). CC BY 4.0, cut out from its background."
+  },
+  "Sombrero Galaxy": {
+   "badge": [
+    "Galaxy seen from the side",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 31 million light-years"
+    ],
+    [
+     "Light left",
+     "Some 35 million years after the dinosaurs"
+    ],
+    [
+     "Found",
+     "Pierre Méchain, May 11, 1781"
+    ]
+   ],
+   "text": [
+    "The brim is a thick ring of dust. In the middle sits a black hole of about a billion Suns, and up to 2,000 star clusters swarm around the hat.",
+    "Virgo is usually Dike, goddess of justice. She lived among people in the Golden Age. As they grew violent she gave up on them and flew to the sky, beside Libra, the scales."
+   ],
+   "source": "Photo: NASA/ESA and The Hubble Heritage Team (STScI/AURA). CC BY 4.0, cut out from its background."
+  },
+  "Antennae Galaxies": {
+   "badge": [
+    "Two galaxies colliding",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "45 to 70 million light-years"
+    ],
+    [
+     "Light left",
+     "Around the end of the dinosaurs"
+    ],
+    [
+     "Found",
+     "William Herschel, 1785"
+    ]
+   ],
+   "text": [
+    "They have been crashing into each other for hundreds of millions of years, and the pink spots are new stars. Two long tails, outside this photo, look like an insect's feelers.",
+    "Apollo sent his crow for water. It stopped to eat figs and blamed a water snake. He threw crow, cup and snake into the sky, with the cup just out of the crow's reach."
+   ],
+   "source": "Photo: NASA, ESA, and the Hubble Heritage Team (STScI/AURA)-ESA/Hubble Collaboration. CC BY 4.0, cut out from its background."
+  },
+  "Mice Galaxies": {
+   "badge": [
+    "Two galaxies colliding",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 300 million light-years"
+    ],
+    [
+     "Light left",
+     "While the coal forests were growing"
+    ],
+    [
+     "Name",
+     "From their long tails"
+    ]
+   ],
+   "text": [
+    "They swung past each other and gravity pulled out the tails. They will most likely keep circling until they are one galaxy.",
+    "Queen Berenice of Egypt promised her hair to the gods if her husband came home safe from war. He did. The hair vanished from the temple, and an astronomer said it was now in the sky."
+   ],
+   "source": "Photo: NASA, Holland Ford (JHU), the ACS Science Team and ESA. CC BY 4.0, cut out from its background."
+  },
+  "Tadpole Galaxy": {
+   "badge": [
+    "Galaxy with a tail",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "400 to 470 million light-years"
+    ],
+    [
+     "Light left",
+     "About when plants first covered the land"
+    ],
+    [
+     "Tail",
+     "At least 280,000 light-years long"
+    ]
+   ],
+   "text": [
+    "A smaller galaxy passed in front of it and pulled out a tail of stars, gas and dust. Knots in the tail may break off as small galaxies.",
+    "Draco is Ladon, the dragon that guarded Hera's golden apples. Heracles killed it with poisoned arrows to get them, and Hera put her dragon in the sky, curled around the north."
+   ],
+   "source": "Photo: NASA, Holland Ford (JHU), the ACS Science Team and ESA. CC BY 4.0, cut out from its background."
+  },
+  "Cartwheel Galaxy": {
+   "badge": [
+    "Ring galaxy",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 500 million light-years"
+    ],
+    [
+     "Light left",
+     "When almost all life was in the sea"
+    ],
+    [
+     "Found",
+     "Fritz Zwicky, 1941"
+    ]
+   ],
+   "text": [
+    "A smaller galaxy went straight through the middle, 200 to 300 million years before the moment you see. The ripple is spreading like one in a pond, and it is made of new stars.",
+    "Sculptor has no myth. Lacaille added it in the 1750s as a sculptor's studio, with a carved head, a mallet and a chisel."
+   ],
+   "source": "Photo: ESA/Hubble & NASA. CC BY 4.0, cut out from its background."
+  },
+  "Hoag's Object": {
+   "badge": [
+    "Ring galaxy",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 600 million light-years"
+    ],
+    [
+     "Light left",
+     "Before any animal had a shell"
+    ],
+    [
+     "Found",
+     "Arthur Hoag, 1950"
+    ]
+   ],
+   "text": [
+    "A yellow ball of old stars, a gap, and a nearly perfect ring of young blue ones. Nobody knows how it formed. Look in the gap near the top: there is another ring galaxy, far behind.",
+    "Serpens is the snake of Asclepius, the healer. He once saw a dead snake brought back to life with a herb, and used the same herb on people."
+   ],
+   "source": "Photo: NASA/ESA and The Hubble Heritage Team (STScI/AURA). CC BY 4.0, cut out from its background."
+  },
+  "Black Eye Galaxy": {
+   "badge": [
+    "Spiral galaxy",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 17 million light-years"
+    ],
+    [
+     "Light left",
+     "Long before the first apes walked upright"
+    ],
+    [
+     "Found",
+     "Edward Pigott, March 1779"
+    ]
+   ],
+   "text": [
+    "A band of dust darkens one side of its bright middle. The gas in its outer parts turns the opposite way from the gas inside.",
+    "Queen Berenice of Egypt promised her hair to the gods if her husband came home safe from war. He did. The hair vanished from the temple, and an astronomer said it was now in the sky."
+   ],
+   "source": "Photo: NASA/ESA and The Hubble Heritage Team (AURA/STScI). CC BY 4.0, cut out from its background."
+  },
+  "NGC 1300": {
+   "badge": [
+    "Barred spiral galaxy",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "60 to 70 million light-years"
+    ],
+    [
+     "Light left",
+     "Around the end of the dinosaurs"
+    ],
+    [
+     "Found",
+     "John Herschel, 1835"
+    ]
+   ],
+   "text": [
+    "The arms start from the ends of a straight bar of stars. Inside the bar is a second, tiny spiral, only about 3,300 light-years across.",
+    "Eridanus is a river. Phaethon drove the chariot of his father, the Sun, lost hold of the horses and scorched the Earth. Zeus struck him down, and he fell burning into the river."
+   ],
+   "source": "Photo: NASA, ESA, and The Hubble Heritage Team (STScI/AURA). CC BY 4.0, cut out from its background."
+  },
+  "Messier 106": {
+   "badge": [
+    "Spiral galaxy",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 24 million light-years"
+    ],
+    [
+     "Light left",
+     "Long before the first apes walked upright"
+    ],
+    [
+     "Found",
+     "Pierre Méchain, 1781"
+    ]
+   ],
+   "text": [
+    "Water vapor circling its black hole sends out radio waves. Timing them gave one of the most direct distances to any galaxy. Two amateur astronomers, Robert Gendler and Jay GaBany, helped to make this photo.",
+    "Canes Venatici are two greyhounds, Asterion and Chara, on the leash of the herdsman Boötes. They have no old myth: Johannes Hevelius drew them in 1687."
+   ],
+   "source": "Photo: NASA, ESA, the Hubble Heritage Team (STScI/AURA), and R. Gendler (for the Hubble Heritage Team). CC BY 4.0, cut out from its background."
+  },
+  "NGC 1566": {
+   "badge": [
+    "Spiral galaxy",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "40 to 70 million light-years"
+    ],
+    [
+     "Light left",
+     "Around the end of the dinosaurs, or some time after"
+    ],
+    [
+     "Found",
+     "James Dunlop, 1826"
+    ]
+   ],
+   "text": [
+    "Two wide arms make some people call it the Spanish Dancer. The black hole in the middle is feeding, so the center is brighter than it should be.",
+    "Dorado, the dolphinfish, has no old myth. Dutch sailors added it in the late 1500s. It is the mahi-mahi of warm seas, not a goldfish."
+   ],
+   "source": "Photo: ESA/Hubble & NASA. CC BY 4.0, cut out from its background."
+  },
+  "Rose of Galaxies": {
+   "badge": [
+    "Two galaxies meeting",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 300 million light-years"
+    ],
+    [
+     "Light left",
+     "While the coal forests were growing"
+    ],
+    [
+     "Names",
+     "UGC 1810, the flower, and UGC 1813"
+    ]
+   ],
+   "text": [
+    "The smaller galaxy may have gone right through the larger one, and its pull bent the disc into a rose.",
+    "Princess Andromeda was chained to a rock for a sea monster, because her mother had boasted. Perseus, on his way back with Medusa's head, killed it and married her."
+   ],
+   "source": "Photo: NASA, ESA and the Hubble Heritage Team (STScI/AURA). CC BY 4.0, cut out from its background."
+  },
+  "Penguin and Egg": {
+   "badge": [
+    "Two galaxies meeting",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 326 million light-years"
+    ],
+    [
+     "Light left",
+     "While the coal forests were growing"
+    ],
+    [
+     "Names",
+     "NGC 2936, the penguin, and NGC 2937, the egg"
+    ]
+   ],
+   "text": [
+    "The penguin was once an ordinary spiral. Its bright center became the eye when the other galaxy pulled it out of shape.",
+    "Hydra is the water snake that a lying crow blamed when it came back late with Apollo's water. The god threw crow, cup and snake into the sky together."
+   ],
+   "source": "Photo: NASA, ESA and the Hubble Heritage Team (STScI/AURA). CC BY 4.0, cut out from its background."
+  },
+  "Spindle Galaxy": {
+   "badge": [
+    "Galaxy seen from the side",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "44 to 50 million light-years"
+    ],
+    [
+     "Light left",
+     "When whales still had legs"
+    ],
+    [
+     "Across",
+     "About 60,000 light-years"
+    ]
+   ],
+   "text": [
+    "We see this disc of stars exactly edge-on, with a thin line of dust. It may be the missing number 102 in Messier's famous list.",
+    "Draco is Ladon, the dragon that guarded Hera's golden apples. Heracles killed it with poisoned arrows to get them, and Hera put her dragon in the sky, curled around the north."
+   ],
+   "source": "Photo: NASA, ESA, and The Hubble Heritage Team (STScI/AURA). CC BY 4.0, cut out from its background."
+  },
+  "NGC 4414": {
+   "badge": [
+    "Spiral galaxy",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 62 million light-years"
+    ],
+    [
+     "Light left",
+     "A few million years after the dinosaurs"
+    ],
+    [
+     "Found",
+     "William Herschel, 1785"
+    ]
+   ],
+   "text": [
+    "Hubble watched certain stars here brighten and fade. Their rhythm tells how bright they really are, and so how far away the galaxy is.",
+    "Queen Berenice of Egypt promised her hair to the gods if her husband came home safe from war. He did. The hair vanished from the temple, and an astronomer said it was now in the sky."
+   ],
+   "source": "Photo: Hubble Heritage Team (AURA/STScI/NASA/ESA). CC BY 4.0, cut out from its background."
+  },
+  "Messier 87": {
+   "badge": [
+    "Giant galaxy",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 54 million light-years"
+    ],
+    [
+     "Light left",
+     "Around the time of the first horses"
+    ],
+    [
+     "Black hole",
+     "About 6.5 billion Suns"
+    ]
+   ],
+   "text": [
+    "Several trillion stars. The first picture ever made of a black hole, published on April 10, 2019, shows the one in the middle. The thin line is a jet it shoots out, about 5,000 light-years long.",
+    "Virgo is usually Dike, goddess of justice. She lived among people in the Golden Age. As they grew violent she gave up on them and flew to the sky, beside Libra, the scales."
+   ],
+   "source": "Photo: NASA, ESA, and the Hubble Heritage Team (STScI/AURA). CC BY 4.0, cut out from its background."
+  },
+  "Stephan's Quintet": {
+   "badge": [
+    "Group of galaxies",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "210 to 340 million light-years"
+    ],
+    [
+     "Light left",
+     "Before the dinosaurs"
+    ],
+    [
+     "Found",
+     "Édouard Stephan, 1877, in Marseille"
+    ]
+   ],
+   "text": [
+    "Four of them are close together and tangled. The bluish one only happens to be in front, about seven times nearer. The angels in \"It's a Wonderful Life\" are based on this group.",
+    "Pegasus, the winged horse, sprang from Medusa when Perseus cut off her head. Where his hoof struck Mount Helicon, a spring appeared."
+   ],
+   "source": "Photo: NASA, ESA and the Hubble SM4 ERO Team. CC BY 4.0, cut out from its background."
+  },
+  "The Moon": {
+   "badge": [
+    "Moon",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "239,000 miles"
+    ],
+    [
+     "Light takes",
+     "1.3 seconds"
+    ],
+    [
+     "First visit",
+     "Apollo 11, July 1969"
+    ]
+   ],
+   "text": [
+    "It always keeps the same side to us, and it drifts away by about an inch and a half a year.",
+    "To the Greeks it was Selene, who drove the Moon across the sky in a chariot. She loved Endymion, a man who sleeps forever, and visits him every night."
+   ],
+   "source": "Picture: NASA 3D Resources, free of copyright."
+  },
+  "Earth": {
+   "badge": [
+    "Planet",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "None, you are on it"
+    ],
+    [
+     "Light takes",
+     "No time at all"
+    ],
+    [
+     "Known for",
+     "The only place where we know there is life"
+    ]
+   ],
+   "text": [
+    "Every photo in this sky was taken from here, or from a telescope that circles it.",
+    "To the Greeks it was Gaia, who came right after the beginning of everything. She was the mother of the sky, the mountains and the sea."
+   ],
+   "source": "Picture: NASA 3D Resources, free of copyright."
+  },
+  "Mars": {
+   "badge": [
+    "Planet",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "34 million miles at its closest"
+    ],
+    [
+     "Light takes",
+     "3 minutes at the closest"
+    ],
+    [
+     "Day",
+     "24 hours and 39 minutes"
+    ],
+    [
+     "Year",
+     "687 Earth days"
+    ]
+   ],
+   "text": [
+    "It has the tallest known volcano, Olympus Mons, almost 14 miles high.",
+    "Mars is the Roman god of war, Ares to the Greeks. The two small moons are named after his sons, Phobos (fear) and Deimos (terror)."
+   ],
+   "source": "Photo: Steve Lee (University of Colorado), Jim Bell (Cornell University), Mike Wolff (Space Science Institute), and NASA/ESA. CC BY 4.0, cut out from its background."
+  },
+  "Jupiter": {
+   "badge": [
+    "Planet",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "365 million miles at its closest"
+    ],
+    [
+     "Light takes",
+     "33 minutes at the closest"
+    ],
+    [
+     "Day",
+     "Just under 10 hours"
+    ],
+    [
+     "Year",
+     "Almost 12 Earth years"
+    ]
+   ],
+   "text": [
+    "It weighs two and a half times as much as all the other planets together. The Great Red Spot is a storm that has been watched since 1831, and it is shrinking.",
+    "Jupiter is the king of the gods, Zeus to the Greeks. Its big moons are named after people he fell for: Io, Europa, Ganymede and Callisto. The last three are in your sky too, in the stories of Taurus, Aquarius and Ursa Major."
+   ],
+   "source": "Photo: NASA, ESA, A. Simon (Goddard Space Flight Center), and M.H. Wong (University of California, Berkeley). CC BY 4.0, cut out from its background."
+  },
+  "Comet ISON": {
+   "badge": [
+    "Comet",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Came from",
+     "The Oort cloud, at the far edge of the solar system"
+    ],
+    [
+     "Found",
+     "Vitaly Nevsky and Artyom Novichonok, September 21, 2012"
+    ],
+    [
+     "Photo taken",
+     "November 2, 2013"
+    ]
+   ],
+   "text": [
+    "People hoped it would be the comet of the century. On November 28, 2013 it passed about a million miles from the Sun and fell apart. A few days later it was gone, so this is one of its last portraits.",
+    "It has no myth. ISON is the name of the group of telescopes that found it."
+   ],
+   "source": "Photo: NASA, ESA, and the Hubble Heritage Team (STScI/AURA). CC BY 4.0, cut out from its background."
+  },
+  "Proxima Centauri": {
+   "badge": [
+    "Red dwarf",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "4.25 light-years, the nearest star after the Sun"
+    ],
+    [
+     "Found",
+     "Robert Innes, 1915"
+    ],
+    [
+     "Planets",
+     "At least one, with a year of 11 days"
+    ]
+   ],
+   "text": [
+    "The closest star of all, and you still cannot see it without a telescope. It burns so slowly that it should last about four trillion years.",
+    "Centaurus is Chiron, the wise centaur who taught heroes. A poisoned arrow of Heracles hit him by accident, and he gave up being immortal so that the pain would end."
+   ]
+  },
+  "Barnard's Star": {
+   "badge": [
+    "Red dwarf",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "6 light-years"
+    ],
+    [
+     "Found",
+     "E. E. Barnard, 1916"
+    ],
+    [
+     "Planets",
+     "Four small ones, confirmed in 2025"
+    ]
+   ],
+   "text": [
+    "No other star moves faster across our sky. Even so, it takes about 180 years to move the width of the Moon.",
+    "Ophiuchus is Asclepius, a healer so good that he could raise the dead. Hades complained, so Zeus struck the healer down, and later gave him a place in the sky."
+   ]
+  },
+  "Wolf 359": {
+   "badge": [
+    "Red dwarf",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "7.9 light-years"
+    ],
+    [
+     "Found",
+     "Max Wolf, 1917"
+    ],
+    [
+     "Brightness",
+     "About a thousandth of the Sun"
+    ]
+   ],
+   "text": [
+    "One of our nearest neighbors, and too dim for bare eyes. In Star Trek, a great battle is fought here.",
+    "Leo is the Nemean Lion, which no weapon could hurt. Heracles killed it with his bare hands, the first of his twelve labors."
+   ]
+  },
+  "Lalande 21185": {
+   "badge": [
+    "Red dwarf",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "8.3 light-years"
+    ],
+    [
+     "Noticed",
+     "Friedrich Argelander, 1857"
+    ],
+    [
+     "Planets",
+     "At least two"
+    ]
+   ],
+   "text": [
+    "It is one of the brightest red dwarfs in our sky, and you would still need binoculars.",
+    "Ursa Major is Callisto, whom Zeus tricked and jealous Hera turned into a bear. Years later her own son almost speared her, so Zeus lifted them both into the sky."
+   ]
+  },
+  "Ross 128": {
+   "badge": [
+    "Red dwarf",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "11 light-years"
+    ],
+    [
+     "Found",
+     "Frank Ross, 1926"
+    ],
+    [
+     "Planets",
+     "One about the size of the Earth"
+    ]
+   ],
+   "text": [
+    "It is slowly coming closer. In about 71,000 years it will pass at 6.2 light-years and then move away again.",
+    "Virgo is usually Dike, goddess of justice. She lived among people in the Golden Age. As they grew violent she gave up on them and flew to the sky, beside Libra, the scales."
+   ]
+  },
+  "TRAPPIST-1": {
+   "badge": [
+    "Red dwarf",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "41 light-years"
+    ],
+    [
+     "Size",
+     "Only a little wider than Jupiter"
+    ],
+    [
+     "Planets",
+     "Seven, all about the size of the Earth"
+    ]
+   ],
+   "text": [
+    "A tiny, dim star with a whole family of rocky planets. It should shine for ten trillion years.",
+    "Aquarius is Ganymede, a prince of Troy so beautiful that Zeus had an eagle carry him off to be cupbearer of the gods. He is still pouring."
+   ]
+  },
+  "Luhman 16": {
+   "badge": [
+    "Two brown dwarfs",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "6.5 light-years"
+    ],
+    [
+     "Found",
+     "Kevin Luhman, 2013"
+    ],
+    [
+     "Rank",
+     "The third-nearest system to the Sun"
+    ]
+   ],
+   "text": [
+    "Almost next door, and nobody noticed until 2013. Brown dwarfs started out like stars but never grew heavy enough to keep a fire going.",
+    "Vela is the sail of the Argo, the ship that took Jason and about fifty heroes to find the golden fleece. It was one huge constellation until the 1750s, when Lacaille cut it into parts."
+   ]
+  },
+  "Teide 1": {
+   "badge": [
+    "Brown dwarf",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "About 430 light-years"
+    ],
+    [
+     "Found",
+     "Rafael Rebolo and colleagues, 1994 to 1995"
+    ],
+    [
+     "Weight",
+     "About 52 Jupiters"
+    ]
+   ],
+   "text": [
+    "The first brown dwarf that everyone agreed on, something between a planet and a star. It was found in the Pleiades with telescopes in the Canary Islands.",
+    "The Pleiades are seven sisters, daughters of Atlas. Orion chased them until Zeus turned them into doves, and then into stars."
+   ]
+  },
+  "Gliese 229 B": {
+   "badge": [
+    "Brown dwarf",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "19 light-years"
+    ],
+    [
+     "Found",
+     "1994 to 1995"
+    ],
+    [
+     "Air",
+     "Has methane, like Jupiter"
+    ]
+   ],
+   "text": [
+    "For thirty years it seemed too dim for its weight. In 2024 the reason came out: it is not one brown dwarf but two, circling each other closely.",
+    "Lepus is a hare, crouching at the feet of Orion the hunter with his dog behind it."
+   ]
+  },
+  "WISE 0855-0714": {
+   "badge": [
+    "Brown dwarf",
+    "plain"
+   ],
+   "rows": [
+    [
+     "Distance",
+     "7.4 light-years"
+    ],
+    [
+     "Found",
+     "Kevin Luhman, 2013"
+    ],
+    [
+     "Temperature",
+     "Around the freezing point of water"
+    ]
+   ],
+   "text": [
+    "The coldest thing of its kind that we know of, weighing 3 to 10 Jupiters. It drifts alone, without a sun.",
+    "Hydra is the water snake that a lying crow blamed when it came back late with Apollo's water. The god threw crow, cup and snake into the sky together."
+   ]
+  }
+ }
+}

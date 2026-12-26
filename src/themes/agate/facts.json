@@ -1,0 +1,604 @@
+{
+  "title": "About this stone",
+  "note": "Ripen draws every stone itself, inspired by the real one.",
+  "entries": {
+    "Blue lace agate": {
+      "rows": [
+        [
+          "What it is",
+          "Pale blue chalcedony in fine, wavy bands"
+        ],
+        [
+          "Found",
+          "Ysterputs farm, near Karasburg in southern Namibia"
+        ],
+        [
+          "How it forms",
+          "Silica-rich water filled cracks in 183-million-year-old rock, one band after another"
+        ]
+      ],
+      "text": "Most agates fill round bubbles in old lava. This one grew in long, thin veins instead. The mine that made it famous opened in 1962 and closed in 2017.",
+      "source": "Source: Wikipedia, “Blue lace agate”"
+    },
+    "Dyed teal agate": {
+      "rows": [
+        [
+          "What it is",
+          "Real agate with added color. Bright blue and green agates are often dyed"
+        ],
+        [
+          "Found",
+          "Much of the stone comes from Brazil. The craft grew up in Idar-Oberstein, Germany"
+        ],
+        [
+          "How it forms",
+          "Like any agate, in a hollow in rock. Its tiny pores then let the dye soak in"
+        ]
+      ],
+      "text": "The town of Idar-Oberstein has cut agate since the 1400s. By 1820 it was dyeing agate on a large scale and selling it openly as dyed. When the local stone ran out, the cutters sent for more from Brazil.",
+      "source": "Source: GIA"
+    },
+    "Laguna agate": {
+      "rows": [
+        [
+          "What it is",
+          "Agate with very fine, sharp bands, often in reds"
+        ],
+        [
+          "Found",
+          "Near Ojo Laguna in Chihuahua, northern Mexico"
+        ],
+        [
+          "How it forms",
+          "Silica filled hollows in old volcanic rock, layer by layer"
+        ]
+      ],
+      "text": "The stones run from the size of a hen's egg to the size of a cantaloupe. The red bands are colored by hematite and the yellow and brown ones by goethite. Both are iron minerals.",
+      "source": "Sources: New Mexico Mineral Symposium; Minerals, 2023"
+    },
+    "Carnelian": {
+      "rows": [
+        [
+          "What it is",
+          "Chalcedony that iron oxide colors from pale orange to reddish brown"
+        ],
+        [
+          "Found",
+          "Gujarat in India, and also Brazil, Peru, Sri Lanka and Germany"
+        ],
+        [
+          "How it forms",
+          "Silica settles out of water that carries a little iron"
+        ]
+      ],
+      "text": "Beads from Mehrgarh, in today's Pakistan, show that people were heating carnelian to deepen its color more than 7,000 years ago. Much later, the Romans cut it into seal rings because hot wax doesn't stick to it.",
+      "source": "Sources: J. M. Kenoyer, 2020; Wikipedia, “Carnelian”"
+    },
+    "Amethyst agate": {
+      "rows": [
+        [
+          "What it is",
+          "Banded agate and purple quartz, grown in the same hollow"
+        ],
+        [
+          "Found",
+          "Old lava around Artigas in Uruguay, and in southern Brazil"
+        ],
+        [
+          "How it forms",
+          "Cool groundwater, at about 15 to 60 °C, slowly filled hollows in the lava"
+        ]
+      ],
+      "text": "The purple comes from traces of iron and natural radiation. An amethyst geode found near Artigas in 2007, the Empress of Uruguay, stands 3.27 meters tall and weighs 2.5 tons.",
+      "source": "Sources: Mineralium Deposita, 2024; Scientific Reports, 2020; Wikipedia"
+    },
+    "Queensland agate": {
+      "rows": [
+        [
+          "What it is",
+          "Banded agate, often green or yellow-green, which is rare elsewhere"
+        ],
+        [
+          "Found",
+          "Agate Creek in northern Queensland, Australia"
+        ],
+        [
+          "How it forms",
+          "Silica filled gas bubbles near the top of lava flows, over 250 million years ago"
+        ]
+      ],
+      "text": "These stones have been flying. In the Second World War, black agate beads from Queensland were used in the turn-and-bank indicators of military aircraft.",
+      "source": "Sources: Queensland Government; Wikipedia, “Agate”"
+    },
+    "Botswana agate": {
+      "rows": [
+        [
+          "What it is",
+          "Small agate with bands of pink, purple, gray and white"
+        ],
+        [
+          "Found",
+          "The northeast of Botswana's Central District"
+        ],
+        [
+          "How it forms",
+          "Silica lined hollows in lava that is about 180 million years old"
+        ]
+      ],
+      "text": "Most are only 2.5 to 5 cm across. They grew with a coat of soft green clay that wears away easily. About one in twenty has a small ringed “eye” on its surface.",
+      "source": "Sources: Botswana Notes and Records; Wikipedia, “Agate”; The Gem Shop"
+    },
+    "Lake Superior agate": {
+      "rows": [
+        [
+          "What it is",
+          "Red, orange and white agate, the state gemstone of Minnesota since 1969"
+        ],
+        [
+          "Found",
+          "Northeastern and central Minnesota"
+        ],
+        [
+          "How it forms",
+          "Groundwater filled gas pockets in lava that is about a billion years old"
+        ]
+      ],
+      "text": "Its red is rust: the iron in the bands has oxidized. Some 10,000 to 15,000 years ago, glaciers broke the stones out of the lava and carried them south.",
+      "source": "Source: Minnesota Department of Natural Resources"
+    },
+    "Crazy lace agate": {
+      "rows": [
+        [
+          "What it is",
+          "Agate whose bands curl and twist in every direction"
+        ],
+        [
+          "Found",
+          "Chihuahua, northern Mexico"
+        ],
+        [
+          "How it forms",
+          "Mostly as veins in dark gray limestone from the time of the dinosaurs"
+        ]
+      ],
+      "text": "It's the odd one out. Nearly all Mexican agates come from volcanic rock, but this one is dug from limestone. Much of its color is staining.",
+      "source": "Source: New Mexico Mineral Symposium"
+    },
+    "Fairburn agate": {
+      "rows": [
+        [
+          "What it is",
+          "Agate with zigzag bands that look like the walls of a fort"
+        ],
+        [
+          "Found",
+          "Southwestern South Dakota and northwestern Nebraska"
+        ],
+        [
+          "How it forms",
+          "Still debated. One idea is that silica slowly replaced calcite in limestone"
+        ]
+      ],
+      "text": "It's named after the small town of Fairburn and has been South Dakota's state gemstone since 1966. The bands can be red, black, yellow, pink or gray-blue, and there is always some white.",
+      "source": "Sources: Wikipedia, “Fairburn agate”; US Geological Survey"
+    },
+    "Fire agate": {
+      "rows": [
+        [
+          "What it is",
+          "Brown chalcedony that glows orange, gold and green"
+        ],
+        [
+          "Found",
+          "Arizona, California and New Mexico, and parts of Mexico"
+        ],
+        [
+          "How it forms",
+          "Very thin layers of agate and goethite, an iron mineral, build up into small domes"
+        ]
+      ],
+      "text": "The glow isn't a pigment. Light bounces off the thin layers and overlaps, much as it does in a soap bubble. No two stones have the same domes, so each one is cut to its own shape.",
+      "source": "Source: Geology.com"
+    },
+    "Iris agate": {
+      "rows": [
+        [
+          "What it is",
+          "Agate that shows a rainbow when light shines through it"
+        ],
+        [
+          "Found",
+          "Known from Brazil and Indonesia, among other places"
+        ],
+        [
+          "How it forms",
+          "In bands so thin that 15 to 30 or more fit in one millimeter"
+        ]
+      ],
+      "text": "On a table it can look quite plain. The bands split light into colors, a bit like the grooves of a CD, but only in a thin, polished slice with the light behind it. A sunny window works well.",
+      "source": "Source: Geology.com"
+    },
+    "Moss agate": {
+      "rows": [
+        [
+          "What it is",
+          "Pale chalcedony with green threads. It has no bands, so it isn't strictly an agate"
+        ],
+        [
+          "Found",
+          "India, Brazil, Uruguay and the United States"
+        ],
+        [
+          "How it forms",
+          "Usually in weathered volcanic rock, with threads of green minerals inside"
+        ]
+      ],
+      "text": "There's no moss in it, or anything else that was ever alive. People in the Middle East were making knives and arrowheads from it as early as 10,000 BC.",
+      "source": "Sources: Wikipedia, “Moss agate” and “Agate”"
+    },
+    "Dendritic agate": {
+      "rows": [
+        [
+          "What it is",
+          "Pale chalcedony with dark branches inside"
+        ],
+        [
+          "Found",
+          "Gravel of the Yellowstone River in Montana, between Billings and Sidney"
+        ],
+        [
+          "How it forms",
+          "Manganese and iron minerals branch out as they crystallize along fine cracks"
+        ]
+      ],
+      "text": "The branches look like ferns and often get mistaken for fossils, but they are crystals. A similar stone used to be called Mocha stone, after the city of Mocha in Yemen.",
+      "source": "Sources: US Geological Survey; Geological Survey of Western Australia; Wikipedia"
+    },
+    "Enhydro agate": {
+      "rows": [
+        [
+          "What it is",
+          "A hollow agate, partly filled with water"
+        ],
+        [
+          "Found",
+          "Volcanic rock in many parts of the world"
+        ],
+        [
+          "How it forms",
+          "Layers of chalcedony close around a hollow and trap water in it"
+        ]
+      ],
+      "text": "The water is usually not the water that was there when the stone formed. It may seep through the shell very slowly, in and out, though that is still disputed.",
+      "source": "Source: Wikipedia, “Enhydro agate”"
+    },
+    "Eye agate": {
+      "rows": [
+        [
+          "What it is",
+          "Agate with round, ringed spots that look like eyes"
+        ],
+        [
+          "Found",
+          "In about 1 in 20 Lake Superior and Botswana agates. Rare in Brazilian ones"
+        ],
+        [
+          "How it forms",
+          "Small half-balls grow inward from the skin of the stone, one layer inside another"
+        ]
+      ],
+      "text": "Each eye is a set of tiny bowls stacked inside each other, just under the surface. That is why the rings are so round, even when the bands around them are wavy.",
+      "source": "Sources: The Gem Shop; Wikipedia, “Agate”; Antique Jewel"
+    },
+    "Sagenite agate": {
+      "rows": [
+        [
+          "What it is",
+          "Agate with sprays of fine needles inside"
+        ],
+        [
+          "Found",
+          "The Oregon coast, among other places"
+        ],
+        [
+          "How it forms",
+          "Agate fills the space around needles of another mineral, such as goethite or rutile"
+        ]
+      ],
+      "text": "The name comes from the Greek and Latin word for a net. It was first given to rutile crystals that cross each other like mesh.",
+      "source": "Sources: Mindat; Wikipedia, “Sagenite”"
+    },
+    "Sardonyx": {
+      "rows": [
+        [
+          "What it is",
+          "Onyx with red-brown bands between lighter ones"
+        ],
+        [
+          "Found",
+          "Onyx comes from India, Brazil, Madagascar, Yemen and Mexico, among others"
+        ],
+        [
+          "How it forms",
+          "Like agate, but in straight layers that run side by side"
+        ]
+      ],
+      "text": "Fakes are nothing new. The Roman writer Pliny described sardonyx made by gluing three stones together so well that nobody could find the join.",
+      "source": "Sources: Wikipedia, “Onyx”; GIA"
+    },
+    "Black onyx": {
+      "rows": [
+        [
+          "What it is",
+          "Chalcedony with straight black and white bands"
+        ],
+        [
+          "Found",
+          "India, Brazil, Madagascar, Yemen, Greece and Mexico, among others"
+        ],
+        [
+          "How it forms",
+          "In straight, parallel layers. The black is usually added later"
+        ]
+      ],
+      "text": "Most black onyx for sale was colored by people. The stone soaks up sugar, which is then turned into black carbon. The name is the Greek word for a claw or fingernail.",
+      "source": "Source: Wikipedia, “Onyx”"
+    },
+    "Thunderegg": {
+      "rows": [
+        [
+          "What it is",
+          "A rough ball of volcanic rock with agate inside, often in the shape of a star"
+        ],
+        [
+          "Found",
+          "Oregon, and also Germany, Poland, Mexico, Argentina and Australia"
+        ],
+        [
+          "How it forms",
+          "Water carrying silica fills hollows in rhyolite and volcanic ash"
+        ]
+      ],
+      "text": "Oregon made it the state rock in 1965. In a Native American legend, thunder spirits on Mount Hood and Mount Jefferson hurled these stones at each other. They were the eggs of thunderbirds.",
+      "source": "Sources: Wikipedia, “Thunderegg”; US Geological Survey"
+    },
+    "Turritella agate": {
+      "rows": [
+        [
+          "What it is",
+          "Brown agate packed with fossil snail shells"
+        ],
+        [
+          "Found",
+          "The Green River Formation in Wyoming"
+        ],
+        [
+          "How it forms",
+          "Shells piled up on lake beds 50 million years ago, and silica filled the gaps"
+        ]
+      ],
+      "text": "The name is a mistake. Turritella is a sea snail, but these snails lived in lakes and are called Elimia tenera. The wrong name spread through books and shops, and it stuck.",
+      "source": "Source: Geology.com"
+    },
+    "Ocean jasper": {
+      "rows": [
+        [
+          "What it is",
+          "Chalcedony and quartz, full of small ringed circles"
+        ],
+        [
+          "Found",
+          "Marovato, on the northwest coast of Madagascar"
+        ],
+        [
+          "How it forms",
+          "Still debated. Most ideas begin with lava or magma that was rich in silica"
+        ]
+      ],
+      "text": "The first vein lay at the very edge of the sea. It could only be seen and collected at low tide, and with no road there, the stone left by boat. That vein ran out in 2006.",
+      "source": "Sources: The Gem Shop; Mindat"
+    },
+    "Grape agate": {
+      "rows": [
+        [
+          "What it is",
+          "Clusters of small quartz balls. It has no bands, so it isn't really an agate"
+        ],
+        [
+          "Found",
+          "Mamuju in West Sulawesi, Indonesia"
+        ],
+        [
+          "How it forms",
+          "Hot water dissolved silica from volcanic glass, which then grew into balls in clay"
+        ]
+      ],
+      "text": "This is a newcomer, first found in 2014. The first pieces lay on a beach, and miners followed the streams inland to the source. Only about 8 percent is purple. Most of it is dull in color.",
+      "source": "Source: Wikipedia, “Grape agate”"
+    },
+    "Petrified wood": {
+      "rows": [
+        [
+          "What it is",
+          "An ancient tree that turned to quartz"
+        ],
+        [
+          "Found",
+          "Petrified Forest National Park in Arizona"
+        ],
+        [
+          "How it forms",
+          "Buried logs soaked up silica from volcanic ash, and quartz grew in the cells of the wood"
+        ]
+      ],
+      "text": "These trees fell more than 200 million years ago. Many logs look sawn into pieces, but they snapped that cleanly by themselves when the land rose. Iron, carbon and manganese give the colors.",
+      "source": "Source: US National Park Service"
+    },
+    "Tiger iron": {
+      "rows": [
+        [
+          "What it is",
+          "Folded layers of iron minerals, red jasper and golden tiger's eye"
+        ],
+        [
+          "Found",
+          "The Ord Ranges in the Pilbara, Western Australia"
+        ],
+        [
+          "How it forms",
+          "Iron and silica settled as mud on the sea floor, about 3 billion years ago"
+        ]
+      ],
+      "text": "It's about two thirds as old as the Earth. Early life may have helped to make it: oxygen from the first microbes made the iron in the sea rust and sink.",
+      "source": "Sources: Western Australian Museum; Natural History Museum, London"
+    },
+    "Malachite": {
+      "rows": [
+        [
+          "What it is",
+          "A green copper mineral with rings like an agate"
+        ],
+        [
+          "Found",
+          "Much of it in the Democratic Republic of the Congo. In the 1800s, Russia's Ural Mountains"
+        ],
+        [
+          "How it forms",
+          "Water carries copper down from ore near the surface and leaves it in cracks and hollows"
+        ]
+      ],
+      "text": "Ground to powder, malachite is one of the oldest green paints we know. The Egyptians used it on the walls of tombs, and its color doesn't fade in the light.",
+      "source": "Source: Geology.com"
+    },
+    "Azurmalachite": {
+      "rows": [
+        [
+          "What it is",
+          "Blue azurite and green malachite, grown together"
+        ],
+        [
+          "Found",
+          "Bisbee and Morenci in Arizona, and several places in Peru"
+        ],
+        [
+          "How it forms",
+          "In copper veins that have been changed by air and water"
+        ]
+      ],
+      "text": "Both minerals are made of the same things: copper, carbon, oxygen and hydrogen. Some of it grows as stalactites. A slice through one shows rings like an agate, now and then with a blue center.",
+      "source": "Source: GIA"
+    },
+    "Rhodochrosite": {
+      "rows": [
+        [
+          "What it is",
+          "A pink manganese mineral with lacy rings"
+        ],
+        [
+          "Found",
+          "The Capillitas mine in Catamarca, Argentina"
+        ],
+        [
+          "How it forms",
+          "Mineral-rich water leaves it layer by layer, sometimes as stalactites"
+        ]
+      ],
+      "text": "The Incas already mined at Capillitas. In 1986, miners there found a cavern full of rhodochrosite stalactites, some of them 45 cm thick. Cut across, a stalactite can look like a flower.",
+      "source": "Sources: GIA; New Mexico Mineral Symposium"
+    },
+    "Blue John": {
+      "rows": [
+        [
+          "What it is",
+          "Fluorite in bands of purple-blue, white and yellow"
+        ],
+        [
+          "Found",
+          "Two caverns near Castleton in Derbyshire, England"
+        ],
+        [
+          "How it forms",
+          "Hot, salty water left layer upon layer of crystals in veins"
+        ]
+      ],
+      "text": "Nobody knows for sure what makes it purple. The name may come from the French for blue-yellow, bleu-jaune. In 2015 a new vein turned up, the first in 150 years.",
+      "source": "Source: Wikipedia, “Blue John (mineral)”"
+    },
+    "Watermelon tourmaline": {
+      "rows": [
+        [
+          "What it is",
+          "A tourmaline crystal with a pink middle and a green rim"
+        ],
+        [
+          "Found",
+          "Maine, among other places"
+        ],
+        [
+          "How it forms",
+          "In pockets in granite-like rock. Manganese makes the pink, and iron the green"
+        ]
+      ],
+      "text": "It's cut in slices, like the fruit, because that shows the colors best. Tourmaline is the state mineral of Maine, where a spectacular series of pockets was opened in the town of Newry in 1972.",
+      "source": "Sources: GIA; Maine Geological Survey"
+    },
+    "Septarian nodule": {
+      "rows": [
+        [
+          "What it is",
+          "A ball of hardened mud whose cracks are filled with calcite"
+        ],
+        [
+          "Found",
+          "Moeraki in New Zealand, southern England and the Isle of Skye"
+        ],
+        [
+          "How it forms",
+          "The inside cracks, perhaps as it dries and shrinks. Then calcite fills the cracks"
+        ]
+      ],
+      "text": "The name comes from septum, Latin for a partition. New Zealand's Moeraki Boulders are septarian too, and the biggest are about 3 meters across.",
+      "source": "Source: Wikipedia, “Concretion”"
+    },
+    "Bumblebee stone": {
+      "badge": [
+        "Contains arsenic",
+        "care"
+      ],
+      "rows": [
+        [
+          "What it is",
+          "Banded calcite, colored by arsenic minerals and pyrite"
+        ],
+        [
+          "Found",
+          "One mining area on the slopes of a volcano in West Java, Indonesia"
+        ],
+        [
+          "How it forms",
+          "Hot water near a sulfur vent left bands of minerals in cracks in volcanic ash"
+        ]
+      ],
+      "text": "It's often sold as bumblebee jasper, but it isn't jasper. The yellow and orange come from arsenic minerals. Collectors wash their hands after touching a piece and take care never to breathe in or swallow its dust.",
+      "source": "Sources: Gem-A; Mindat"
+    },
+    "Yowah nut": {
+      "rows": [
+        [
+          "What it is",
+          "A small ball of ironstone, sometimes with a kernel of opal"
+        ],
+        [
+          "Found",
+          "Yowah, in the southwest of Queensland, Australia"
+        ],
+        [
+          "How it forms",
+          "Silica-rich water seeps into hollows in the ironstone and settles as opal"
+        ]
+      ],
+      "text": "They range from the size of a peanut to the size of a lemon. The only way to find out what is inside is to cut one open, and most of them hold no opal at all.",
+      "source": "Sources: GIA; Wikipedia, “Yowah nut”"
+    }
+  }
+}

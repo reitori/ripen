@@ -1,0 +1,47 @@
+/* Lettering cut in the 1600s and 1700s. The fonts are named in theme.json. */
+.bar h1, .set h1, .done-card h2, .sheet h2, .panel h2, .sum h3, .set h3, .panel .facts h3 { font-family: 'Theme title', Georgia, serif; font-weight: 400; }
+.digits, .big-time { font-weight: 400; }
+.quote, .done-card p, .panel .who p, .set .sub { font-family: 'Theme italic', Georgia, serif; font-weight: 400; }
+.bar h1 { font-size: 22px; }
+.set h1 { font-size: 30px; }
+.sheet h2 { font-size: 22px; }
+.panel h2 { font-size: 28px; line-height: 1.1; }
+.panel .who p { font-size: 17px; }
+.set .sub { font-size: 17px; }
+.sum h3, .set h3, .panel .facts h3 { font-size: 18px; color: var(--soft); }
+
+/* ---- Home: the degree scale around the chart. ---- */
+#home-back::before, #home-back::after { content: ''; position: absolute; z-index: 1; pointer-events: none; border: 1px solid rgba(var(--ink), .75); }
+#home-back::before {
+  --bar: rgba(var(--ink), .82) 0 26px, transparent 26px 52px; inset: 7px;
+  background: repeating-linear-gradient(90deg, var(--bar)) 0 0 / 100% 4px, repeating-linear-gradient(90deg, var(--bar)) 26px 100% / 100% 4px, repeating-linear-gradient(var(--bar)) 0 0 / 4px 100%, repeating-linear-gradient(var(--bar)) 100% 26px / 4px 100%;
+  background-repeat: no-repeat;
+}
+#home-back::after { inset: 12px; border-color: rgba(var(--ink), .55); }
+
+/* ---- The island lies around the clock, so everything inside has to fit at every window size. ---- */
+.clock-area .digits { font-size: clamp(76px, min(9.4vw, 13.6vh), 176px); }
+.clock-area, #live, .under { margin-top: calc(6px + min(0px, 100vh - 660px) * .1); }
+.under { top: calc(34.1% + clamp(40px, min(4.7vw, 6.8vh), 86px)); gap: clamp(5px, 5px + (100vh - 600px) * .04, 12px); padding-top: clamp(2px, 2px + (100vh - 600px) * .045, 11px); }
+#live { animation: fade 1.2s; }
+.quote { font-size: 18px; }
+
+/* ---- Finished card: the island and its name. ---- */
+.done-card .piece { width: clamp(96px, 38vh - 140px, 200px) !important; height: auto !important; }
+.done-card h2 { font-size: 31px; line-height: 1.1; margin-top: 0; }
+.done-card p { font-size: 18px; margin-top: -6px; }
+@media (max-height: 680px) { .done-card { top: 38px; padding: 14px 24px; gap: 8px; } .done-card textarea { height: 54px; } }
+
+/* ---- Tags lie on the chart like labels. ---- */
+.overlay { backdrop-filter: blur(2.5px); }
+body:has(.overlay) #home-ui { opacity: 0; }
+#home-ui { transition: opacity .3s; }
+.tag-pill { box-shadow: inset 0 0 0 1px rgba(var(--ink), .22), 0 1px 3px rgba(var(--ink), .1); }
+.tag-pill:hover { filter: brightness(.97); }
+.tag-pill.on, .tag-pill.on small { color: #fff8e8; }
+.tag-tools { background: rgba(250, 241, 219, .94); box-shadow: inset 0 0 0 1px rgba(var(--ink), .2); }
+.tag-tools button:hover, .tag-tools .on { background: rgba(var(--ink), .1); }
+
+/* Given-up sessions are pale on this paper, so their text turns dark. */
+.block.sad { color: var(--text); }
+.block.sad span, .block.sad p { color: color-mix(in srgb, var(--c) 45%, #33241a); }

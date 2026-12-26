@@ -1,0 +1,530 @@
+{
+  "name": "Field Guide",
+  "description": "Hand-colored plates from old foraging books. Every session paints a mushroom, from the moss up.",
+  "order": 3,
+  "mode": "light",
+  "colors": {
+    "bg": "#F8F1DF",
+    "bgTop": "#FBF6E8",
+    "bgLow": "#F6EEDA",
+    "bar": "#F3EAD5",
+    "card": "#FFFBF0",
+    "cardHover": "#FFFDF6",
+    "control": "#EBE0C7",
+    "controlHover": "#E2D5B8",
+    "controlOn": "#FFFBF0",
+    "glass": "rgba(255,250,238,.94)",
+    "sheet": "rgba(251,245,231,.98)",
+    "shade": "rgba(50,38,24,.34)",
+    "field": "rgba(74,55,38,.07)",
+    "overlay": "rgba(248,242,226,.8)",
+    "overlayText": "#33261A",
+    "overlayPill": "rgba(255,251,240,.92)",
+    "overlayOn": "#4E5F2C",
+    "start": "rgba(74,55,38,.95)",
+    "startHover": "rgba(94,72,51,.96)",
+    "startText": "#FDF7E8",
+    "ink": "74,55,38",
+    "text": "#33261A",
+    "soft": "#4E3E2E",
+    "mid": "#67563F",
+    "dim": "#746349",
+    "link": "#9A3418",
+    "onAccent": "#FFFAEE",
+    "blockText": "#FFFAEE",
+    "clock": "#3A2A1C",
+    "clockPaused": "#8A7960",
+    "clockBreak": "#4E6630",
+    "accent": "#C0431F",
+    "accentDeep": "#A83A1A",
+    "bubble": "#A83A1A",
+    "today": "#A83A1A",
+    "calm": "#5C7040",
+    "up": "#A83A1A",
+    "average": "#A8641A",
+    "danger": "#93261B",
+    "bad": "#93261B"
+  },
+  "tagColors": [
+    "#3E6B6E",
+    "#A65A28",
+    "#8A691B",
+    "#A83A3A",
+    "#6B7029",
+    "#3F7355",
+    "#5D7A34",
+    "#6D4B78",
+    "#4A678F",
+    "#8A4A62",
+    "#7E1F26"
+  ],
+  "backgrounds": {
+    "all": [
+      {
+        "image": "paper.jpg",
+        "size": "384px 384px",
+        "position": "0 0",
+        "repeat": "repeat",
+        "blend": "multiply"
+      }
+    ],
+    "settings": [
+      {
+        "image": "row.webp",
+        "size": "auto 76px",
+        "position": "right 26px top 42px"
+      }
+    ],
+    "summary": [
+      {
+        "image": "engraving.webp",
+        "size": "min(21vw, 27vh) auto",
+        "position": "left 5vw bottom 3vh",
+        "opacity": 0.5
+      }
+    ],
+    "calendar": [
+      {
+        "image": "engraving.webp",
+        "size": "min(28vw, 42vh) auto",
+        "position": "right 4vw bottom 4vh",
+        "opacity": 0.2
+      }
+    ]
+  },
+  "plates": [
+    "Chanterelle",
+    "Fly agaric"
+  ],
+  "facts": "facts.json",
+  "fonts": {
+    "clock": {
+      "file": "old-standard.woff2",
+      "weight": "400"
+    },
+    "italic": {
+      "file": "old-standard-italic.woff2",
+      "weight": "400"
+    }
+  },
+  "pieces": {
+    "rare": [
+      {
+        "id": "gilded",
+        "name": "Gilded plate",
+        "second": "",
+        "gild": true,
+        "fact": {
+          "text": "The finest books were illuminated with real gold leaf, laid on by hand. This plate borrows the idea."
+        }
+      },
+      {
+        "id": "foxfire",
+        "name": "Foxfire",
+        "second": "Panellus stipticus",
+        "since": "2026-12-27",
+        "image": "foxfire.webp",
+        "glow": "rgba(70,235,130,.8)",
+        "glints": false,
+        "fact": {
+          "rows": [
+            [
+              "Grows",
+              "In tight clusters on dead oak, beech and birch"
+            ],
+            [
+              "Season",
+              "Mostly September to November"
+            ],
+            [
+              "Glows",
+              "Green, along the edges of its gills"
+            ],
+            [
+              "Used",
+              "Glowing wood lit the compass of the Turtle, an early submarine"
+            ]
+          ],
+          "text": "The bitter oyster, seen at night. In eastern North America it glows in the dark. In Europe the same mushroom has never been seen to. Foxfire is the old name for wood that glows because a fungus lives in it.",
+          "source": "For interest only. This is not a guide to identifying or eating wild mushrooms."
+        }
+      },
+      {
+        "id": "fairy-ring",
+        "name": "Fairy ring",
+        "second": "Marasmius oreades",
+        "since": "2026-12-27",
+        "image": "fairy-ring.webp",
+        "fact": {
+          "rows": [
+            [
+              "Grows",
+              "In lawns and meadows"
+            ],
+            [
+              "Season",
+              "May to November"
+            ],
+            [
+              "Biggest",
+              "One near Belfort in France is about 600 meters across, and thought to be over 700 years old"
+            ]
+          ],
+          "text": "People once said that rings like this grew where fairies had danced, and that anyone who stepped inside might never get out. Really it is one fungus that spreads outward underground and sends up mushrooms along its edge.",
+          "source": "For interest only. This is not a guide to identifying or eating wild mushrooms."
+        }
+      }
+    ],
+    "one": "mushroom",
+    "many": "mushrooms",
+    "names": [
+      [
+        "Orange bolete",
+        "Leccinum aurantiacum"
+      ],
+      [
+        "Chanterelle",
+        "Cantharellus cibarius"
+      ],
+      [
+        "King bolete",
+        "Boletus edulis"
+      ],
+      [
+        "Verdigris roundhead",
+        "Stropharia aeruginosa"
+      ],
+      [
+        "Crimson waxcap",
+        "Hygrocybe punicea"
+      ],
+      [
+        "Black morel",
+        "Morchella elata"
+      ],
+      [
+        "Parasol",
+        "Macrolepiota procera"
+      ],
+      [
+        "Fly agaric",
+        "Amanita muscaria"
+      ],
+      [
+        "Liberty cap",
+        "Psilocybe semilanceata"
+      ],
+      [
+        "Red cage",
+        "Clathrus ruber"
+      ],
+      [
+        "Gassy webcap",
+        "Cortinarius traganus"
+      ],
+      [
+        "Greencracked brittlegill",
+        "Russula virescens"
+      ],
+      [
+        "Grey coral",
+        "Clavulina cinerea"
+      ],
+      [
+        "Sulphur tuft",
+        "Hypholoma fasciculare"
+      ],
+      [
+        "Salmon salad",
+        "Guepinia helvelloides"
+      ],
+      [
+        "Shaggy inkcap",
+        "Coprinus comatus"
+      ],
+      [
+        "Saffron milkcap",
+        "Lactarius deliciosus"
+      ],
+      [
+        "Amethyst deceiver",
+        "Laccaria amethystina"
+      ],
+      [
+        "Purple rustgill",
+        "Gymnopilus purpuratus"
+      ],
+      [
+        "Horn of plenty",
+        "Craterellus cornucopioides"
+      ],
+      [
+        "Meadow coral",
+        "Clavulinopsis corniculata"
+      ],
+      [
+        "Aniseed funnel",
+        "Clitocybe odora"
+      ],
+      [
+        "Larch bolete",
+        "Suillus grevillei"
+      ],
+      [
+        "Lacquered bracket",
+        "Ganoderma lucidum"
+      ],
+      [
+        "Banded mottlegill",
+        "Panaeolus cinctulus"
+      ],
+      [
+        "Field blewit",
+        "Lepista personata"
+      ],
+      [
+        "Oyster mushroom",
+        "Pleurotus ostreatus"
+      ],
+      [
+        "Parrot waxcap",
+        "Gliophorus psittacinus"
+      ],
+      [
+        "The sickener",
+        "Russula emetica"
+      ],
+      [
+        "Barometer earthstar",
+        "Astraeus hygrometricus"
+      ],
+      [
+        "Pig’s ear",
+        "Gomphus clavatus"
+      ],
+      [
+        "Velvet shank",
+        "Flammulina velutipes"
+      ],
+      [
+        "Bloodstained fibrecap",
+        "Inocybe haemacta"
+      ],
+      [
+        "Yellow fan",
+        "Spathularia flavida"
+      ],
+      [
+        "Red-cracking bolete",
+        "Xerocomellus chrysenteron"
+      ],
+      [
+        "Death cap",
+        "Amanita phalloides"
+      ],
+      [
+        "Blackening waxcap",
+        "Hygrocybe conica"
+      ],
+      [
+        "Wrinkled cortinarius",
+        "Cortinarius caperatus"
+      ],
+      [
+        "Candlesnuff fungus",
+        "Xylaria hypoxylon"
+      ],
+      [
+        "Willow shield",
+        "Pluteus salicinus"
+      ],
+      [
+        "Devil’s bolete",
+        "Rubroboletus satanas"
+      ],
+      [
+        "Rosy bonnet",
+        "Mycena rosea"
+      ],
+      [
+        "Butter waxcap",
+        "Hygrocybe ceracea"
+      ],
+      [
+        "Golden chanterelle",
+        "Craterellus lutescens"
+      ],
+      [
+        "Shingled hedgehog",
+        "Sarcodon imbricatus"
+      ],
+      [
+        "Common inkcap",
+        "Coprinopsis atramentaria"
+      ],
+      [
+        "Plums and custard",
+        "Tricholomopsis rutilans"
+      ],
+      [
+        "Bloody brittlegill",
+        "Russula sanguinaria"
+      ],
+      [
+        "Woolly milkcap",
+        "Lactarius torminosus"
+      ],
+      [
+        "Shaggy scalycap",
+        "Pholiota squarrosa"
+      ],
+      [
+        "Brick cap",
+        "Hypholoma lateritium"
+      ]
+    ],
+    "done": {
+      "draw": "plate",
+      "images": [
+        "orange-bolete.webp",
+        "chanterelle.webp",
+        "cep.webp",
+        "verdigris.webp",
+        "crimson-waxcap.webp",
+        "black-morel.webp",
+        "parasol.webp",
+        "fly-agaric.webp",
+        "liberty-cap.webp",
+        "red-cage.webp",
+        "lilac-webcap.webp",
+        "greencracked-brittlegill.webp",
+        "grey-coral.webp",
+        "sulphur-tuft.webp",
+        "salmon-salad.webp",
+        "shaggy-inkcap.webp",
+        "saffron-milkcap.webp",
+        "amethyst-deceiver.webp",
+        "purple-rustgill.webp",
+        "horn-of-plenty.webp",
+        "meadow-coral.webp",
+        "aniseed-funnel.webp",
+        "larch-bolete.webp",
+        "lacquered-bracket.webp",
+        "banded-mottlegill.webp",
+        "blewit.webp",
+        "oyster.webp",
+        "parrot-waxcap.webp",
+        "sickener.webp",
+        "earthstar.webp",
+        "pigs-ear.webp",
+        "velvet-shank.webp",
+        "bloodstained-fibrecap.webp",
+        "yellow-fan.webp",
+        "red-cracking-bolete.webp",
+        "death-cap.webp",
+        "blackening-waxcap.webp",
+        "gypsy.webp",
+        "candlesnuff.webp",
+        "willow-shield.webp",
+        "satans-bolete.webp",
+        "rosy-bonnet.webp",
+        "butter-waxcap.webp",
+        "golden-chanterelle.webp",
+        "scaly-hedgehog.webp",
+        "common-inkcap.webp",
+        "plums-and-custard.webp",
+        "bloody-brittlegill.webp",
+        "woolly-milkcap.webp",
+        "shaggy-scalycap.webp",
+        "brick-cap.webp"
+      ]
+    },
+    "abandoned": {
+      "draw": "plate",
+      "images": [
+        "orange-bolete-line.webp",
+        "chanterelle-line.webp",
+        "cep-line.webp",
+        "verdigris-line.webp",
+        "crimson-waxcap-line.webp",
+        "black-morel-line.webp",
+        "parasol-line.webp",
+        "fly-agaric-line.webp",
+        "liberty-cap-line.webp",
+        "red-cage-line.webp",
+        "lilac-webcap-line.webp",
+        "greencracked-brittlegill-line.webp",
+        "grey-coral-line.webp",
+        "sulphur-tuft-line.webp",
+        "salmon-salad-line.webp",
+        "shaggy-inkcap-line.webp",
+        "saffron-milkcap-line.webp",
+        "amethyst-deceiver-line.webp",
+        "purple-rustgill-line.webp",
+        "horn-of-plenty-line.webp",
+        "meadow-coral-line.webp",
+        "aniseed-funnel-line.webp",
+        "larch-bolete-line.webp",
+        "lacquered-bracket-line.webp",
+        "banded-mottlegill-line.webp",
+        "blewit-line.webp",
+        "oyster-line.webp",
+        "parrot-waxcap-line.webp",
+        "sickener-line.webp",
+        "earthstar-line.webp",
+        "pigs-ear-line.webp",
+        "velvet-shank-line.webp",
+        "bloodstained-fibrecap-line.webp",
+        "yellow-fan-line.webp",
+        "red-cracking-bolete-line.webp",
+        "death-cap-line.webp",
+        "blackening-waxcap-line.webp",
+        "gypsy-line.webp",
+        "candlesnuff-line.webp",
+        "willow-shield-line.webp",
+        "satans-bolete-line.webp",
+        "rosy-bonnet-line.webp",
+        "butter-waxcap-line.webp",
+        "golden-chanterelle-line.webp",
+        "scaly-hedgehog-line.webp",
+        "common-inkcap-line.webp",
+        "plums-and-custard-line.webp",
+        "bloody-brittlegill-line.webp",
+        "woolly-milkcap-line.webp",
+        "shaggy-scalycap-line.webp",
+        "brick-cap-line.webp"
+      ]
+    }
+  },
+  "scene": {
+    "type": "pile",
+    "bounce": 0.12,
+    "size": 1.1,
+    "turn": 0.2
+  },
+  "words": {
+    "goalDone": "A new species, found by you", "doneTitle": "The plate is finished",
+    "breakOver": "Ready for the next plate?",
+    "heap": "basket",
+    "giveUp": "This mushroom will stay a drawing, colored only as far as you got."
+  },
+  "quotes": [
+    "Walk slowly. Look twice.",
+    "The best patches are found by the patient.",
+    "One plate at a time.",
+    "Start with the stem. The cap can wait.",
+    "Nothing in the woods is in a hurry.",
+    "Leave the path. Mind the moss.",
+    "Good things grow where it is quiet.",
+    "After the rain, give it a day."
+  ],
+  "sound": {
+    "file": "alarm.mp3",
+    "name": "Blackbird",
+    "every": 10
+  },
+  "clockArt": {
+    "painter": "plate",
+    "size": 0.5
+  }
+}

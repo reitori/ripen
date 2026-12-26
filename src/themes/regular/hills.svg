@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<!-- Drawn for Ripen. Half transparent, so that the same hills suit the evening and the morning, with a moon or a sun behind them. -->
+<defs>
+<clipPath id="sky"><path d="M0 0H1600V620C1450 520 1280 500 1090 610S750 720 560 640 190 560 0 690z"/></clipPath>
+<radialGradient id="glow"><stop offset="0" stop-color="#FFE9D6" stop-opacity=".34"/><stop offset=".3" stop-color="#FFD9C8" stop-opacity=".2"/><stop offset="1" stop-color="#FFC9C0" stop-opacity="0"/></radialGradient>
+</defs>
+<g clip-path="url(#sky)"><circle cx="1235" cy="505" r="330" fill="url(#glow)"/><circle cx="1235" cy="505" r="74" fill="#FFF0DC" fill-opacity=".9"/></g>
+<path d="M0 690C190 560 370 560 560 640S900 720 1090 610 1450 520 1600 620V1000H0z" fill="#F0A0A8" fill-opacity=".2"/>
+<path d="M0 790c160-90 330-110 520-50s360 60 560-20 390-70 520 0v280H0z" fill="#E88C98" fill-opacity=".2"/>
+<path d="M0 880c240-60 420-40 640-10s560 30 960-50v180H0z" fill="#D97A8C" fill-opacity=".22"/>
+</svg>

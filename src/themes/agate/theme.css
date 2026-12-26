@@ -1,0 +1,10 @@
+/* The stone grows as a ring around the clock, so everything inside it has to
+   fit at every window size. In a low window the gaps close up a little and the
+   ring moves up, away from the main button. */
+.clock-area .digits { font-size: clamp(84px, min(11.1vw, 15.5vh), 200px); }
+.clock-area, #live, .under { margin-top: calc(min(0px, 100vh - 660px) * .2); }
+.under {
+  top: calc(34.1% + clamp(48px, min(5.5vw, 7.7vh), 95px));
+  gap: clamp(6px, 6px + (100vh - 600px) * .04, 14px);
+  padding-top: clamp(4px, 4px + (100vh - 600px) * .045, 13px);
+}

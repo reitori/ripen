@@ -1,0 +1,7 @@
+/* The trails end at the mountains. #live is centered on the clock, 34.1% from the top. */
+#live { mask-image: linear-gradient(#000 calc(50% + 46vh), transparent calc(50% + 55vh)); }
+
+/* From close by you look up into the sky, and the mountains are below the window. */
+#home-back > .backdrop { transition: transform .52s cubic-bezier(.65, 0, .35, 1); transform-origin: 50% 0; }
+.roaming #home-back > .backdrop { transform: scale(1.3); }
+@media (prefers-reduced-motion: reduce) { #home-back > .backdrop { transition: none; } }

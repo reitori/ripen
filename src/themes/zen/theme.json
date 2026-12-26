@@ -1,0 +1,89 @@
+{
+  "name": "Zen",
+  "description": "Sumi ink on washi paper: misty peaks, old pines, geese and a sakura branch. Every session leaves its own enso.",
+  "order": 1,
+  "sound": { "file": "alarm.mp3", "name": "Gong", "every": 9 },
+  "facts": "facts.json",
+  "mode": "light",
+  "colors": {
+    "bg": "#EFE6D3", "bgTop": "#F2EADA", "bgLow": "#E9DEC8", "bar": "#E7DFCB",
+    "card": "rgba(255,251,241,.62)", "cardHover": "rgba(255,252,245,.86)",
+    "control": "#E4D9C2", "controlHover": "#DACDB3", "controlOn": "#FBF5E8",
+    "glass": "rgba(246,239,225,.93)", "sheet": "rgba(245,238,224,.97)", "shade": "rgba(44,36,27,.34)", "field": "rgba(255,252,244,.75)",
+    "overlay": "rgba(240,232,214,.93)", "overlayText": "#1D1A17", "overlayPill": "rgba(38,30,22,.08)", "overlayOn": "#1D1A17",
+    "start": "rgba(29,26,23,.92)", "startHover": "rgba(52,46,40,.95)", "startText": "#F6EEDD",
+    "ink": "38,30,22",
+    "text": "#1D1A17", "soft": "#433C34", "mid": "#5F564B", "dim": "#6E6456",
+    "link": "#8F2A1E", "onAccent": "#FDF6E8", "blockText": "#FFFAF0",
+    "clock": "#1D1A17", "clockPaused": "#8B8071", "clockBreak": "#4C6350",
+    "accent": "#B23A2A", "accentDeep": "#9C2F22", "bubble": "#A93425", "today": "#A93425",
+    "calm": "#5D7A62", "up": "#A93425", "average": "#A93425", "danger": "#8E1F1A", "bad": "#8E1F1A"
+  },
+  "tagColors": ["#2F5D73", "#A24C2B", "#8E691C", "#A33B47", "#6C6E27", "#3E7059", "#557434", "#5F4F7D", "#3F5F92", "#84486F", "#7C1F2B"],
+  "backgrounds": {
+    "all": [{ "image": "washi.jpg", "size": "512px 512px", "position": "0 0", "repeat": "repeat", "blend": "multiply" }],
+    "home": [
+      { "image": "scenery.jpg", "size": "100% auto", "position": "left bottom", "blend": "multiply", "opacity": 0.66 },
+{ "image": "sakura.png", "size": "auto 36%", "position": "left top" },
+      { "slot": "picture", "image": "geese.png", "size": "auto 13%", "position": "right 11% top 11%", "opacity": 0.8 }
+    ]
+  },
+  "fonts": { "clock": { "file": "clock.woff2" } },
+  "clockArt": { "painter": "enso", "size": 1.22, "opacity": 1, "style": { "ink": "#1D1A17", "widest": 0.25 } },
+  "pieces": {
+    "rare": [
+      {
+        "id": "gold-ink",
+        "name": "Gold Ink",
+        "second": "Powdered gold and animal glue",
+        "glow": "rgba(224,176,80,.6)",
+        "style": {
+          "ink": "#B07C1E"
+        },
+        "gild": true,
+        "fact": {
+          "text": "Japanese sutras were copied in gold on paper dyed with indigo. The gold was ground to powder and mixed with animal glue. It is thicker than ink and harder to write with, so it went to the best hands."
+        }
+      },
+      {
+        "id": "vermilion",
+        "name": "Vermilion Ink",
+        "second": "The teacher's color",
+        "glow": "rgba(214,84,50,.5)",
+        "style": {
+          "ink": "#C23A22"
+        },
+        "fact": {
+          "text": "Calligraphy teachers use vermilion ink to correct their students. A whole circle in it is the best mark there is."
+        }
+      }
+    ],
+    "one": "enso", "many": "ensos",
+    "done": { "draw": "enso", "ink": "#1D1A17", "swatch": "#1D1A17" },
+    "abandoned": { "draw": "enso", "ink": "#1D1A17", "swatch": "#8B8071" }
+  },
+  "scene": { "type": "pile", "bounce": 0.12 },
+  "words": {
+    "goalDone": "The great circle is closed", "doneTitle": "The circle is closed",
+    "breakOver": "Ready for the next circle?",
+    "giveUp": "The circle will stay open, drawn as far as you got.",
+    "heap": "circles"
+  },
+  "quotes": [
+    "A road of a thousand ri is walked one step at a time.",
+    "A thousand days to forge, ten thousand days to polish.",
+    "Today, win against who you were yesterday.",
+    "Do nothing that serves no purpose.",
+    "Think lightly of yourself and deeply of the world.",
+    "Never stray from the way.",
+    "One breath, one stroke.",
+    "Begin with an empty page."
+  ],
+  "endings": [
+    "In what I have done, no regrets.",
+    "One breath, one stroke, one circle.",
+    "The brush is lifted. Rest your hand.",
+    "The ink dries on its own.",
+    "Nothing to add, nothing to take away."
+  ]
+}

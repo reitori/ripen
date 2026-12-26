@@ -1,0 +1,141 @@
+{
+  "name": "Agate",
+  "description": "Banded stones that fill in, one ring a minute.",
+  "order": 2,
+  "sound": { "file": "alarm.mp3", "name": "Crystal Glass", "every": 5 },
+  "mode": "dark",
+  "colors": {
+    "bg": "#1b1217", "bgTop": "#1c1218", "bgLow": "#2c1b22", "bar": "#1b1217",
+    "card": "#2a1d24", "cardHover": "#33242c", "control": "#3a2a32", "controlHover": "#48353f", "controlOn": "#57424c",
+    "glass": "rgba(64,45,54,.92)", "sheet": "rgba(46,32,39,.97)", "shade": "rgba(14,8,11,.6)", "field": "rgba(0,0,0,.26)",
+    "start": "rgba(98,74,85,.86)", "startHover": "rgba(116,89,101,.94)", "startText": "#fdf4ec",
+    "overlay": "rgba(22,13,18,.78)", "overlayText": "#fbf3ee", "overlayPill": "rgba(255,232,226,.1)", "overlayOn": "#7a4a5c",
+    "text": "#fbf3ee", "soft": "#dccbc8", "mid": "#b8a3a4", "dim": "#9c8789", "link": "#7fd3ca", "onAccent": "#ffffff", "blockText": "#ffffff",
+    "clock": "#fdf4ec", "clockPaused": "#a08c8e", "clockBreak": "#b9e6dd",
+    "accent": "#4fbdb5", "accentDeep": "#1c7f7d", "bubble": "#1c7f7d", "today": "#1c7f7d", "calm": "#8fb2da",
+    "up": "#7fd3ca", "average": "#e0a040", "danger": "#b5323f", "bad": "#ffa8a0"
+  },
+  "tagColors": ["#1f8f92", "#b8672a", "#b58a2c", "#b83f52", "#85893a", "#2f8a68", "#5b8f45", "#7d5bb4", "#4a7fc0", "#a3568f", "#9C2230"],
+  "facts": "facts.json",
+  "background": { "image": "hollow.jpg" },
+  "clockArt": { "painter": "agate", "size": 1.38, "opacity": 1, "style": { "ring": 0.76 } },
+  "fonts": { "clock": { "file": "philosopher.woff2", "weight": "400 900" } },
+  "pieces": {
+    "rare": [
+      {
+        "id": "iris",
+        "name": "Iris",
+        "second": "",
+        "sheen": [
+          "#ff5f6d",
+          "#ffb347",
+          "#f7f36a",
+          "#5ee08a",
+          "#4aa8ff",
+          "#a66bff"
+        ],
+        "sheenStrength": 0.8,
+        "fact": {
+          "title": "Iris agate",
+          "rows": [
+            [
+              "Bands",
+              "15 to 30 in a millimeter"
+            ],
+            [
+              "Shows up",
+              "In a thin slice with light behind it"
+            ]
+          ],
+          "text": "In a few agates the bands are so fine that they split light into a rainbow. Most are cut too thick for anyone to notice."
+        }
+      },
+      {
+        "id": "gold-band",
+        "name": "Gold band",
+        "second": "",
+        "gild": [
+          0.5,
+          0.78
+        ],
+        "fact": {
+          "text": "Gold and quartz can settle out of the same hot water, deep in the rock. A stone with a clean band of it, like this one, is Ripen's own idea."
+        }
+      },
+      {
+        "id": "gold-quartz",
+        "since": "2026-12-27",
+        "own": true,
+        "name": "Gold in quartz",
+        "second": "California, USA",
+        "glow": "rgba(255,214,130,.6)",
+        "style": {
+          "stone": "gold-quartz"
+        },
+        "fact": {
+          "rows": [
+            [
+              "What it is",
+              "White quartz with veins of real gold running through it"
+            ],
+            [
+              "Found",
+              "The Sierra Nevada in California and Gympie in Queensland, Australia, among others"
+            ],
+            [
+              "How it forms",
+              "Hot water carries gold and silica into cracks in the rock and leaves them there"
+            ]
+          ],
+          "text": "Earthquakes may help. Quartz makes electricity when it is squeezed, and in a lab test in 2024 that was enough to pull gold out of water and onto the crystals. Jewelers like it best when the gold is pure and the quartz is as white as it gets. The rings and the golden heart are Ripen's own idea.",
+          "source": "Sources: Monash University; JCK; GIA"
+        }
+      }
+    ],
+    "one": "agate", "many": "agates",
+    "names": [
+      ["Blue lace agate", "Namibia"],
+      ["Dyed teal agate", "Idar-Oberstein, Germany"],
+      ["Laguna agate", "Chihuahua, Mexico"],
+      ["Carnelian", "Gujarat, India"],
+      ["Amethyst agate", "Artigas, Uruguay"],
+      ["Queensland agate", "Queensland, Australia"],
+      ["Botswana agate", "Botswana"],
+      ["Lake Superior agate", "Minnesota, USA"],
+      ["Crazy lace agate", "Chihuahua, Mexico"],
+      ["Fairburn agate", "South Dakota, USA"],
+      ["Fire agate", "Arizona and Mexico"],
+      ["Iris agate", "Brazil and Indonesia"],
+      ["Moss agate", "India, Brazil and the USA"],
+      ["Dendritic agate", "Montana, USA"],
+      ["Enhydro agate", "The agate with water inside"],
+      ["Eye agate", "Also called Aleppo stone"],
+      ["Sagenite agate", "Oregon, USA"],
+      ["Sardonyx", "India and Brazil"],
+      ["Black onyx", "India, Brazil and Mexico"],
+      ["Thunderegg", "Oregon, USA"],
+      ["Turritella agate", "Wyoming, USA"],
+      ["Ocean jasper", "Madagascar"],
+      ["Grape agate", "Sulawesi, Indonesia"],
+      ["Petrified wood", "Arizona, USA"],
+      ["Tiger iron", "Western Australia"],
+      ["Malachite", "DR Congo"],
+      ["Azurmalachite", "Arizona and Peru"],
+      ["Rhodochrosite", "Catamarca, Argentina"],
+      ["Blue John", "Derbyshire, England"],
+      ["Watermelon tourmaline", "Maine, USA"],
+      ["Septarian nodule", "New Zealand and Britain"],
+      ["Bumblebee stone", "West Java, Indonesia"],
+      ["Yowah nut", "Queensland, Australia"]
+    ],
+    "done": { "draw": "agate" },
+    "abandoned": { "draw": "agate", "mute": 0.5 }
+  },
+  "scene": { "type": "pile", "bounce": 0.16, "size": 1.05 },
+  "words": {
+    "goalDone": "You moved a mountain", "doneTitle": "Solid to the core", "breakOver": "Ready to start another stone?", "heap": "collection",
+    "giveUp": "The middle stays hollow. It will be kept as a geode, with one band for each minute you focused."
+  },
+  "quotes": ["One band at a time.", "Stone is patient. So are you.", "Start at the wall and work inward.", "Quiet pressure, steady hands."],
+  "endings": ["The last band is down and the quartz has closed.", "Cut it open: every ring is a minute you kept.", "Another one for the collection."]
+}

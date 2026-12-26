@@ -1,0 +1,25 @@
+.bar h1, .set h1, .done-card h2, .sheet h2, .panel h2, .big-time, .digits { font-family: 'Theme clock', 'Hiragino Mincho ProN', Georgia, serif; font-weight: 500; }
+.set h1 { font-size: 28px; }
+.sheet h2 { font-size: 20px; }
+.panel h2, .done-card h2 { font-size: 25px; line-height: 1.15; }
+
+/* While you focus the clock moves up and the bowl takes its place, with the
+   tag and buttons below it. --foot is the top of the main button. */
+@property --clock-y { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --under-y { syntax: '<length>'; inherits: true; initial-value: 0px; }
+#home { --foot: calc(min(161px, 25vh - 27px) + 64px); --half: clamp(38px, 6.2vh, 74px); --bowl: calc(100vh - var(--foot) - 96px); }
+#home-ui { --clock-y: 34.1vh; --under-y: calc(34.1vh + clamp(48px, 5.5vw, 95px)); transition: --clock-y .8s cubic-bezier(.3,.7,.2,1), --under-y .8s cubic-bezier(.3,.7,.2,1); }
+#home:has(#live:not([hidden])) #home-ui { --clock-y: calc(14px + 13vh); --under-y: calc(var(--bowl) - 4px); }
+.clock-area { top: var(--clock-y); }
+.under { top: var(--under-y); gap: 10px; }
+#live { top: calc((14px + 13vh + var(--half) + var(--bowl)) / 2); animation: fade 1.4s; }
+#home:has(#live:not([hidden])) .digits { font-size: clamp(72px, 13vh, 170px); }
+#home:has(#live:not([hidden])) .time-now { bottom: calc(50% + .43 * clamp(72px, 13vh, 170px) + 6px); }
+.quote { left: 4%; right: auto; width: calc(46% - 27vh); top: calc(var(--bowl) / 2 + 20px); font: 500 17px/1.6 'Theme clock', 'Hiragino Mincho ProN', Georgia, serif; text-wrap: balance; animation-delay: .7s; animation-fill-mode: both; }
+@media (max-height: 860px) { #live { scale: .92; } }
+@media (max-height: 680px) { #live { scale: .84; } }
+
+/* Finished card: the mended bowl, large. */
+.done-card .piece { width: clamp(96px, 38vh - 140px, 200px) !important; height: auto !important; margin: -8px 0; }
+.done-card p { margin-top: -6px; }
+@media (max-height: 680px) { .done-card { top: 38px; padding: 14px 24px; gap: 8px; } .done-card textarea { height: 54px; } }

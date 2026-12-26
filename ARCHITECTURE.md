@@ -1,0 +1,56 @@
+# How Ripen is put together
+
+Plain JavaScript on Electron, no build step. Start it with `npm install && npm start`; run the tests with `npm test`.
+
+- `src/main/` runs in the background: `engine.js` (the timer), `store.js` (saved data), `themes.js` (reads theme folders), `mac.js` (iCloud Drive, Calendar, app blocking, the `shortcuts` tool), `desktop.js` (Ripen as the desktop, with a small native part in `native/place.c`), `quiet.js` (Do Not Disturb, through the shortcut in `shortcut/`), `main.js` (windows, menu bar, commands).
+- `src/shared/` has no screen or disk code: dates, statistics, ratings and CSV.
+- `src/renderer/` draws the windows. One file per screen: `home.js`, `calendar.js`, `summary.js`, `settings.js`, `rating.js`. `swipe.js` tells a new two-finger swipe from the glide of the last one. `panel.js` is the panel that a double-click on a piece slides in. What a theme adds to it comes from the theme's `facts` file, read and matched by `src/shared/facts.js`.
+- `tasks.js` is the task list in the bottom left corner of the home page (Cmd+T). Its records are `{ id, text, created, done, away, updatedAt }` in the list `tasks`, where `done` is the time it was checked off or null, and `away` is set once it is cleared from the list. The logbook shows it on that day either way. `goals.js` keeps the big goals at the top of the logbook, as records with `goal: true` in the same list, and their heading as the record `goals`. `lines.js` draws the lines of both. They are saved, backed up and synced like sessions.
+- `src/sounds/` holds the background noises, all real recordings. `SOUNDS.md` there lists them and `build/noise-sounds.py` makes them.
+- As the desktop, the window gets `body.desk` and the CSS variables `--e-top`, `--e-right`, `--e-bottom` and `--e-left`: how much of each edge the menu bar and the Dock cover.
+- `src/themes/<id>/` holds the built-in themes. `src/themes/README.md` lists everything a theme can set.
+
+## Daily ratings
+- `store.data.ratings` holds two kinds of record, merged by id like sessions and tags (backup, iCloud Drive): a score for a tag on a day, `{ id: '2026-12-25|deep-work', day, tagId, score }`, and a day's note, `{ id: '2026-12-25', day, note }`. The day is local time, written out, so a rating stays on its day when the Mac changes time zone.
+- The page above the timer (`rating.js`) is the logbook: the day on show at its lower end, earlier days above it. The averages, line plots and patterns are the Ratings tab of the summary (`report.js`).
+- `src/shared/ratings.js` does the sums. A day is the mean of its ratings. A week, a month and a year are each the mean of their days, never of weeks or months, and days without a rating are left out.
+
+## Adding to the theme system
+
+- **A look made of colors, pictures and words** needs only a theme folder.
+- **New artwork drawn by code** is a painter in `src/renderer/painters/`. Import it in `pieces.js`, add it to `PAINTERS` and name it with `"draw"` in the theme:
+  `{ unique, faces(kind), draw(c, r, style, kind, look) }`. Draw centered on 0,0 within about 1.3 r. `r` is in device pixels, from about 6 (summary grid) to 90 (session finished card). `style` is the theme's `pieces.done` or `pieces.abandoned` object. `look` is `{ seed, progress, minutes, face, live }`: a stable number for each session, the share of the planned time that was finished (always 1 when completed), the minutes focused, a variant number, and `live: true` when it is being drawn behind the running clock (see `clockArt`). The same painter draws the pile, the Summary grid, all small icons and the finished card. With `unique: true` every session gets its own cached bitmap. With `pictures: true` it draws the theme's own `images` itself, and with `everyKind: true` lists show each session's own face instead of face 0.
+- **A different home screen** is a scene in `src/renderer/scenes.js`, a class that takes the canvas and has `sync()`, `setActive(on)` and `destroy()`. `pile.js` is the tomato heap. The main button is 116 by 54 points, centered 188 points above the bottom edge.
+- **A picture the person can swap** is a background layer with `"slot": "picture"`. Their own file is kept in the `Pictures` folder in the app's data folder, outside the theme.
+- **Every window** calls `followTheme()` on each state update. It only reloads the theme when `themeStamp`, a hash of the theme's files, has changed.
+- **Theme colors** are CSS variables at the top of `style.css`.
+
+## Staying light on the battery
+- Nothing runs on a fixed interval. The page (`schedule()` in `app.js`), the floating timer and the main process each set one timer for the next moment that something changes: the next second during a session or break, the next minute when idle.
+- The main process sends `seen` when the window is covered, hidden or the screen is locked. The page then stops drawing and only looks after sound. The end of a session is timed in the main process, so the alarm is on time either way.
+- `audio.js` lets go of the speakers four seconds after the last sound.
+- Themes: keep animations finite. A painter or background that redraws all the time costs battery all day when Ripen is the desktop.
+
+## The time of day above the timer
+`.time-now` sits just above `#clock` in the home page and follows 24-Hour Time. A theme that puts art right above the timer has to leave about 20 px for it, as `field-guide/theme.css` does.
+
+Without a session the two change places: the time of day is in `#clock` and the length of the next session is the small `#length`.
+
+## Theme schedule, rare finds and the weekly recap
+- `shared/rotation.js` says which entry of the person's schedule counts now. `rotate()` in `main.js` puts it on, once per entry, and waits for a running session. Scenes get the old places (`where()`), so nothing falls again.
+- `shared/evening.js` says when to ask for a rating of the day, and `evening()` in `main.js` asks, once a day. `openAtLogin` in `mac.js` writes a file for launchd, because macOS's own list of login items takes only apps that Apple has checked.
+- `shared/finds.js` decides whether a completed session is a rare find. That is saved on the record as `rare: true` and never worked out again. `dress.js` draws what makes it stand out.
+- `recap.js` draws the week as a picture. A scene class may have its own `static async still(c, sessions, w, h, scale)`; without one, the pieces lie in a heap.
+
+- `tour.js` offers a tour when there was no data file yet (`welcome` in it until it is answered), and points at parts of the home screen by their selectors.
+- `cheer.js` is the celebration of a goal, and `sprout` in it the tiny one of a task. It takes its pieces from the finished sessions and its line from the theme's `goalDone`. `lines.js` asks before a goal is ticked off (`sure`).
+- The task button hops on every return to the home screen, from another page or another app, and when a session ends, if tasks are left (`wantHop` and `hopTasks` in `tasks.js`).
+
+## Pausing distracting links
+- Off until the person turns it on (Settings > Focus Mode). `watchApps()` in `main.js` sees which app is in front: at once when macOS tells it that another app came forward, and every two seconds until macOS has done so for the first time, then every ten. While that is a browser from the list in `pages.js` and a session or the morning block runs, `pages.js` keeps one `osascript` going, which looks two to four times a second and prints the link and title of the open tab when they change. Nothing runs otherwise. `lookAtPage()` acts at once on a new link or title, and waits only while the title is still the one of the page before or a placeholder (`Pages.settling`), or while a video that its title doesn't settle has not said its category.
+- `shared/links.js` judges a page and `shared/link-topics.js` holds what the topics look for. To add a site, a word or a subject, add it there, then run `test/links.test.js`. Tools such as mail, documents and chats are left alone, whatever their titles say. A search counts for the words in its link, not for its title.
+- YouTube and Reddit are the other way round: a video or a post is asked about unless it looks like learning, work or music. `main/titles.js` tells from the title, with the table `shared/title-words.json` (see `shared/TITLES.md`). `Pages.about()` asks the browser once for each video what the page says about its category and channel. Dia should allow that. Chrome, Brave, Edge, Vivaldi and Opera only do with View > Developer > Allow JavaScript from Apple Events, and Safari is not asked. Without an answer the title decides.
+- The pop-up is `link` in the state, drawn by `renderer/links.js`. In a session, only Back to Work closes a tab, and only if the page is still the same. Answers count for the session and for the page, the channel or the whole site (`key`), except Always Allow, which goes into `linkAllow`.
+- The morning block (`wake()` and `shut()` in `main.js`, `shared/morning.js`) starts with the first use of the Mac between 4 AM and 2 PM after four hours of rest, once a day. A sleeping or locked Mac doesn't count as used. Distracting pages are then closed at once, and YouTube and Reddit as a whole unless a session runs. The card has no way around it, only the switch in Settings and Always Leave Open. When the Mac was last used is kept in the data file as `usedAt`, and the last morning as `morning`.
+- Titles and links are never written to disk or to a log. A topic with `hide: true` isn't named with its page either.
+- A test can bring its own `osascript`, `lsappinfo` and `open` in the folder `RIPEN_TOOLS`.
