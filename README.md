@@ -84,10 +84,6 @@ In `~/Library/Application Support/Ripen`. To remove Ripen completely, delete the
 that folder. If Ripen is your desktop, turn that off in Settings first and visit each of your
 desktops once, so that your own wallpaper comes back everywhere.
 
-## Who made it
-
-[reitori](https://github.com/reitori) and [Claude](https://claude.ai).
-
 ## License
 
 The code is under the [MIT License](LICENSE). The pictures, sounds and fonts come from
