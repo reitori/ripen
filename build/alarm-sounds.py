@@ -129,3 +129,56 @@ save('tea', air(lay(7.4,
     (4.45, 0.8, pan(one, -0.25)),
     (4.73, 0.9, pan(two, 0.3)),
     (5.1, 1, pan(one, -0.25))), 0.5, 0.05))
+
+# Web: two slow calls of low horns over a soft drum. Each call opens and closes like a mouth, "womp", and the second is fuller.
+def low(x, hz, order=2):
+    """Lets everything above hz fade out."""
+    f = np.fft.rfftfreq(len(x), 1 / SR)
+    return np.fft.irfft(np.fft.rfft(x, axis=0) * (1 / np.sqrt(1 + (f / hz) ** (2 * order)))[:, None], len(x), 0)
+def held(name, tune, start, length):
+    """The even middle of a long note, all notes equally strong."""
+    x = cut(load(name, tune), start, length, fade_in=0.03, fade_out=0.1)
+    return x / np.sqrt((x ** 2).mean())
+def womp(x, rise, hold, fall, dark, bright):
+    """Quick to open and slow to close: the tone goes from dark to bright (both in Hz) and back, and the loudness with it."""
+    def swell(t):
+        return np.where(t < rise, np.sin(np.clip(t / rise, 0, 1) * np.pi / 2), np.cos(np.clip((t - rise - hold) / fall, 0, 1) * np.pi / 2)) ** 2
+    size, step, n = 2048, 256, int((rise + hold + fall) * SR)
+    window, f = np.hanning(size + 1)[:size, None], np.fft.rfftfreq(size, 1 / SR)
+    x = np.pad(x[:n], ((size, size + max(0, n - len(x))), (0, 0)))
+    y = np.zeros_like(x)
+    for k in range(0, len(x) - size, step):
+        top = dark * (bright / dark) ** swell((k - size / 2) / SR)
+        shape = 1 / np.sqrt(1 + (f / top) ** 6) * (1 + 0.5 * np.exp(-((f / top - 0.8) / 0.35) ** 2))
+        y[k:k + size] += np.fft.irfft(np.fft.rfft(x[k:k + size] * window, axis=0) * shape[:, None], size, 0) * window
+    return y[size:size + n] / 3 * swell(np.arange(n) / SR)[:, None] ** 0.8
+def hall(x, seconds, wet):
+    """A warm hall, where the high tones die away long before the low ones."""
+    n = int(seconds * SR)
+    t, f, tail = np.arange(n) / SR, np.fft.rfftfreq(n, 1 / SR), np.zeros((n, 2))
+    for a, b, last in ((60, 180, 1), (180, 500, 0.8), (500, 1400, 0.5), (1400, 4000, 0.28)):
+        band = np.fft.rfft(rng.standard_normal((n, 2)), axis=0) * ((f >= a) & (f < b))[:, None]
+        tail += np.fft.irfft(band, n, 0) * np.exp(-6.9 * t / (seconds * last))[:, None]
+    tail *= np.minimum(1, t / 0.03)[:, None]
+    tail /= np.sqrt((tail ** 2).sum(0))
+    m = len(x) + n
+    y = np.fft.irfft(np.fft.rfft(x, m, 0) * np.fft.rfft(tail, m, 0), m, 0) * wet
+    y[:len(x)] += x
+    return y
+horns = lay(3.2,
+    (0, 0.8, pan(held('374953.wav', 0.5, 0.5, 3.2), -0.5)),      # trombones, an octave down
+    (0.014, 0.8, pan(held('374951.wav', 0.5015, 0.5, 3.2), 0.5)),
+    (0.006, 0.8, held('374265.wav', 0.998, 0.15, 2.4)),          # tubas
+    (0.01, 0.75, held('374266.wav', 0.5, 0.15, 3.2)))
+fuller = lay(3, (0, 0.75, pan(held('375035.wav', 1, 0.25, 3), 0.25)), (0, 0.5, pan(held('374263.wav', 1.001, 0.3, 3), -0.25)), (0, 0.55, horns))
+drum = low(cut(load('373919.wav', 0.482), None, 4, fade_in=0.015, fade_out=2), 420)
+drum /= np.abs(drum).max()
+web = lay(5.4,
+    (0, 5, drum), (0.03, 1, womp(low(horns, 700), 0.28, 0.2, 1.3, 90, 480)),
+    (1.72, 4.4, drum), (1.75, 1.05, womp(fuller, 0.3, 0.35, 2.2, 90, 560)))
+web = hall(np.tanh(web / np.abs(web).max() * 1.4), 3, 0.6)       # the rounding adds overtones, so small speakers can hint at the deep notes
+f = np.fft.rfftfreq(len(web), 1 / SR)
+deep = (1 / (1 + (f / 130) ** 4))[:, None]                       # the deepest part goes to the middle, and what no speaker plays goes away
+tones = np.fft.rfft(web, axis=0) / np.sqrt(1 + (32 / np.maximum(f, 1)) ** 6)[:, None]
+web = np.fft.irfft(tones * (1 - deep) + tones.mean(1, keepdims=True) * deep, len(web), 0)
+save('web', cut(web, 0, 6.6, fade_in=0.002, fade_out=1.4))

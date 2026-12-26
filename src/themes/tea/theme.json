@@ -1939,8 +1939,7 @@
   ],
   "sound": {
     "file": "alarm.mp3",
-    "name": "China Cups",
-    "every": 10
+    "name": "China Cups"
   },
   "facts": "facts.json",
   "plates": [

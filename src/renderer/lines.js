@@ -2,8 +2,8 @@
 // screen and the goals in the logbook. Both are records in `app.s.tasks`.
 import { cmd, h, icon, toast } from './ui.js';
 
-/** With `sure`, a question that has to be answered with Yes before a line is ticked off. `finished` hears about each one that is, and where its circle was. */
-export function lines(what, { sure = null, finished = null } = {}) {
+/** `beside` fills a place at the end of each line. With `sure`, a question that has to be answered with Yes before a line is ticked off. `finished` hears about each one that is, and where its circle was. */
+export function lines(what, { sure = null, finished = null, beside = null } = {}) {
   const rows = new Map(); // kept while the list is up, so a click or a half-typed change survives an update
 
   async function remove(ids) {
@@ -38,8 +38,9 @@ export function lines(what, { sure = null, finished = null } = {}) {
       no.focus({ preventScroll: true });
     };
     const tick = h('button', { class: 'tick-off', role: 'checkbox', onclick: () => (sure && !row.task.done ? ask() : flip()) }, h('i', {}, icon('check', 11)));
-    const box = h('div', { class: 'task' }, tick, text, h('button', { class: 'away', 'aria-label': 'Delete', title: 'Delete', onclick: () => remove([id]) }, icon('close', 13)));
-    return Object.assign(row, { text, tick, box });
+    const extra = beside && h('span', { class: 'beside-line' });
+    const box = h('div', { class: 'task' }, tick, text, extra, h('button', { class: 'away', 'aria-label': 'Delete', title: 'Delete', onclick: () => remove([id]) }, icon('close', 13)));
+    return Object.assign(row, { text, tick, box, extra });
   }
   function rowFor(task) {
     if (!rows.has(task.id)) rows.set(task.id, make(task.id));
@@ -49,6 +50,7 @@ export function lines(what, { sure = null, finished = null } = {}) {
     row.tick.setAttribute('aria-checked', String(!!task.done));
     row.tick.setAttribute('aria-label', task.done ? 'Done' : 'Mark as done');
     if (document.activeElement !== row.text && row.text.value !== task.text) row.text.value = task.text;
+    beside?.(task, row.extra);
     return row.box;
   }
   return {

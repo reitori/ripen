@@ -9,10 +9,12 @@ import { loadThemes, pictureFile } from './themes.js';
 import { fallbackNotice, frontApp, installedApps, isBlocked, openAtLogin, returnTo, shortcuts, syncCalendar, syncDrive } from './mac.js';
 import { Pages, browserApps, explain, isSilent } from './pages.js';
 import { behind, deskOptions, edges, fill, inFront, report } from './desktop.js';
+import { Wallpaper } from './wallpaper.js';
 import { NAME as QUIET_SHORTCUT, Quiet } from './quiet.js';
 import { readSessions, writeSessions } from '../shared/csv.js';
 import { fmtClock, fmtTime } from '../shared/stats.js';
 import { dayKey, isDay, isScore, ratingId } from '../shared/ratings.js';
+import { skillPart } from '../shared/skills.js';
 import { TAG_COLORS } from '../shared/colors.js';
 import { NOISES } from '../shared/noises.js';
 import { isFind } from '../shared/finds.js';
@@ -33,10 +35,11 @@ if (!app.requestSingleInstanceLock()) app.quit();
 let store; let engine; let win; let floatWin; let tray; let quitting = false; let awake = null;
 let desk = false; let raised = 0; // whether the window is the desktop, and since when that is in front for now
 let covered = false; // on a Mac: whether nobody can see any of the window
-let quiet;
+let quiet; let wallpaper;
 const canShare = isMac && !!electron.ShareMenu; // the system's share menu
 const canQuiet = isMac || !!process.env.RIPEN_SHORTCUTS;
 const canLinks = isMac || !!process.env.RIPEN_TOOLS;
+const canWallpaper = canLinks;
 let blockError = null;
 let hotkey = ''; let hotkeyTaken = false; let cameFrom = null; let clickedAt = 0;
 const sync = { icloud: null, calendar: null, icloudAt: null, calendarAt: null };
@@ -81,9 +84,9 @@ function rotate() {
 // ---- State shared with the windows -------------------------------------
 function snapshot() {
   return {
-    settings: settings(), tags: store.data.tags, sessions: store.data.sessions.filter((s) => !s.deleted), ratings: store.data.ratings.filter((r) => !r.deleted), tasks: store.data.tasks.filter((t) => !t.deleted),
+    settings: settings(), tags: store.data.tags, sessions: store.data.sessions.filter((s) => !s.deleted), ratings: store.data.ratings.filter((r) => !r.deleted), tasks: store.data.tasks.filter((t) => !t.deleted), skills: store.data.skills.filter((s) => !s.deleted),
     engine: engine.s, nextBreak: engine.nextBreakKind(), sync, blockError, isMac, themeStamp: themeStamp(currentTheme()), version: app.getVersion(),
-    minSaveSec: MIN_SAVE_SEC, dataFile: store.file, desk: desk ? edges() : null, hotkeyTaken, canShare, quiet: canQuiet ? quiet.state : null,
+    minSaveSec: MIN_SAVE_SEC, dataFile: store.file, desk: desk ? edges() : null, canWallpaper, still: wallpaper.on ? { key: wallpaper.key } : null, hotkeyTaken, canShare, quiet: canQuiet ? quiet.state : null,
     welcome: !!store.data.welcome, canLinks, linkError: pages.error, link: asking?.card || null, morningUntil: shut() ? morningEnd() : null,
   };
 }
@@ -133,9 +136,13 @@ async function calSync() {
 async function syncNow() { driveSync(); await calSync(); }
 
 // ---- Notices ------------------------------------------------------------
+const after = (ms) => new Promise((done) => { setTimeout(done, ms); });
 async function notify(title, body, click = showMain, always = false) {
   if (!always && !settings().reminder) return;
-  await Promise.race([quiet.busy, new Promise((done) => { setTimeout(done, 5000); })]); // Do Not Disturb would hide it
+  if (quiet.on && !quiet.wanted) { // Do Not Disturb is about to end, and would hide it
+    await Promise.race([quiet.busy, after(10000)]);
+    await after(400); // macOS needs a moment
+  }
   if (!Notification.isSupported()) { if (isMac) fallbackNotice(title, body); return; }
   const n = new Notification({ title, body, silent: true });
   n.on('click', click);
@@ -396,7 +403,7 @@ function createMain() {
   });
   w.on('focus', driveSync);
   // On a Mac these also come when other windows cover it completely, and when they no longer do.
-  for (const [event, yes] of [['show', true], ['hide', false]]) w.on(event, () => { if (win === w) { covered = !yes; see(yes); } });
+  for (const [event, yes] of [['show', true], ['hide', false]]) w.on(event, () => { if (win === w) { covered = !yes; see(yes); if (yes) wallpaperSoon(); } });
   w.webContents.on('before-mouse-event', (_e, mouse) => { if (mouse.type === 'mouseDown') clickedAt = Date.now(); });
   // Right after it came forward, macOS may still be passing the keyboard around.
   w.on('blur', () => setTimeout(() => { if (raised && win === w && !w.isDestroyed() && !w.isFocused()) lower(); }, Math.max(80, raised + 600 - Date.now())));
@@ -414,7 +421,14 @@ function swapMain() {
   });
   win.once('show', () => { if (old && !old.isDestroyed()) { replaced.add(old); old.close(); } });
 }
-function lower() { raised = 0; if (desk && win) behind(win); }
+function lower() { raised = 0; if (desk && win) behind(win); wallpaperSoon(); }
+/** Each desktop has its own wallpaper, and only the one in front can be changed. This waits until macOS is done with changing desktops. */
+let wallpaperTimer;
+function wallpaperSoon(another) {
+  if (another) wallpaper.due = true;
+  clearTimeout(wallpaperTimer); wallpaperTimer = setTimeout(() => wallpaper.go(), 700);
+}
+const matchWallpaper = () => wallpaper.want(canWallpaper && desk && settings().wallpaper);
 /** For finding out why the desktop might not work on somebody's Mac. */
 const told = {};
 function tell(more) {
@@ -572,6 +586,7 @@ function appMenu() {
     { label: 'View', submenu: [
       { label: 'Timer', accelerator: 'CmdOrCtrl+1', click: go('home') }, { label: 'Calendar', accelerator: 'CmdOrCtrl+2', click: go('calendar') },
       { label: 'Summary', accelerator: 'CmdOrCtrl+3', click: go('summary') }, { label: 'Logbook', accelerator: 'CmdOrCtrl+4', click: go('rating') },
+      { label: 'Skill Tree', accelerator: 'CmdOrCtrl+5', click: go('skills') },
       { label: 'Tasks', accelerator: 'CmdOrCtrl+T', click: go('tasks') }, { type: 'separator' },
       { label: 'Use Ripen as My Desktop', type: 'checkbox', checked: desk, click: () => commands.settings({ desktop: !desk }) }, ...(desk ? [] : [{ role: 'togglefullscreen' }])] },
     { role: 'windowMenu' },
@@ -598,6 +613,7 @@ const stamp = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 const png = (data) => { const b = Buffer.from(data || []); if (b.readUInt32BE?.(0) !== 0x89504e47) throw new Error('That is not a picture.'); return b; };
 const removed = new Map(); // what was deleted since the app started, for Undo
 const removedTasks = new Map();
+const removedSkills = new Map();
 const commands = {
   start({ tagId, minutes, mode } = {}) {
     const s = settings();
@@ -609,9 +625,11 @@ const commands = {
     engine.start({ tagId: tag?.id ?? null, minutes: m, mode: how });
   },
   pause: () => engine.pause(), resume: () => engine.resume(), giveUp: () => engine.giveUp(), finish: () => engine.finish(),
+  /** Where the mouse is in the window. macOS doesn't tell a window behind another app that the mouse moves over it. */
+  mouse() { if (!win || win.isDestroyed()) return null; const p = screen.getCursorScreenPoint(); const b = win.getContentBounds(); return { x: p.x - b.x, y: p.y - b.y }; },
   extend: () => engine.extend(), startBreak: () => engine.startBreak(), skipBreak: () => engine.skipBreak(),
   settings(patch) {
-    const before = slotNow();
+    const before = slotNow(); const told = settings().reminder;
     for (const [k, v] of Object.entries(patch)) if (KEYS.has(k)) settings()[k] = k === 'rotation' ? readRotation(v) : v;
     const now = slotNow();
     if (patch.theme) store.data.rotated = now?.since;
@@ -622,6 +640,8 @@ const commands = {
     if ('morning' in patch) usedAt = patch.morning ? Date.now() : 0; // an old time from before it was off is not a rest
     if ('morningMinutes' in patch) settings().morningMinutes = Math.min(MAX_MORNING, Math.max(MIN_MORNING, Math.round(Number(patch.morningMinutes)) || 30));
     if (settings().desktop !== desk) swapMain();
+    matchWallpaper();
+    if (!told && settings().reminder) notify('Notifications are on', 'This is where Ripen tells you that a session or a break is over.'); // macOS asks for permission now, not at the end of a session
     changed({ data: patch.icloud || patch.calendarSync });
     rotate();
   },
@@ -657,9 +677,11 @@ const commands = {
     if (id && !old) return; // deleted on another Mac in the meantime
     const words = text === undefined ? old?.text : clean(text, 500);
     if (!words) throw new Error('Write something first.');
-    store.upsertTask({ id: id || randomUUID(), text: words, ...(goal && !id ? { goal: true } : {}), ...(done === undefined ? {} : { done: done ? Date.now() : null, away: false }) });
+    const own = id || randomUUID();
+    store.upsertTask({ id: own, text: words, ...(goal && !id ? { goal: true } : {}), ...(done === undefined ? {} : { done: done ? Date.now() : null, away: false }) });
     if (goal && under && !store.data.tasks.some((x) => x.id === 'goals' && !x.deleted)) store.upsertTask({ id: 'goals', text: clean(under, 60), goal: true });
     changed({ data: true });
+    return own;
   },
   nameGoals(name) {
     const text = clean(name, 60);
@@ -679,6 +701,28 @@ const commands = {
   },
   restoreTasks(ids) {
     for (const id of ids) if (removedTasks.has(id)) { store.upsertTask(removedTasks.get(id)); removedTasks.delete(id); }
+    changed({ data: true });
+  },
+  /** Add skills to the tree or change some of them, all in one step (see shared/skills.js). */
+  saveSkills(list) {
+    const now = Date.now();
+    for (const s of list) {
+      const old = store.data.skills.find((x) => x.id === s.id && !x.deleted);
+      const part = skillPart(s);
+      if (!old && !part.name) continue; // deleted on another Mac in the meantime
+      if (part.state && part.state !== (old?.state || 'todo')) part.at = now;
+      store.upsertSkill({ id: String(s.id), ...part }, now);
+    }
+    changed({ data: true });
+  },
+  deleteSkills(ids) {
+    const gone = ids.map((id) => store.deleteSkill(id)).filter(Boolean);
+    for (const s of gone) removedSkills.set(s.id, s);
+    if (gone.length) changed({ data: true });
+    return gone.length;
+  },
+  restoreSkills(ids) {
+    for (const id of ids) if (removedSkills.has(id)) { store.upsertSkill(removedSkills.get(id)); removedSkills.delete(id); }
     changed({ data: true });
   },
   saveTag(t) {
@@ -731,7 +775,7 @@ const commands = {
     new electron.ShareMenu({ filePaths: [file] }).popup(win ? { window: win } : {});
   },
   exportCSV: () => save(`Ripen ${stamp()}.csv`, writeSessions(store.data.sessions.filter((s) => !s.deleted), tagName)),
-  backup: () => save(`Ripen backup ${stamp()}.json`, JSON.stringify({ version: 1, tags: store.data.tags, sessions: store.data.sessions, ratings: store.data.ratings, tasks: store.data.tasks }, null, 1)),
+  backup: () => save(`Ripen backup ${stamp()}.json`, JSON.stringify({ version: 1, tags: store.data.tags, sessions: store.data.sessions, ratings: store.data.ratings, tasks: store.data.tasks, skills: store.data.skills }, null, 1)),
   async restore() {
     const text = await pickFile(['json']);
     if (text === null) return null;
@@ -858,6 +902,12 @@ const commands = {
   },
   syncNow, addQuietShortcut,
   show: showMain, back: lower, toggleMain,
+  /** The home page is at rest, without its clock and buttons: take the picture for the wallpaper. */
+  async still(key) {
+    if (!wallpaper.on || !win) return;
+    const image = await win.webContents.capturePage();
+    if (!image.isEmpty()) setTimeout(() => wallpaper.picture(image.toJPEG(95), String(key)).catch((e) => tell({ wallpaper: { error: e.message } })));
+  },
 };
 
 ipcMain.handle('get', () => snapshot());
@@ -897,7 +947,10 @@ app.whenReady().then(() => {
   });
   setHotkey(); rotate(); evening();
   if (settings().login) try { setLogin(); } catch (e) { console.error(e); }
+  wallpaper = new Wallpaper(path.join(app.getPath('userData'), 'Wallpaper'), { free: () => desk && !covered && !raised && !!win?.isVisible(), tell: (now) => { if (win) tell({ wallpaper: now }); } });
   appMenu(); createTray(); createMain(); updateFloat();
+  matchWallpaper(); wallpaperSoon(true);
+  systemPreferences.subscribeWorkspaceNotification?.('NSWorkspaceActiveSpaceDidChangeNotification', () => wallpaperSoon(true));
   if (canQuiet) quiet.look().then(quietNow);
   for (const e of ['display-metrics-changed', 'display-added', 'display-removed']) screen.on(e, refit);
   engine.tick();

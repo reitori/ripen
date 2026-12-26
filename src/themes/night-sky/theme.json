@@ -1,11 +1,10 @@
 {
   "name": "Night Sky",
   "description": "Every finished session opens into a real nebula, planet or galaxy.",
-  "order": 5,
+  "order": 2,
   "sound": {
     "file": "alarm.mp3",
-    "name": "Night Bells",
-    "every": 8
+    "name": "Night Bells"
   },
   "mode": "dark",
   "colors": {

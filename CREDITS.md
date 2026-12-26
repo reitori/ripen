@@ -15,7 +15,7 @@ these credits on.
 | The Do Not Disturb shortcut | The Do Not Disturb extension for Raycast | [MIT](src/main/shortcut/README.md) |
 | Falling and rolling | Matter.js by Liam Brummitt and contributors | [MIT](src/renderer/vendor/LICENSE-matter.txt) |
 | The app itself | Electron, with Chromium and Node.js | MIT and others. Both files are inside the app, in `Contents/Resources`. |
-| Inter, Nunito | Their project authors | [OFL 1.1](src/renderer/fonts) |
+| Inter, Nunito | Their project authors | [OFL 1.1](src/renderer/fonts). The numerals in Web are Inter too. |
 | Fredoka, Philosopher, Old Standard, Shippori Mincho, Jost, IM Fell, Libre Caslon, Cormorant Garamond, Gilda Display, Yuji Syuku | Their project authors | OFL 1.1, in the folder of each theme |
 
 Ripen has only the letters it needs from most of these fonts. Where the license
@@ -38,6 +38,7 @@ Each theme lists its sources in its own file:
 [Night Sky](src/themes/night-sky/CREDITS.md),
 [Old Maps](src/themes/old-maps/CREDITS.md),
 [Tea](src/themes/tea/CREDITS.md),
+[Web](src/themes/web/CREDITS.md) and
 [Zen](src/themes/zen/CREDITS.md). The tomatoes and hills in Regular are drawn by Ripen's own code.
 
 None of the people, museums or agencies named here had a part in Ripen or endorse it.

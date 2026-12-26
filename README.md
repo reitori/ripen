@@ -11,11 +11,16 @@ month is over.
 | ![Night Sky](docs/night-sky.jpg) | ![Field Guide](docs/field-guide.jpg) |
 | ![Tea](docs/tea.jpg) | ![Zen](docs/zen.jpg) |
 | ![Old Maps](docs/old-maps.jpg) | ![Kintsugi](docs/kintsugi.jpg) |
+| ![Web](docs/web.jpg) | ![The skill tree in Night Sky](docs/skill-tree.jpg) |
 
-- **Eight themes**, each with its own pieces, background and alarm sound. You can make your own, too.
+- **Nine themes**, each with its own pieces, background and alarm sound. You can make your own, too.
 - **Calendar, charts and a weekly recap** of where your time went.
 - **A logbook** with big goals, a score for each day, and a short task list.
+- **A skill tree** to plan how you get to a big goal: add the skills it takes, connect them, and mark each one as you learn it.
 - **Fewer distractions:** Do Not Disturb while you focus, app blocking, and a pop-up that asks "Are you on track?" on distracting pages.
+- **Ripen as your desktop**, if you like: it sits behind your windows, and a still picture of it
+  becomes your wallpaper. To get your old wallpaper back, turn off **Match the Wallpaper** or
+  **Use Ripen as My Desktop** under Settings > Your Mac.
 - **White noise** from real recordings of rain, waves, a campfire and more.
 - **Yours alone:** no account, no ads, no tracking. Everything stays on your Mac, or in your own iCloud Drive if you turn that on.
 
@@ -76,7 +81,12 @@ sessions are kept elsewhere and stay.
 ## Where your data is
 
 In `~/Library/Application Support/Ripen`. To remove Ripen completely, delete the app and
-that folder.
+that folder. If Ripen is your desktop, turn that off in Settings first and visit each of your
+desktops once, so that your own wallpaper comes back everywhere.
+
+## Who made it
+
+[reitori](https://github.com/reitori) and [Claude](https://claude.ai).
 
 ## License
 

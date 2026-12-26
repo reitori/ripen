@@ -2,16 +2,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { isDay, isScore } from '../shared/ratings.js';
 import { ALL_TOPICS } from '../shared/links.js';
+import { isSkill } from '../shared/skills.js';
 
 export const DEFAULT_SETTINGS = {
   theme: 'regular', appearance: 'dark', rotate: false, rotation: [], weekStart: 0, hour24: false, cycle: 4, shortBreak: 5, longBreak: 20,
-  reminder: true, reminderSound: 'theme', alarm: false,
+  reminder: true, reminderSound: 'theme', mute: false, alarm: false,
   monthTomatoes: true, showAbandoned: true,
   noise: 'off', noiseVolume: 0.5,
   floatingTimer: false, tagSearch: false,
   blockMode: 'off', blockList: [], allowList: [],
   linkMode: 'off', linkTopics: ALL_TOPICS, linkBlock: [], linkAllow: [], morning: false, morningMinutes: 30,
-  desktop: false, hotkey: 'Control+Alt+Command+R', quiet: true, quietAsked: false,
+  desktop: false, wallpaper: true, hotkey: 'Control+Alt+Command+R', quiet: true, quietAsked: false,
   icloud: false, calendarSync: false, calendarName: 'Ripen',
   lastTagId: 'deep-work', lastMinutes: 25, lastMode: 'countdown',
   calendarView: 'week', summaryView: 'W', focusTimeSet: false, recapSeen: 0,
@@ -29,7 +30,7 @@ export const DEFAULT_TAGS = [
 const fresh = () => ({
   version: 5, settings: { ...DEFAULT_SETTINGS }, tags: structuredClone(DEFAULT_TAGS),
   sessions: [], engine: null, calendarMap: {},
-  ratings: [], tasks: [],
+  ratings: [], tasks: [], skills: [],
 });
 
 /** Version 2 calls Online Course just Course and adds Workout, version 3 adds Music, and version 4 makes Workout dark red. Tags that the person has changed or deleted stay that way. */
@@ -49,6 +50,7 @@ export function isData(d) {
   return !!d && typeof d === 'object' && Array.isArray(d.tags) && Array.isArray(d.sessions)
     && d.tags.every((t) => t && typeof t.id === 'string' && typeof t.name === 'string')
     && (d.tasks === undefined || (Array.isArray(d.tasks) && d.tasks.every((t) => t && typeof t.id === 'string' && (t.deleted || typeof t.text === 'string')))) // older files have none
+    && (d.skills === undefined || (Array.isArray(d.skills) && d.skills.every(isSkill))) // older files have none
     && d.sessions.every((s) => s && typeof s.id === 'string'
       && (s.deleted || (Number.isFinite(s.start) && Number.isFinite(s.end) && Number.isFinite(s.focusSec))))
     && (d.ratings === undefined || (Array.isArray(d.ratings) && d.ratings.every(isRating))); // older files have none
@@ -93,6 +95,7 @@ export class Store {
         if (!isData(d)) throw new Error('unexpected shape');
         const settings = { ...DEFAULT_SETTINGS, ...d.settings };
         if (settings.reminderSound === 'bell') settings.reminderSound = 'theme'; // each theme brings its own since 1.1
+        if (settings.reminderSound === 'none') Object.assign(settings, { reminderSound: 'theme', mute: true }); // until 1.11 silence was one of the sounds
         // The first shortcut was too easy to press in other apps. Whoever picks it now gets it as 'Alt+Control+R'.
         if (settings.hotkey === 'Control+Alt+R') settings.hotkey = DEFAULT_SETTINGS.hotkey;
         // Version 5 has two more topics to ask about. Whoever turned others off keeps those off.
@@ -175,11 +178,28 @@ export class Store {
     return old;
   }
 
+  upsertSkill(s, now = Date.now()) {
+    const list = this.data.skills;
+    const i = list.findIndex((x) => x.id === s.id);
+    const next = { name: '', state: 'todo', x: 0, y: 0, needs: [], created: now, ...(list[i]?.deleted ? {} : list[i]), ...s, updatedAt: later(list[i], now) };
+    if (i >= 0) list[i] = next; else list.push(next);
+  }
+
+  /** Leaves a mark, like `deleteSession`. Returns what was there. */
+  deleteSkill(id, now = Date.now()) {
+    const i = this.data.skills.findIndex((x) => x.id === id && !x.deleted);
+    if (i < 0) return null;
+    const old = this.data.skills[i];
+    this.data.skills[i] = { id, deleted: true, updatedAt: later(old, now) };
+    return old;
+  }
+
   merge(other) {
     if (!isData(other)) throw new Error('This is not a Ripen backup.');
     this.data.sessions = mergeById(this.data.sessions, other.sessions);
     this.data.tags = mergeById(this.data.tags, other.tags);
     this.data.ratings = mergeById(this.data.ratings, other.ratings || []);
     this.data.tasks = mergeById(this.data.tasks, other.tasks || []);
+    this.data.skills = mergeById(this.data.skills, other.skills || []);
   }
 }

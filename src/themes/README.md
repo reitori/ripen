@@ -104,6 +104,23 @@ Any CSS color works. The names are:
 
 `tagColors` is a list of eleven colors that replaces the eleven tag colors, in order.
 
+## The skill tree
+
+It takes its look from the colors above, so a theme needs nothing extra for it:
+
+- `bg` behind it, `card` and `cardHover` for a skill, `text` (`mid` for one that
+  has to wait), and `ink` for the dots and thin edges. The lines are `text`
+  mixed into `bg`
+- `accent` for the outline of a skill that is ready, the finished lines and the
+  star of a goal (`accentDeep` for the star in a light theme)
+- `accentDeep` with `onAccent` on it for a skill being learned. Mixed into
+  `sheet`, it is also the box of a big goal
+- a finished skill shows the theme's own `done` piece, 27 px wide, so a piece
+  has to be easy to tell at that size
+
+Check that `accent` and `accentDeep` stand out from `bg` and `card` (3 to 1 or
+more), and `onAccent` from `accentDeep` (4.5 to 1).
+
 ## Other settings
 
 - `mode`: `"dark"` or `"light"`
@@ -129,9 +146,8 @@ Any CSS color works. The names are:
 - `fonts`: `{ "clock": { "file": "digits.woff2" }, "ui": { "family": "Avenir Next" } }`.
   A font file under any other name, such as `italic`, is loaded for `theme.css` to
   use as `"Theme italic"`
-- `sound`: `{ "file": "alarm.mp3", "name": "Gong", "every": 9 }` is the alarm when
-  a session or break ends. MP3, M4A, WAV, OGG and FLAC work. `every` is how many
-  seconds pass before it repeats, if Alarm Reminder is on
+- `sound`: `{ "file": "alarm.mp3", "name": "Gong" }` is the alarm when a session
+  or break ends. It plays once. MP3, M4A, WAV, OGG and FLAC work
 - `scene.turn`: `false` keeps pieces upright. A number, such as `0.2`, lets them lean
   that far (in radians) and draws the lower ones in front
 - `words`: `doneTitle`, `goalDone`, `breakOver`, `giveUp`, `heap`

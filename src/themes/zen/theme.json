@@ -2,7 +2,7 @@
   "name": "Zen",
   "description": "Sumi ink on washi paper: misty peaks, old pines, geese and a sakura branch. Every session leaves its own enso.",
   "order": 1,
-  "sound": { "file": "alarm.mp3", "name": "Gong", "every": 9 },
+  "sound": { "file": "alarm.mp3", "name": "Gong" },
   "facts": "facts.json",
   "mode": "light",
   "colors": {

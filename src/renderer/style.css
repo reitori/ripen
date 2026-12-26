@@ -535,7 +535,15 @@ html:has(body.float) { background: none; }
 @media (prefers-reduced-motion: reduce) { *, .page { animation-duration: .01s !important; transition-duration: .01s !important; } .quote { animation: none; } }
 
 /* Theme picker */
-.theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.theme-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 2px; }
+/* Three rows fit into the window without scrolling, unless it is very small. */
+.theme-sheet { --shot: clamp(74px, (100vh - var(--e-top, 0px) - var(--e-bottom, 0px) - 474px) / 3, 132px); }
+.theme-sheet .theme-shot { height: var(--shot); }
+.theme-sheet .theme-shot .theme-back { transform: scale(.27); }
+.theme-sheet .theme-shot em { top: calc(var(--shot) * .17); font-size: calc(var(--shot) * .3); }
+.theme-sheet .theme-grid small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.theme-sheet .empty { margin: 9px 0 0; }
+.theme-sheet footer { position: sticky; bottom: -21px; margin: 8px -23px -21px; padding: 10px 23px 17px; background: linear-gradient(var(--sheet) 0 0), linear-gradient(var(--sheet) 0 0); } /* twice, because it lets a little through */
 .theme-grid > button { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; text-align: left; border-radius: 19px; padding: 7px 7px 11px; background: rgba(var(--ink),.05); }
 .theme-grid > button:hover { background: rgba(var(--ink),.1); }
 .theme-grid > .on { box-shadow: 0 0 0 2px var(--accent); }
@@ -601,7 +609,14 @@ html:has(body.float) { background: none; }
 #home-ui { transition: opacity .3s; }
 .roaming #home-ui, .roaming #live { opacity: 0 !important; }
 .roaming #home-ui, .roaming #home-ui * { pointer-events: none !important; }
+/* While a picture is taken for the wallpaper (still.js). */
+.still #home-ui { opacity: 0 !important; transition: opacity .26s !important; }
+.still :is(#layer, #toasts) { visibility: hidden; }
+/* macOS makes the text of the menu bar black or white by how bright the wallpaper is, so the part below it is clearly one or the other. */
+.still::after { content: ''; position: fixed; inset: 0 0 auto; height: var(--e-top, 0px); z-index: 50; background: rgba(0,0,0,.4); }
+[data-mode=light] .still::after { background: rgba(255,255,255,.6); }
 .edge.closer { right: 14px; bottom: 14px; }
+.edge.closer[hidden] { display: none; }
 .roaming .edge.closer, .card-up .edge.closer { display: none; }
 .back-button { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); height: 38px; padding: 0 20px; border-radius: 19px; background: var(--start); color: var(--start-text); font-weight: 750; font-size: 14px; animation: fade .4s; -webkit-app-region: no-drag; }
 .back-button:hover { background: var(--start-hover); }
@@ -643,7 +658,7 @@ body:has(.panel.tasks:not(.leaving)) .edge.sw { visibility: hidden; }
 .goals-top small { margin-left: auto; font-size: 13px; font-weight: 750; white-space: nowrap; }
 .goals input.goals-name { field-sizing: content; width: auto; min-width: 90px; max-width: 100%; height: 38px; padding: 0 7px; background: none; border-color: transparent; font-size: 25px; font-weight: 850; }
 .goals input.goals-name:hover { background: rgba(var(--ink),.06); }
-.goal-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 0 14px; margin-top: 4px; max-height: 27vh; overflow-y: auto; scrollbar-width: none; }
+.goal-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 0 14px; margin-top: 4px; max-height: 27vh; overflow-y: auto; scrollbar-width: none; }
 .goals .task { position: relative; min-height: 42px; align-items: center; }
 .goals .task textarea { field-sizing: content; resize: none; font-size: 17px; font-weight: 750; }
 .goals .task .tick-off { width: 30px; height: 36px; }
@@ -701,3 +716,93 @@ body:has(.panel.tasks:not(.leaving)) .edge.sw { visibility: hidden; }
 .touring .edge { opacity: 1; }
 .tour-hello { display: flex; align-items: center; gap: 16px; }
 .tour-hello .piece { flex: none; }
+
+/* ---- The skill tree, in the place of the logbook ---- */
+#rating .bar .segmented { height: 35px; }
+#rating .bar .segmented button { font-size: 13.5px; font-weight: 750; }
+.skills { position: relative; flex: 1; min-height: 0; margin-top: 10px; overflow: clip; touch-action: none; overscroll-behavior: none; outline: none; background: radial-gradient(circle, rgba(var(--ink),.14) 1px, transparent 1.5px); }
+.skills [hidden] { display: none !important; }
+.skill-world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+.glide, .glide .skill-world, .glide .skill-tip { transition: transform .28s cubic-bezier(.22,.8,.25,1), background-position .28s cubic-bezier(.22,.8,.25,1), background-size .28s, left .28s cubic-bezier(.22,.8,.25,1), top .28s cubic-bezier(.22,.8,.25,1); }
+.wires { position: absolute; width: 1px; height: 1px; overflow: visible; fill: none; stroke: color-mix(in srgb, var(--text) 45%, var(--bg)); stroke-width: 2; stroke-linecap: round; }
+[data-mode=light] .wires { stroke: color-mix(in srgb, var(--text) 54%, var(--bg)); }
+.wire path { transition: d .28s cubic-bezier(.22,.8,.25,1), stroke .2s; pointer-events: none; }
+.wire .hit { stroke: transparent; stroke-width: 15; pointer-events: stroke; }
+.wire:hover path:last-child { stroke: var(--text); }
+.wire.done path:last-child { stroke: var(--accent); stroke-width: 2.6; }
+.wire.on path:last-child { stroke: var(--text); stroke-width: 3; }
+.ghost { stroke: var(--accent); stroke-width: 2.6; stroke-dasharray: 2 7; }
+.skill { position: absolute; left: 0; top: 0; width: 180px; height: 48px; display: flex; align-items: center; gap: 9px; padding: 0 11px 0 10px; border-radius: 15px; background: var(--card); box-shadow: inset 0 0 0 1.5px rgba(var(--ink),.13), 0 5px 14px rgba(0,0,0,.16); transition: transform .28s cubic-bezier(.22,.8,.25,1), background .2s, box-shadow .2s; outline: none; }
+.dragging .skill, .dragging .wire path { transition: none; }
+.skill span { flex: 1; min-width: 0; }
+.skill b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px; font-weight: 700; line-height: 1.22; overflow-wrap: anywhere; }
+.skill small, .skill u { display: none; }
+.skill:hover { background: var(--card-hover); }
+.skill .mark, .skill-key .mark { flex: none; display: grid; place-items: center; border-radius: 50%; }
+.skill .mark { width: 20px; height: 20px; }
+.later > .mark { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 34%, transparent); }
+.ready > .mark { box-shadow: inset 0 0 0 2.5px var(--accent); }
+.learning > .mark { box-shadow: inset 0 0 0 2.5px currentColor; background: radial-gradient(circle, currentColor 30%, transparent 34%); }
+.skill .mark canvas { margin: -4px; }
+.skill:not(.goal) > .mark::after { content: ''; position: absolute; left: 0; top: 0; width: 39px; height: 100%; }
+.skill:not(.goal, .done):has(> .mark:hover) > .mark { background: radial-gradient(circle, currentColor 30%, transparent 34%); }
+.skill.later { background: color-mix(in srgb, var(--card) 72%, var(--bg)); color: var(--mid); }
+.skill.ready { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 80%, transparent), 0 5px 14px rgba(0,0,0,.16); }
+.skill.learning { background: var(--accent-deep); color: var(--on-accent); box-shadow: 0 5px 16px rgba(0,0,0,.24); }
+.skill.goal { width: 250px; height: 72px; padding: 0 16px 9px 15px; gap: 11px; border-radius: 21px; overflow: visible; color: var(--text); background: color-mix(in srgb, var(--accent-deep) 40%, var(--sheet)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent-deep) 75%, var(--text) 25%), 0 10px 26px rgba(0,0,0,.22); }
+[data-mode=light] .skill.goal { background: color-mix(in srgb, var(--accent-deep) 17%, var(--sheet)); }
+.goal .mark, .goal.ready .mark, .goal.later .mark { width: 25px; height: 25px; box-shadow: none; color: var(--accent); }
+.goal .mark svg { fill: currentColor; }
+[data-mode=light] .goal .mark, [data-mode=light] .skill-goals svg { color: var(--accent-deep); fill: var(--accent-deep); }
+.goal b { font-size: 16px; font-weight: 800; line-height: 1.13; }
+.goal small { display: block; margin-top: 1px; font-size: 11.5px; font-weight: 700; opacity: .85; }
+.goal u { display: block; position: absolute; left: 18px; right: 18px; bottom: 7px; height: 3px; border-radius: 2px; background: linear-gradient(var(--accent), var(--accent)) 0 / calc(var(--p, 0) * 100%) 100% no-repeat, rgba(var(--ink),.16); transition: background-size .4s; }
+.skill.on, .skill:focus-visible { box-shadow: 0 0 0 2.5px var(--text), 0 8px 22px rgba(0,0,0,.3); }
+.skill.aim { box-shadow: 0 0 0 3px var(--accent), 0 8px 22px rgba(0,0,0,.3); }
+.skill textarea { position: absolute; inset: 4px 6px 4px 34px; width: auto; height: auto; min-height: 0; padding: 2px 5px; border: 0; border-radius: 9px; resize: none; background: none; font-size: 13.5px; font-weight: 700; line-height: 1.22; scrollbar-width: none; align-content: center; }
+.goal textarea { inset: 6px 10px 6px 48px; font-size: 16px; line-height: 1.16; }
+.skill textarea:focus-visible { outline: none; }
+.editing > span { visibility: hidden; }
+.plug { position: absolute; left: 50%; bottom: -11px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-deep); color: var(--on-accent); box-shadow: 0 0 0 2px var(--bg); opacity: 0; transition: opacity .12s; z-index: 1; }
+.plug::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; }
+.skill:is(:hover, .on):not(.editing) .plug { opacity: 1; }
+.skill:is(:hover, .on) { z-index: 2; }
+.dragging .plug { opacity: 0 !important; }
+.skill-tip { position: absolute; z-index: 5; display: flex; align-items: center; gap: 6px; padding: 5px; border-radius: 23px; white-space: nowrap; animation: soft .14s; }
+.skill-tip.low { left: 50%; bottom: 50px; transform: translateX(-50%); display: grid; grid-auto-flow: column; padding: 7px 8px; border-radius: 24px; }
+.skill-tip small { grid-row: 2; grid-column: 1 / 9; padding: 1px 0 2px; text-align: center; color: var(--mid); font-size: 11px; font-weight: 650; }
+.skill-tip .segmented { height: 30px; background: rgba(var(--ink),.08); box-shadow: none; }
+.skill-tip .segmented button { padding: 0 11px; color: var(--soft); }
+.skill-tip .segmented .on { background: var(--accent-deep); color: var(--on-accent); }
+.skill-tip .btn { height: 30px; padding: 0 14px; }
+.skill-tip b { padding: 0 6px 0 11px; font-size: 13px; font-weight: 750; }
+.skill-key, .skill-hint { position: absolute; bottom: 19px; color: var(--mid); font-size: 12px; font-weight: 700; pointer-events: none; }
+.skill-key { left: 13px; bottom: 14px; display: flex; flex-wrap: wrap; gap: 5px 15px; max-width: calc(100% - 180px); padding: 5px 9px; border-radius: 13px; background: color-mix(in srgb, var(--bg) 55%, transparent); }
+.skill-key:empty { display: none; }
+.skill-key span { display: flex; align-items: center; gap: 6px; }
+.skill-key .mark { width: 12px; height: 12px; }
+.skill-key .ready .mark { box-shadow: inset 0 0 0 2px var(--accent); }
+.skill-key .learning .mark { color: var(--accent-deep); background: currentColor; box-shadow: inset 0 0 0 1px rgba(var(--ink),.3); }
+.skill-hint { left: 0; right: 0; bottom: 44px; text-align: center; animation: soft .3s; }
+.skill-zoom { position: absolute; right: 15px; bottom: 12px; display: flex; align-items: center; height: 31px; border-radius: 16px; background: var(--control); box-shadow: inset 0 0 0 1px rgba(var(--ink),.1); font-size: 12px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.skill-zoom button { height: 31px; min-width: 31px; display: grid; place-items: center; border-radius: 16px; color: var(--mid); }
+.skill-zoom button:hover { color: var(--text); background: rgba(var(--ink),.08); }
+.skill-goals { position: absolute; left: 15px; right: 15px; top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 7px; pointer-events: none; }
+.skill-goals small { margin: 0 4px; color: var(--mid); font-size: 12px; font-weight: 700; }
+.skill-goals button { pointer-events: auto; display: flex; align-items: center; gap: 6px; max-width: 260px; height: 30px; padding: 0 13px 0 10px; border-radius: 15px; background: color-mix(in srgb, var(--accent-deep) 40%, var(--sheet)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-deep) 75%, var(--text) 25%); font-size: 12.5px; font-weight: 700; }
+[data-mode=light] .skill-goals button { background: color-mix(in srgb, var(--accent-deep) 17%, var(--sheet)); }
+.skill-goals button:hover { filter: brightness(1.14); }
+.skill-goals svg { flex: none; color: var(--accent); fill: var(--accent); }
+.skill-goals span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.skill-empty { position: absolute; inset: 0 0 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 13px; padding: 0 30px; text-align: center; }
+.skills:has(> .skill-empty:not([hidden])) .skill-zoom { display: none; }
+.skill-empty h2 { font-size: 27px; font-weight: 850; line-height: 1.15; }
+.skill-empty p { max-width: 430px; color: var(--soft); font-size: 14.5px; font-weight: 600; line-height: 1.45; text-wrap: pretty; }
+.skill-empty .skill-goals { position: static; justify-content: center; }
+.skill-empty > div:last-child { display: flex; gap: 8px; margin-top: 6px; }
+.beside-line { flex: none; }
+.goals .task .plan { display: flex; align-items: center; gap: 6px; width: auto; height: 28px; padding: 0 10px; border-radius: 14px; color: var(--text); font-size: 12.5px; font-weight: 700; opacity: .62; }
+.goals .task .plan:is(.on, :hover, :focus-visible) { opacity: 1; }
+.goals .task .plan:hover { background: rgba(var(--ink),.1); }
+.plan i { width: 46px; height: 5px; border-radius: 3px; background: linear-gradient(var(--accent), var(--accent)) 0 / calc(var(--p, 0) * 100%) 100% no-repeat, rgba(var(--ink),.2); }
+@media (prefers-reduced-motion: reduce) { .skill, .wire path, .glide, .glide * { transition: none !important; } }

@@ -2,17 +2,19 @@
 // of session is rated from 1 to 10 and a note says why the day was good or not.
 // The days before it stand above, the oldest at the top, as in a book. So the
 // timer, just below, is always one swipe away from today.
-import { cmd, h, icon, roundButton, toast } from './ui.js';
+import { cmd, h, icon, roundButton, segmented, toast } from './ui.js';
 import { app, tagOf } from './state.js';
 import { listLook, pieceImg } from './pieces.js';
 import { backdrop, many } from './theme.js';
-import { goalsBox } from './goals.js';
+import { goalsBox, planner, saveGoals } from './goals.js';
+import { draw as drawSkills, saveSkills, scrollSkills, showGoal, skillsAtEnd, skillsPage } from './skills.js';
 import { addDays, dayName, dayStart, fmtDur, period, shiftPeriod, shortDate, weekStartOf } from '../shared/stats.js';
 import { byDay, dayKey, dayTime, dayToRate, fmtMean, toRate } from '../shared/ratings.js';
 
 const SCALE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const PAGE = 30; // days that are read back at a time
 const PEEK = 58; // px of the day before that stay in sight above the day on show
+let tab = 'log'; // or 'skills', the skill tree, which shares the place above the timer
 let anchor = Date.now();
 let shown = PAGE;
 let draft = { day: null, text: '', saved: '' };
@@ -20,8 +22,19 @@ let key = '';
 
 export function openRating() { anchor = dayToRate(app.s.sessions, app.s.ratings, Date.now()); shown = PAGE; key = ''; }
 /** Open the logbook on the day of `t`, from another page. */
-export function openDay(t, go) { go('rating'); anchor = t; drawRating(go); }
-export function saveDayNote() {
+export function openDay(t, go) { tab = 'log'; go('rating'); anchor = t; drawRating(go); }
+/** Choose which of the two pages is shown the next time this one is drawn. */
+export function pickTab(id) { if (tab !== id) saveRating(); tab = id; }
+/** Keep everything that is being typed here. */
+export function saveRating() { saveDayNote(); saveGoals(); saveSkills(); }
+/** The logbook is above the timer, so its lower end leads back, and so does that of the skill tree. */
+export function atEnd() {
+  if (tab === 'skills') return skillsAtEnd();
+  const s = document.querySelector('#rating .scroll');
+  return !s || s.scrollHeight - s.clientHeight - s.scrollTop < 24;
+}
+export function scrollRating(by) { if (tab === 'skills') scrollSkills(by); else document.querySelector('#rating .scroll').scrollBy(0, by); }
+function saveDayNote() {
   if (!draft.day || draft.text === draft.saved) return;
   draft.saved = draft.text;
   cmd('dayNote', { day: draft.day, note: draft.text });
@@ -115,8 +128,21 @@ function before(days, did, until, show, more) {
     months.map((m) => [h('h3', {}, m.label), h('div', { class: 'card' }, m.days.map((d) => entry(d, sec.get(d.day), did.get(d.day), show)))]));
 }
 
+/** Put the parts of the page in place. `keep` stays where it is, or an update would end what is being typed in it. */
+function lay(root, above, keep, after = []) {
+  if (keep.parentNode === root) { for (const x of [...root.children]) if (x !== keep) x.remove(); keep.before(...above); keep.after(...after); } else root.replaceChildren(...above, keep, ...after);
+}
 export function drawRating(go) {
   const root = document.getElementById('rating');
+  const turn = (id) => { pickTab(id); drawRating(go); root.querySelector('.bar .segmented .on').focus({ preventScroll: true }); };
+  const bar = (...more) => h('div', { class: 'bar' }, roundButton('down', 'Back to timer', () => go('home')), segmented([['log', 'Logbook'], ['skills', 'Skill Tree']], tab, turn, 'Page'), ...more);
+  planner.open = (id) => { pickTab('skills'); drawRating(go); showGoal(id); };
+  if (tab === 'skills') {
+    const { box, tools } = skillsPage();
+    lay(root, [backdrop('rating'), bar(tools)], box);
+    drawSkills();
+    return;
+  }
   const p = period('D', anchor);
   const show = (t) => { saveDayNote(); anchor = t; drawRating(go); };
   const step = (n) => show(shiftPeriod('D', anchor, n));
@@ -137,12 +163,10 @@ export function drawRating(go) {
   const more = () => { const was = area.scrollHeight - area.scrollTop; shown += PAGE; drawRating(go); const next = root.querySelector('.scroll'); next.scrollTop = next.scrollHeight - was; };
   const area = h('div', { class: 'scroll' }, before(days, did, p.start, show, more), page);
   const goals = goalsBox();
-  const above = [backdrop('rating'), h('div', { class: 'bar' }, roundButton('down', 'Back to timer', () => go('home')), h('h1', {}, 'Logbook'),
-    h('div', { class: 'mid' }, h('div', { class: 'stepper' }, h('button', { 'aria-label': 'Earlier', onclick: () => step(-1) }, icon('left', 13)),
+  const above = [backdrop('rating'), bar(h('div', { class: 'mid' }, h('div', { class: 'stepper' }, h('button', { 'aria-label': 'Earlier', onclick: () => step(-1) }, icon('left', 13)),
       h('button', { class: 'text', title: 'Go to today', onclick: () => show(now) }, `${longDay(p.start)}${isToday ? ', Today' : ''}`), h('button', { 'aria-label': 'Later', disabled: p.end > now, onclick: () => step(1) }, icon('right', 13)))),
     !isToday && h('div', { class: 'end' }, h('button', { class: 'filter', onclick: () => show(now) }, 'Back to Today')))];
-  // The goals stay where they are, or an update would end what is being typed.
-  if (goals.parentNode === root) { for (const x of [...root.children]) if (x !== goals) x.remove(); goals.before(...above); goals.after(area); } else root.replaceChildren(...above, goals, area);
+  lay(root, above, goals, [area]);
   area.scrollTop = top ?? page.offsetTop - PEEK;
   if (note) { const t = document.getElementById('day-note'); t?.focus({ preventScroll: true }); t?.setSelectionRange(...note); }
   if (tag !== undefined) [...root.querySelectorAll('.scale')].find((s) => s.dataset.tag === tag)?.querySelector('[tabindex="0"]').focus({ preventScroll: true });

@@ -1,8 +1,8 @@
 {
   "name": "Agate",
   "description": "Banded stones that fill in, one ring a minute.",
-  "order": 2,
-  "sound": { "file": "alarm.mp3", "name": "Crystal Glass", "every": 5 },
+  "order": 3,
+  "sound": { "file": "alarm.mp3", "name": "Crystal Glass" },
   "mode": "dark",
   "colors": {
     "bg": "#1b1217", "bgTop": "#1c1218", "bgLow": "#2c1b22", "bar": "#1b1217",

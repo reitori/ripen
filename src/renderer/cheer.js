@@ -82,6 +82,6 @@ export function cheer(goal) {
   overlay('Goal reached', (me) => [cv, h('div', { class: 'cheer' }, pieceImg('done', 190, lookOf({ ...made(`goal ${goal.id}`), rare: true })),
     h('small', {}, `Goal reached on ${longDate(Date.now())}`), h('h2', {}, word('goalDone', 'You did it')), h('p', {}, goal.text),
     h('button', { class: 'btn primary', onclick: () => me.close() }, 'Onward'))]);
-  ring(app.s.settings.reminderSound);
+  if (!app.s.settings.mute) ring(app.s.settings.reminderSound);
   if (!calm()) fountain(cv, looks);
 }

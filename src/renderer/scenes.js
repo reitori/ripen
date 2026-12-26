@@ -4,5 +4,6 @@
 import { Archipelago } from './archipelago.js';
 import { Pile } from './pile.js';
 import { Sky } from './sky.js';
+import { Web } from './web.js';
 
-export const SCENES = { pile: Pile, archipelago: Archipelago, sky: Sky };
+export const SCENES = { pile: Pile, archipelago: Archipelago, sky: Sky, web: Web };

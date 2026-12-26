@@ -1,7 +1,7 @@
 import { cmd, confirmSheet, h, icon, overlay, roundButton, segmented, sheet } from './ui.js';
 import { activeTags, app, archivedTags, clock, elapsedMs, tagOf } from './state.js';
 import { bigTime, digits } from './digits.js';
-import { stopAlarm } from './audio.js';
+import { silence } from './audio.js';
 import { NOISES } from '../shared/noises.js';
 import { TAG_COLORS } from '../shared/colors.js';
 import { fmtClock, fmtDur, fmtTime } from '../shared/stats.js';
@@ -22,7 +22,7 @@ export const saveDraft = () => {
 
 export function primaryAction() {
   const e = app.s.engine;
-  stopAlarm();
+  silence();
   if (e.phase === 'idle') return cmd('start', {});
   if (e.phase === 'done') { saveDraft(); return cmd('startBreak'); }
   if (e.phase === 'break') return cmd('skipBreak');
@@ -66,8 +66,8 @@ function doneCard(e) {
     tagPill(e.tagId, s ? fmtDur(s.focusSec, ' ') : ''),
     s && h('textarea', { id: 'done-note', placeholder: 'What did you work on?', 'aria-label': 'Focus note', maxlength: 4000, value: draft.note, oninput: (x) => { draft.note = x.target.value; }, onchange: saveDraft }),
     h('div', { class: 'row' },
-      h('button', { class: 'btn', title: 'Time since the bell is included', onclick: () => { stopAlarm(); saveDraft(); cmd('extend'); } }, 'Keep Going', h('span', { id: 'extra' })),
-      h('button', { class: 'btn quiet', onclick: () => { stopAlarm(); saveDraft(); cmd('skipBreak'); } }, 'Skip Break')));
+      h('button', { class: 'btn', title: 'Time since the bell is included', onclick: () => { silence(); saveDraft(); cmd('extend'); } }, 'Keep Going', h('span', { id: 'extra' })),
+      h('button', { class: 'btn quiet', onclick: () => { silence(); saveDraft(); cmd('skipBreak'); } }, 'Skip Break')));
 }
 
 export function drawHome(go) {
@@ -98,7 +98,7 @@ export function drawHome(go) {
     ],
     h('button', { class: 'main-button', id: 'main', onclick: primaryAction }, label),
     roundButton('gear', 'Settings', () => go('settings'), 'edge w'), roundButton('calendar', 'Calendar', () => go('calendar'), 'edge e'),
-    roundButton('book', 'Logbook', () => go('rating'), 'edge n'), roundButton('chart', 'Summary', () => go('summary'), 'edge s'), tasksButton(),
+    roundButton('book', 'Logbook and skill tree', () => go('rating'), 'edge n'), roundButton('chart', 'Summary', () => go('summary'), 'edge s'), tasksButton(),
   ].flat().filter(Boolean));
   shown = '';
   tickHome();

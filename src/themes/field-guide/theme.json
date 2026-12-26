@@ -1,7 +1,7 @@
 {
   "name": "Field Guide",
   "description": "Hand-colored plates from old foraging books. Every session paints a mushroom, from the moss up.",
-  "order": 3,
+  "order": 4,
   "mode": "light",
   "colors": {
     "bg": "#F8F1DF",
@@ -520,8 +520,7 @@
   ],
   "sound": {
     "file": "alarm.mp3",
-    "name": "Blackbird",
-    "every": 10
+    "name": "Blackbird"
   },
   "clockArt": {
     "painter": "plate",

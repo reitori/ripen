@@ -12,6 +12,7 @@ import { agate } from './painters/agate.js';
 import { enso } from './painters/enso.js';
 import { tea } from './painters/tea.js';
 import { isle } from './painters/isle.js';
+import { knot } from './painters/knot.js';
 import { kintsugi } from './painters/kintsugi.js';
 import { deepsky, faintstar, trails } from './painters/night-sky.js';
 import { plate } from './painters/plate.js';
@@ -41,7 +42,7 @@ function put(c, r, kind, look) {
   dress(c, r, rare, (g) => p.draw(g, r, style, kind, look));
 }
 
-export const PAINTERS = { tomato, picture, agate, enso, isle, kintsugi, plate, deepsky, faintstar, trails, tea };
+export const PAINTERS = { tomato, picture, agate, enso, isle, kintsugi, knot, plate, deepsky, faintstar, trails, tea };
 const TOMATO = {
   done: { body: '#F4604C', shade: '#DB4038', light: '#FF9A80', leaf: '#7CB856', stem: '#5E9640', face: '#4A1A22', cheek: 'rgba(255,158,160,.85)' },
   abandoned: { body: '#B9D177', shade: '#93B357', light: '#E0EDB0', leaf: '#6FA34C', stem: '#568239', face: '#3D4A20', cheek: 'rgba(255,170,140,.7)' },
@@ -85,7 +86,7 @@ export function drawLive(cv, session, size) {
   cv.style.width = cv.style.height = `${size}px`;
   const c = cv.getContext('2d');
   c.translate(cv.width / 2, cv.height / 2);
-  PAINTERS[name]?.draw(c, cv.width / 2.6, { ...pieceStyle('done'), ...style }, session.progress < 1 ? 'abandoned' : 'done', { seed: seedOf(session.id), progress: session.progress, minutes: session.minutes, at: session.at, face: 0, live: true });
+  PAINTERS[name]?.draw(c, cv.width / 2.6, { ...(name === 'tomato' ? TOMATO.done : {}), ...pieceStyle('done'), ...style }, session.progress < 1 ? 'abandoned' : 'done', { seed: seedOf(session.id), progress: session.progress, minutes: session.minutes, at: session.at, face: 0, live: true });
 }
 
 /** A piece of any theme, for the theme picker. */

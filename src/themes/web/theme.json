@@ -1,0 +1,164 @@
+{
+  "name": "Web",
+  "description": "Dots and thin lines on plain graphite. Every session joins your web.",
+  "order": 8,
+  "sound": {
+    "file": "alarm.mp3",
+    "name": "Slow Horns"
+  },
+  "mode": "dark",
+  "colors": {
+    "bg": "#16181b",
+    "bgTop": "#131518",
+    "bgLow": "#1a1d21",
+    "bar": "#16181b",
+    "card": "#212429",
+    "cardHover": "#2a2e34",
+    "control": "#2d3137",
+    "controlHover": "#383d44",
+    "controlOn": "#474d56",
+    "glass": "rgba(36,40,45,.94)",
+    "sheet": "rgba(29,32,36,.98)",
+    "shade": "rgba(6,7,9,.62)",
+    "field": "rgba(0,0,0,.28)",
+    "start": "rgba(228,231,235,.94)",
+    "startHover": "#ffffff",
+    "startText": "#16181b",
+    "overlay": "rgba(15,17,19,.86)",
+    "overlayText": "#f1f3f5",
+    "overlayPill": "rgba(226,230,236,.08)",
+    "overlayOn": "#2b7a67",
+    "ink": "226,230,236",
+    "text": "#f1f3f5",
+    "soft": "#cbcfd5",
+    "mid": "#a0a6ae",
+    "dim": "#8a9199",
+    "link": "#93dcc6",
+    "onAccent": "#ffffff",
+    "blockText": "#ffffff",
+    "clock": "#f4f5f7",
+    "clockPaused": "#7f868f",
+    "clockBreak": "#9fe0cc",
+    "accent": "#86d8c0",
+    "accentDeep": "#2b7a67",
+    "bubble": "#2b7a67",
+    "today": "#2b7a67",
+    "calm": "#86d8c0",
+    "up": "#86d8c0",
+    "average": "#d9b36c",
+    "danger": "#b8434f",
+    "bad": "#f2a0a6"
+  },
+  "tagColors": [
+    "#3a9799",
+    "#b8703c",
+    "#a08336",
+    "#b9546c",
+    "#838a3a",
+    "#3c8f72",
+    "#62904a",
+    "#7f71c0",
+    "#5283bb",
+    "#a05f9b",
+    "#a8353d"
+  ],
+  "facts": "facts.json",
+  "fonts": {
+    "clock": {
+      "file": "clock.woff2"
+    }
+  },
+  "pieces": {
+    "rare": [
+      {
+        "id": "golden-thread",
+        "name": "Golden Thread",
+        "glow": "rgba(255,196,84,.55)",
+        "style": {
+          "ink": "#e9b850",
+          "accent": "#fff1c4"
+        },
+        "fact": {
+          "text": "In the Greek myth, Ariadne gives Theseus a ball of thread before he enters the Labyrinth. He ties one end at the door and follows it back out. The word \"clue\" comes from \"clew\", a ball of thread."
+        }
+      },
+      {
+        "id": "mystic-rose",
+        "name": "Mystic Rose",
+        "second": "Every dot joined to every other",
+        "size": 1.25,
+        "glow": "rgba(134,216,192,.35)",
+        "glints": false,
+        "style": {
+          "shape": "rose",
+          "accent": "#93e0c9"
+        },
+        "fact": {
+          "rows": [
+            [
+              "Dots",
+              "11"
+            ],
+            [
+              "Lines",
+              "55"
+            ]
+          ],
+          "text": "Mathematicians call this a complete graph. One more dot always adds a line to each of the others, so 11 dots need 55 lines, and 100 dots would need 4,950."
+        }
+      },
+      {
+        "id": "orb-web",
+        "name": "Orb Web",
+        "second": "With morning dew",
+        "size": 1.3,
+        "glow": "rgba(200,225,240,.3)",
+        "glints": false,
+        "style": {
+          "shape": "orb",
+          "ink": "#dfe6ee",
+          "accent": "#bfe3f2"
+        },
+        "fact": {
+          "text": "Many orb-weaving spiders take their web down almost every day and build a new one. They eat the old silk first, so little of it is lost."
+        }
+      }
+    ],
+    "one": "knot",
+    "many": "knots",
+    "done": {
+      "draw": "knot",
+      "ink": "#e4e7eb",
+      "accent": "#86d8c0"
+    },
+    "abandoned": {
+      "draw": "knot",
+      "ink": "#9aa1aa",
+      "accent": "#9aa1aa"
+    }
+  },
+  "scene": {
+    "type": "web",
+    "size": 1,
+    "lines": 0.34
+  },
+  "words": {
+    "goalDone": "It all came together",
+    "doneTitle": "Connected",
+    "breakOver": "Ready to add the next dot?",
+    "heap": "web",
+    "giveUp": "It will stay in your web as an open dot, with the time you focused."
+  },
+  "quotes": [
+    "One dot at a time.",
+    "Follow the thread.",
+    "Small things, joined.",
+    "Everything connects to something."
+  ],
+  "endings": [
+    "One more dot in your web.",
+    "That one holds.",
+    "The web grew a little.",
+    "Joined up. Rest a while."
+  ]
+}

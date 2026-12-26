@@ -16,7 +16,7 @@ const finished = () => app.s.tasks.filter((t) => !t.goal && t.done && !t.away).s
 // ---- Asking for attention ----
 const HOPS = 3600; // ms it takes
 const HIGH = 110; // px, the highest hop in style.css
-const ROOM = 14; // px around the hops that count as well
+const ROOM = 24; // px around the hops that count as well
 let due = false; let hopAt = 0; let landing; let fall; let mouse = null;
 /** The person came back to the home screen, from another page or another app, or a session has ended: the button hops when it can next be seen. */
 export function wantHop() { due = true; }
@@ -28,23 +28,31 @@ export function hopTasks() {
   hopAt = Date.now();
   document.querySelector('.edge.sw')?.replaceWith(tasksButton());
   landing = setTimeout(() => document.querySelector('.edge.sw.hop')?.classList.remove('hop'), HOPS);
+  watch();
+}
+/** Look where the mouse is while the button hops, in every theme and also when no move of the mouse is reported: it may rest there already, or Ripen is the desktop behind another app. */
+async function watch() {
+  while (document.querySelector('.edge.sw.hop')) {
+    const at = await cmd('mouse'); if (at) land(at);
+    await new Promise((next) => { setTimeout(next, 60); });
+  }
 }
 /** Whether the mouse is where the button rests, or, with `high`, anywhere up to that far above it. This place stays the same while the button moves. */
-function reachedFor(high = HIGH) {
+function reachedFor(high = HIGH, at = mouse) {
   const b = document.querySelector('.edge.sw'); const room = high ? ROOM : 2;
-  if (!mouse || !b?.offsetParent) return false;
-  const home = b.offsetParent.getBoundingClientRect(); const x = mouse.x - home.left - b.offsetLeft; const y = mouse.y - home.top - b.offsetTop;
+  if (!at || !b?.offsetParent) return false;
+  const home = b.offsetParent.getBoundingClientRect(); const x = at.x - home.left - b.offsetLeft; const y = at.y - home.top - b.offsetTop;
   return x > -room && x < b.offsetWidth + room && y > -high - room && y < b.offsetHeight + room;
 }
 /** A button in the air is hard to click, so it drops back to its place when the mouse comes for it, and at once if the mouse is there already. */
-function land() {
+function land(at = mouse) {
   const b = document.querySelector('.edge.sw.hop');
-  if (b && reachedFor()) {
+  if (b && reachedFor(HIGH, at)) {
     const from = getComputedStyle(b).transform;
     clearTimeout(landing); hopAt = 0; b.classList.remove('hop');
     fall = b.animate([{ transform: from }, { transform: 'none' }], { duration: 110, easing: 'ease-in' });
   }
-  if (fall?.playState === 'running' && reachedFor(0)) fall.finish();
+  if (fall?.playState === 'running' && reachedFor(0, at)) fall.finish();
 }
 window.addEventListener('pointermove', (e) => { mouse = { x: e.clientX, y: e.clientY }; land(); });
 for (const [where, gone] of [[document.documentElement, 'pointerleave'], [window, 'blur']]) where.addEventListener(gone, () => { mouse = null; });

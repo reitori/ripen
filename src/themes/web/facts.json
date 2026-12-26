@@ -1,0 +1,100 @@
+{
+  "title": "About networks",
+  "entries": [
+    {
+      "id": "konigsberg",
+      "title": "The seven bridges",
+      "text": "In 1736 Leonhard Euler asked whether you could walk through Königsberg and cross each of its seven bridges exactly once. He drew the town as dots and lines and proved that you cannot. That was the start of the study of networks."
+    },
+    {
+      "id": "slip-box",
+      "title": "A box of 90,000 notes",
+      "text": "The sociologist Niklas Luhmann kept about 90,000 paper cards. Each had a number, so any card could point to any other. He called the box his partner in conversation, and wrote dozens of books with it."
+    },
+    {
+      "id": "six-steps",
+      "title": "Six steps",
+      "text": "In the 1960s Stanley Milgram asked people in the middle of the United States to get a letter to a stranger near Boston, only through people they knew by first name. Most letters never arrived. Those that did took about six steps."
+    },
+    {
+      "id": "slime-mold",
+      "title": "Rail lines by slime mold",
+      "text": "In 2010 researchers laid out oat flakes like the towns around Tokyo and put a slime mold in the middle. Within about a day it had joined them with a network much like the real railways."
+    },
+    {
+      "id": "worm",
+      "title": "302 nerve cells",
+      "text": "The tiny worm C. elegans has 302 nerve cells. In 1986 it became the first animal with a full map of how its nerves are joined. Drawing it by hand took more than ten years."
+    },
+    {
+      "id": "first-message",
+      "title": "The first word was LO",
+      "text": "On October 29, 1969, a computer in Los Angeles sent the first message to one near San Francisco over the network that grew into the internet. It was meant to be \"login\", but the system crashed after two letters."
+    },
+    {
+      "id": "four-colors",
+      "title": "Four colors",
+      "text": "Turn each country on a map into a dot, and join the dots of countries that share a border. Four colors are always enough to give joined dots different ones. The question is from 1852, and the proof came in 1976, with the help of a computer."
+    },
+    {
+      "id": "page-links",
+      "title": "Links as votes",
+      "text": "The first Google ranked web pages by their links. A page counts for more when pages that count link to it. It sounds like a circle, but the numbers settle on one answer."
+    },
+    {
+      "id": "erdos",
+      "title": "The Erdős number",
+      "text": "Paul Erdős wrote about 1,500 papers with more than 500 other mathematicians. Whoever wrote one with him has the Erdős number 1, their co-authors have 2, and so on."
+    },
+    {
+      "id": "friends",
+      "title": "Your friends have more friends",
+      "text": "On average, your friends have more friends than you do. It is not about you. People with many friends turn up in many circles, so they are counted more often."
+    },
+    {
+      "id": "handshakes",
+      "title": "Odd handshakes",
+      "text": "At any party, the number of people who shook an odd number of hands is even. Every handshake is a line with two ends, so all the counts together make an even number."
+    },
+    {
+      "id": "tube-map",
+      "title": "A map of what matters",
+      "text": "In 1931 Harry Beck drew the London Underground with straight lines and even gaps, and left out how far apart the stations really are. Riders only need to know what is joined to what."
+    },
+    {
+      "id": "forest",
+      "title": "Under the forest",
+      "text": "Fungi join the roots of trees with threads finer than a hair. In 1997 Suzanne Simard and others showed that carbon passes between birch and fir trees that share them. How much the trees gain is still argued about."
+    },
+    {
+      "id": "starfish",
+      "title": "One dot that holds the web",
+      "text": "In the 1960s Robert Paine kept the starfish off a stretch of rocky shore. Mussels took over, and most of the other species went. A species that holds up so much of its web is now called a keystone species."
+    },
+    {
+      "id": "hubs",
+      "title": "Why there are hubs",
+      "text": "In many networks a few dots have most of the lines. In 1999 Albert-László Barabási and Réka Albert showed how that can happen: new dots tend to join the ones that already have many."
+    },
+    {
+      "id": "memex",
+      "title": "Trails, in 1945",
+      "text": "Vannevar Bush imagined a desk that would keep all your books and notes, and let you join any two of them into a trail to follow again later. He called it the memex. It was never built, but it helped to inspire hypertext."
+    },
+    {
+      "id": "quipu",
+      "title": "Numbers in knots",
+      "text": "The Inca kept records on quipus, cords with knots in them. The kind of knot and its place on the cord gave the number, in tens like ours."
+    },
+    {
+      "id": "golden-angle",
+      "title": "How your web grows",
+      "text": "Each new day starts its branch about 137.5 degrees around from the last one. Many plants place their leaves by the same angle. It keeps finding a gap, however many there are."
+    },
+    {
+      "id": "round-trip",
+      "title": "43 billion ways around",
+      "text": "There are more than 43 billion round trips through 15 towns. Finding the shortest one is easy to ask and very hard to do for large numbers, and nobody knows a method that is always fast."
+    }
+  ]
+}

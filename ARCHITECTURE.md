@@ -15,12 +15,18 @@ Plain JavaScript on Electron, no build step. Start it with `npm install && npm s
 - The page above the timer (`rating.js`) is the logbook: the day on show at its lower end, earlier days above it. The averages, line plots and patterns are the Ratings tab of the summary (`report.js`).
 - `src/shared/ratings.js` does the sums. A day is the mean of its ratings. A week, a month and a year are each the mean of their days, never of weeks or months, and days without a rating are left out.
 
+## The skill tree
+- `skills.js` is the second page above the timer. `rating.js` holds both and the switch between them (`tab`), so for `app.js` they are one page, `rating`.
+- `store.data.skills` is a list like `tasks`, and `src/shared/skills.js` describes a record. A line is an id in `needs` of the upper box. A box with `goal` stands for that big goal in `tasks` and takes its words and whether it is done from there, so a goal is ticked off in one place only, always after the question.
+- `treeOf` works out the rest: what is ready to learn, how far a goal is, and it drops lines that two Macs have turned into a circle. `tidy` says where everything goes. Sizes are fixed, so a tree fits every theme.
+- Scrolling stops at the edge of the tree (`scroll`), and `atEnd` lets a swipe lead home from its lower edge, as in the logbook.
+
 ## Adding to the theme system
 
 - **A look made of colors, pictures and words** needs only a theme folder.
 - **New artwork drawn by code** is a painter in `src/renderer/painters/`. Import it in `pieces.js`, add it to `PAINTERS` and name it with `"draw"` in the theme:
   `{ unique, faces(kind), draw(c, r, style, kind, look) }`. Draw centered on 0,0 within about 1.3 r. `r` is in device pixels, from about 6 (summary grid) to 90 (session finished card). `style` is the theme's `pieces.done` or `pieces.abandoned` object. `look` is `{ seed, progress, minutes, face, live }`: a stable number for each session, the share of the planned time that was finished (always 1 when completed), the minutes focused, a variant number, and `live: true` when it is being drawn behind the running clock (see `clockArt`). The same painter draws the pile, the Summary grid, all small icons and the finished card. With `unique: true` every session gets its own cached bitmap. With `pictures: true` it draws the theme's own `images` itself, and with `everyKind: true` lists show each session's own face instead of face 0.
-- **A different home screen** is a scene in `src/renderer/scenes.js`, a class that takes the canvas and has `sync()`, `setActive(on)` and `destroy()`. `pile.js` is the tomato heap. The main button is 116 by 54 points, centered 188 points above the bottom edge.
+- **A different home screen** is a scene in `src/renderer/scenes.js`, a class that takes the canvas and has `sync()`, `setActive(on)` and `destroy()`. `pile.js` is the tomato heap. `web.js` is the web of dots, whose shape comes from `web-layout.js`. The main button is 116 by 54 points, centered 188 points above the bottom edge.
 - **A picture the person can swap** is a background layer with `"slot": "picture"`. Their own file is kept in the `Pictures` folder in the app's data folder, outside the theme.
 - **Every window** calls `followTheme()` on each state update. It only reloads the theme when `themeStamp`, a hash of the theme's files, has changed.
 - **Theme colors** are CSS variables at the top of `style.css`.

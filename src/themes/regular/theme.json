@@ -4,8 +4,7 @@
   "order": 0,
   "sound": {
     "file": "alarm.mp3",
-    "name": "Counter Bell",
-    "every": 3
+    "name": "Counter Bell"
   },
   "fonts": {
     "clock": {

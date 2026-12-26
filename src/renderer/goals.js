@@ -5,12 +5,26 @@ import { cmd, h, icon } from './ui.js';
 import { app } from './state.js';
 import { lines } from './lines.js';
 import { cheer } from './cheer.js';
+import { progressOf, treeOf } from '../shared/skills.js';
 
-const rows = lines('Goal', { sure: 'Are you sure you’re done with this?', finished: cheer });
-let box; let name; let count; let list; let add;
+export const SURE = 'Are you sure you’re done with this?';
+export const planner = { open: null }; // leads to a goal in the skill tree, set by the page that holds both
+const rows = lines('Goal', { sure: SURE, finished: cheer, beside: plan });
+let tree; let box; let name; let count; let list; let add;
 
-const goals = () => app.s.tasks.filter((t) => t.goal && t.id !== 'goals').sort((a, b) => a.created - b.created);
+export const goals = () => app.s.tasks.filter((t) => t.goal && t.id !== 'goals').sort((a, b) => a.created - b.created);
 const heading = () => app.s.tasks.find((t) => t.id === 'goals')?.text || `${new Date().getFullYear()} Goals`;
+
+export const addGoal = (text) => cmd('saveTask', { text, goal: true, under: heading() });
+/** How many of a goal's skills are done, as a button that leads to them in the skill tree. */
+function plan(task, place) {
+  const at = [...tree.values()].find((s) => s.goal === task.id);
+  const { all, done } = at ? progressOf(tree, at.id) : { all: 0 };
+  const now = all ? `${done} of ${all}` : task.done ? '' : 'Plan';
+  if (place.dataset.now === now) return;
+  place.dataset.now = now;
+  place.replaceChildren(...(now ? [h('button', { class: all ? 'plan on' : 'plan', title: all ? `${now} skills done. Open the skill tree` : 'Plan it in the skill tree', onclick: () => planner.open(task.id) }, all ? h('i', { style: { '--p': done / all } }) : icon('tree', 13), now)] : []));
+}
 
 function build() {
   const rename = () => { const now = name.value.trim(); if (now && now !== heading()) cmd('nameGoals', now); else name.value = heading(); };
@@ -31,7 +45,7 @@ function build() {
 function keep() {
   const text = add.value.trim();
   add.value = '';
-  return text && cmd('saveTask', { text, goal: true, under: heading() });
+  return text && addGoal(text);
 }
 
 /** The same element each time, so that typing in it goes on through an update. */
@@ -41,6 +55,7 @@ export function goalsBox() {
   if (document.activeElement !== name) name.value = heading();
   count.textContent = done ? `${done} of ${all.length} done` : '';
   add.placeholder = all.length ? 'Add a goal' : 'Write a big goal, to see it every time you come here';
+  tree = treeOf(app.s.skills, app.s.tasks);
   rows.fill(list, [...all, add]);
   return box;
 }

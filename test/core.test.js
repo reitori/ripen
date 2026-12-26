@@ -167,15 +167,16 @@ test('themes: each has an alarm sound, and one without gets the Regular one', as
   const by = Object.fromEntries(themes.map((t) => [t.id, t.sound]));
   const own = themes.filter((t) => t.builtIn);
   assert.equal(new Set(own.map((t) => t.sound.file)).size, own.length); assert.equal(by.zen.name, 'Gong');
-  for (const t of own) { assert.match(t.sound.file, /^data:audio\/mpeg;base64,/); assert.ok(t.sound.every >= 1); }
+  for (const t of own) { assert.match(t.sound.file, /^data:audio\/mpeg;base64,/); }
   assert.equal(by['my:plain'], by.regular); assert.match(by['my:loud'].file, /^data:audio\/wav/); assert.deepEqual([problems.length, /gone/.test(problems[0])], [1, true]);
 });
 
-test('settings: the old built-in bell becomes the sound of the theme', () => {
+test('settings: the old built-in bell becomes the sound of the theme, and the old None mutes the alarm', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rp-'));
-  for (const [was, now] of [['bell', 'theme'], ['wood', 'wood'], ['none', 'none']]) {
-    fs.writeFileSync(path.join(dir, 'ripen-data.json'), JSON.stringify({ tags: [], sessions: [], settings: { reminderSound: was } }));
-    assert.equal(new Store(dir).data.settings.reminderSound, now);
+  for (const [was, alarm, now, mute] of [['bell', false, 'theme', false], ['wood', false, 'wood', false], ['none', false, 'theme', true], ['none', true, 'theme', true]]) {
+    fs.writeFileSync(path.join(dir, 'ripen-data.json'), JSON.stringify({ tags: [], sessions: [], settings: { reminderSound: was, alarm } }));
+    const s = new Store(dir).data.settings;
+    assert.deepEqual([s.reminderSound, s.mute, s.reminder], [now, mute, true]);
   }
 });
 

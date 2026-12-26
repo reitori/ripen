@@ -1,7 +1,7 @@
 {
   "name": "Kintsugi",
   "description": "Old tea bowls from a museum, broken and mended with gold. Every session puts one back together.",
-  "order": 4,
+  "order": 6,
   "mode": "dark",
   "colors": {
     "bg": "#1a0f0c",
@@ -61,8 +61,7 @@
   "facts": "facts.json",
   "sound": {
     "file": "alarm.mp3",
-    "name": "Mended Bowl",
-    "every": 8
+    "name": "Mended Bowl"
   },
   "backgrounds": {
     "home": [

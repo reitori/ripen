@@ -15,6 +15,7 @@ no credit needed. Licenses were checked on December 25 and 26, 2026.
 | Night Sky | Five glockenspiel notes with bar chimes far behind | "glock_medium_C5.wav" and "windchimes_desc1.wav" by Samulis (Versilian Studios Chamber Orchestra 2) | https://freesound.org/people/Samulis/sounds/373364/ and 375627 |
 | Old Maps | A ship's bell, four strokes in two pairs | "Ship Bell Single Ring" by Sojan | https://freesound.org/people/Sojan/sounds/353233/ |
 | Tea | A china cup rings, tea is poured, and two cups ring | "Ding 4" by Adam_N and "coffee_pouring_ST.wav" by wilhelmsqueek | https://freesound.org/people/Adam_N/sounds/325252/ and https://freesound.org/people/wilhelmsqueek/sounds/347385/ |
+| Web | Two slow, deep horn calls over a soft drum | Three "OldTrombone" notes (`Trombone_Sustain_A#1_v5_1.wav`, `Trombone_Sustain_A#1_v4_2.wav`, `Trombone_Sustain_F1_v5_2.wav`), three "Tuba" notes (`Tuba3_sus_A#0_v3_rr1_Mid.wav`, `Tuba3_sus_A#1_v3_rr1_Mid.wav`, `Tuba3_sus_F1_v2_rr1_Mid.wav`) and one timpani stroke (`Timpani2_Hit_v4_rr1_Sum.wav`) by Samulis (Versilian Studios Chamber Orchestra 2) | https://freesound.org/people/Samulis/sounds/374953/, 374951, 375035, 374265, 374266, 374263 and 373919 |
 
 The Freesound recordings were downloaded as they appear in the FSD50K collection,
 https://huggingface.co/datasets/Fhrozen/FSD50k, which lists each clip's license.

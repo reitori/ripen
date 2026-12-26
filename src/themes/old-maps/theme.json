@@ -1,7 +1,7 @@
 {
   "name": "Old Maps",
   "description": "A sea chart that you draw. Every session charts a new island, with its own story.",
-  "order": 6,
+  "order": 5,
   "mode": "light",
   "colors": {
     "bg": "#EFE0BE",
@@ -91,8 +91,7 @@
   },
   "sound": {
     "file": "alarm.mp3",
-    "name": "Ship’s Bell",
-    "every": 9
+    "name": "Ship’s Bell"
   },
   "clockArt": {
     "painter": "isle",

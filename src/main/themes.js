@@ -92,7 +92,7 @@ export function readTheme(dir, id, builtIn, pictureDir) {
     fonts: Object.fromEntries(Object.entries(t.fonts || {}).map(([k, f]) => [k, f.file ? { ...f, file: embed(dir, f.file) } : f])),
     pieces: { one: 'tomato', many: 'tomatoes', ...t.pieces, done: piece(dir, t.pieces?.done), abandoned: piece(dir, t.pieces?.abandoned), rare: rares(dir, t.pieces?.rare) },
     scene: scene(dir, t.scene), words: t.words || {}, quotes: list(t.quotes), endings: list(t.endings), facts: facts(dir, t.facts),
-    sound: t.sound?.file ? { file: embed(dir, t.sound.file), name: String(t.sound.name || 'Theme Sound').slice(0, 20), every: Number(t.sound.every) || null } : null,
+    sound: t.sound?.file ? { file: embed(dir, t.sound.file), name: String(t.sound.name || 'Theme Sound').slice(0, 20) } : null,
     css: fs.existsSync(css) ? fs.readFileSync(css, 'utf8') : '',
   };
 }

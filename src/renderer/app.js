@@ -3,9 +3,9 @@ import { app, elapsedMs } from './state.js';
 import { clearLive, drawHome, preview, primaryAction, refreshChooser, saveDraft, tickHome } from './home.js';
 import { drawCalendar, openCalendar } from './calendar.js';
 import { closeDetail, drawSummary, inDetail, openSummary } from './summary.js';
-import { drawRating, openRating, saveDayNote } from './rating.js';
+import { atEnd, drawRating, openRating, pickTab, saveRating, scrollRating } from './rating.js';
 import { askQuiet, drawSettings, openSettings } from './settings.js';
-import { playNoise, ring, startAlarm, stopAlarm, useSound } from './audio.js';
+import { playNoise, ring, useSound } from './audio.js';
 import { followTheme, themeChanged } from './follow-theme.js';
 import { onSystemChange, theme } from './theme.js';
 import { clearSprites } from './pieces.js';
@@ -13,11 +13,11 @@ import { SCENES } from './scenes.js';
 import { drawPlates, watchPlates } from './plates.js';
 import { refreshPanel, savePanel } from './panel.js';
 import { offerRecap } from './recap.js';
-import { saveGoals } from './goals.js';
 import { hopTasks, refreshTasks, saveTasks, tasksPopup, wantHop } from './tasks.js';
 import { askLink } from './links.js';
 import { offerTour } from './tour.js';
 import { swipes } from './swipe.js';
+import { stillSoon } from './still.js';
 
 const stage = document.getElementById('stage');
 const home = document.getElementById('home');
@@ -33,12 +33,12 @@ function go(next) {
   if (next === view || !DRAW[next]) return;
   while (overlayOpen()) closeTop();
   if (view === 'home') saveDraft();
-  if (view === 'rating') { saveDayNote(); saveGoals(); }
+  if (view === 'rating') saveRating();
   view = next;
   if (held?.to !== next || held.state !== app.s) { OPEN[next]?.(); draw(); }
   stage.dataset.view = next;
   letGo();
-  if (next === 'home') { wantHop(); setTimeout(remind, 420); } // once the page has slid in
+  if (next === 'home') { wantHop(); setTimeout(remind, 420); stillSoon(plain); } // once the page has slid in
   setTimeout(() => scene.setActive(seen && view === 'home'), next === 'home' ? 0 : 450);
   schedule();
 }
@@ -84,6 +84,8 @@ async function refreshTheme() {
   scene = new (SCENES[theme.t.scene.type] || SCENES.pile)(canvas, places);
   scene.setActive(seen && view === 'home');
 }
+/** The scene, when only the home page is in view. */
+const plain = () => (seen && view === 'home' && !overlayOpen() && !document.querySelector('.roaming, .panel') ? scene : null);
 function drawAll() {
   draw();
   refreshChooser();
@@ -113,13 +115,14 @@ function update(s) {
     if (!offerTour()) { askQuiet(); offerRecap(); }
     remind();
     schedule();
+    stillSoon(plain);
   }).catch((e) => { console.error(e); toast(`Something went wrong: ${e.message}`, 'error'); });
 }
 window.ripen.on('state', update);
 onSystemChange(() => { if (app.s) update(app.s); });
-window.ripen.on('go', (to) => { if (to === 'tasks') { go('home'); tasksPopup(); } else go(to); });
+window.ripen.on('go', (to) => { if (to === 'tasks') { go('home'); tasksPopup(); return; } if (['rating', 'skills'].includes(to)) { pickTab(to === 'skills' ? 'skills' : 'log'); if (view === 'rating') draw(); } go(to === 'skills' ? 'rating' : to); });
 window.ripen.on('say', (text) => toast(text, 'long'));
-window.ripen.on('bell', () => { const { alarm, reminderSound } = app.s.settings; if (alarm) startAlarm(reminderSound); else ring(reminderSound); if (alarm) go('home'); });
+window.ripen.on('bell', () => { const { alarm, mute, reminderSound } = app.s.settings; if (!mute) ring(reminderSound); if (alarm) go('home'); });
 let lastBlock = 0;
 window.ripen.on('blocked', ({ name }) => { go('home'); if (Date.now() - lastBlock > 4000) toast(`${name} is blocked while you focus. Pause to use it.`); lastBlock = Date.now(); });
 update(await window.ripen.get());
@@ -131,7 +134,7 @@ setInterval(() => { if (!seen) return; const d = new Date().toDateString(); if (
 let idle;
 function wake(ms = 2600) { home.classList.add('awake'); clearTimeout(idle); idle = setTimeout(() => home.classList.remove('awake'), ms); }
 window.addEventListener('pointermove', () => wake());
-window.addEventListener('pointerdown', () => { stopAlarm(); wake(); });
+window.addEventListener('pointerdown', () => wake());
 wake(7000);
 
 // ---- Two-finger swipes ----------------------------------------------------
@@ -165,8 +168,6 @@ function letGo() {
 /** The glide after a swipe should not scroll the page that has just arrived. */
 let gliding;
 function free() { clearTimeout(gliding); stage.classList.remove('gliding'); }
-/** The logbook is above the timer, so its lower end leads back. */
-function atEnd() { const s = document.querySelector('#rating .scroll'); return !s || s.scrollHeight - s.clientHeight - s.scrollTop < 24; }
 const swipe = swipes({
   ways() {
     if (view !== 'summary') return { home: { left: 'settings', right: 'calendar', down: 'summary', up: 'rating' }, calendar: { left: 'home' }, settings: { right: 'home' }, rating: { down: atEnd() && 'home' } }[view];
@@ -189,7 +190,6 @@ window.addEventListener('wheel', (e) => {
 
 // ---- Keyboard -------------------------------------------------------------
 window.addEventListener('keydown', (e) => {
-  stopAlarm();
   if (e.key === 'Escape') { if (overlayOpen()) closeTop(); else if (view === 'summary' && closeDetail()) draw(); else if (view !== 'home') go('home'); else if (app.s.desk) cmd('back'); return; }
   if (overlayOpen() || e.metaKey || e.ctrlKey || e.altKey || e.target.matches('input, textarea, select')) return;
   if (e.key === ' ' && view === 'home') {
@@ -201,8 +201,8 @@ window.addEventListener('keydown', (e) => {
   const to = { home: { ArrowLeft: 'settings', ArrowRight: 'calendar', ArrowDown: 'summary', ArrowUp: 'rating' }, settings: { ArrowRight: 'home' }, calendar: { ArrowLeft: 'home' }, summary: { ArrowUp: 'home' }, rating: { ArrowDown: atEnd() && 'home' } }[view][e.key];
   const scroller = view === 'summary' && document.querySelector('#summary .scroll');
   if (to && !(scroller && scroller.scrollTop > 0)) { e.preventDefault(); if (view === 'summary' && closeDetail()) draw(); else go(to); }
-  else if (view === 'rating' && /^Arrow(Up|Down)$/.test(e.key)) { e.preventDefault(); document.querySelector('#rating .scroll').scrollBy(0, e.key === 'ArrowUp' ? -110 : 110); }
+  else if (view === 'rating' && /^Arrow(Up|Down)$/.test(e.key)) { e.preventDefault(); scrollRating(e.key === 'ArrowUp' ? -110 : 110); }
 });
-window.addEventListener('beforeunload', () => { saveDraft(); savePanel(); saveDayNote(); saveTasks(); saveGoals(); });
+window.addEventListener('beforeunload', () => { saveDraft(); savePanel(); saveRating(); saveTasks(); });
 let resizeTimer;
 window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (app.s && view === 'summary') draw(); }, 120); });
