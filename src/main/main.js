@@ -902,6 +902,13 @@ const commands = {
   },
   syncNow, addQuietShortcut,
   show: showMain, back: lower, toggleMain,
+  /** The theme or light and dark have changed: a plain wallpaper in the new color, until there is a picture. macOS chooses black or white for the menu bar text by the wallpaper. */
+  tint({ key, rgb }) {
+    if (!wallpaper.on) return;
+    const [r, g, b] = rgb.map((v) => Math.min(255, Math.max(0, Math.round(v)))); const size = { width: 320, height: 200 };
+    const image = nativeImage.createFromBitmap(Buffer.alloc(size.width * size.height * 4, Buffer.from([b, g, r, 255])), size);
+    wallpaper.picture(image.toJPEG(95), String(key)).catch((e) => tell({ wallpaper: { error: e.message } }));
+  },
   /** The home page is at rest, without its clock and buttons: take the picture for the wallpaper. */
   async still(key) {
     if (!wallpaper.on || !win) return;
@@ -947,7 +954,7 @@ app.whenReady().then(() => {
   });
   setHotkey(); rotate(); evening();
   if (settings().login) try { setLogin(); } catch (e) { console.error(e); }
-  wallpaper = new Wallpaper(path.join(app.getPath('userData'), 'Wallpaper'), { free: () => desk && !covered && !raised && !!win?.isVisible(), tell: (now) => { if (win) tell({ wallpaper: now }); } });
+  wallpaper = new Wallpaper(path.join(app.getPath('userData'), 'Wallpaper'), { free: () => desk && !covered && !!win?.isVisible(), tell: (now) => { if (win) tell({ wallpaper: now }); } });
   appMenu(); createTray(); createMain(); updateFloat();
   matchWallpaper(); wallpaperSoon(true);
   systemPreferences.subscribeWorkspaceNotification?.('NSWorkspaceActiveSpaceDidChangeNotification', () => wallpaperSoon(true));

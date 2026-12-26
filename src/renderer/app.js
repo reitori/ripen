@@ -17,7 +17,7 @@ import { hopTasks, refreshTasks, saveTasks, tasksPopup, wantHop } from './tasks.
 import { askLink } from './links.js';
 import { offerTour } from './tour.js';
 import { swipes } from './swipe.js';
-import { stillSoon } from './still.js';
+import { stillSoon, tintNow } from './still.js';
 
 const stage = document.getElementById('stage');
 const home = document.getElementById('home');
@@ -107,10 +107,11 @@ function update(s) {
   queue = queue.then(async () => {
     if (!app.s) wantHop(); else if (app.s.engine.phase === 'focus' && ['done', 'break'].includes(s.engine.phase)) wantHop();
     app.s = s;
-    if (!seen) { if (themeChanged()) await changeTheme(); sound(); return; } // the rest waits until it can be seen
+    if (!seen) { if (themeChanged()) await changeTheme(); tintNow(); sound(); return; } // the rest waits until it can be seen
     document.body.classList.toggle('desk', !!s.desk);
     for (const [side, px] of Object.entries(s.desk || {})) document.body.style.setProperty(`--e-${side}`, `${px}px`);
     if (themeChanged()) await changeTheme(); else drawAll();
+    tintNow();
     sound();
     askLink();
     if (!offerTour()) { askQuiet(); offerRecap(); }
