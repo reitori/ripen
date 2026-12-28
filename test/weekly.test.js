@@ -59,3 +59,38 @@ test('sessions on a task: the CSV export names it, and reads back as before', ()
   const csv = writeSessions([{ start: 1e12, end: 1e12 + 18e5, focusSec: 1800, tagId: 'a', status: 'done', note: 'n', taskId: 't' }, { start: 2e12, end: 2e12 + 18e5, focusSec: 1800, tagId: 'a', status: 'done' }], () => 'Course', (id) => id === 't' && 'Problem set 3');
   assert.deepEqual(parseCSV(csv).map((r) => r[6]), ['Task', 'Problem set 3', '']); assert.deepEqual(readSessions(csv).sessions.map((s) => s.tag), ['Course', 'Course']);
 });
+
+const MIN = 60e3;
+const onTask = (minutes) => { const c = clockwork(); c.start = c.now; c.engine.start({ mode: 'stopwatch', taskId: 't' }); c.go = (m) => { for (let i = 0; i < m * 12; i += 1) { c.now += 5000; c.engine.tick(); } }; c.go(minutes); return c; };
+
+test('the hourly question: Yes goes on, past three hours too, and each hour asks once', () => {
+  const c = onTask(59); assert.deepEqual(c.events, ['started']); c.go(1); assert.deepEqual(c.events, ['started', 'ask']); assert.equal(c.engine.s.askedAt, c.now);
+  c.go(3); c.engine.answer(true); assert.equal(c.engine.s.askedAt, null);
+  for (let h = 2; h <= 5; h += 1) { c.go(57); assert.equal(c.events.length, h + 1); assert.equal(c.engine.s.phase, 'focus'); c.go(3); c.engine.answer(true); }
+  assert.equal(c.engine.finish(), 'done'); assert.equal(c.sessions[0].focusSec, (5 * 60 + 3) * 60);
+});
+
+test('the hourly question: no answer for five minutes stops the session at the question, and Keep Going gets the time back', () => {
+  const c = onTask(64.9); assert.equal(c.engine.s.phase, 'focus'); c.go(0.2);
+  assert.deepEqual(c.events, ['started', 'ask', 'unanswered']); assert.equal(c.engine.s.phase, 'done'); assert.equal(c.engine.s.unanswered, true);
+  assert.deepEqual([c.sessions[0].focusSec, c.sessions[0].end - c.start, c.sessions[0].status], [3600, 60 * MIN, 'done']);
+  c.go(20); c.engine.extend(); assert.equal(c.engine.s.unanswered, false); c.go(1); assert.equal(c.engine.elapsedMs() / MIN >= 86, true); assert.equal(c.events.length, 3);
+  c.go(34); assert.equal(c.events.length, 4); assert.equal(c.events[3], 'ask'); c.engine.answer(false);
+  assert.equal(c.engine.s.phase, 'done'); assert.equal(c.engine.s.unanswered, false); assert.deepEqual(c.sessions.map((s) => s.focusSec), [7200]);
+});
+
+test('the hourly question: a pause is an answer, paused time does not count, and Finish keeps everything', () => {
+  const c = onTask(40); c.engine.pause(); c.go(90); c.engine.resume(); c.go(19); assert.equal(c.events.length, 1); c.go(1); assert.equal(c.events[1], 'ask');
+  c.go(2); c.engine.pause(); assert.equal(c.engine.s.askedAt, null); c.go(30); c.engine.resume(); c.go(10); assert.equal(c.engine.s.phase, 'focus'); assert.equal(c.events.length, 2);
+  c.go(48); assert.equal(c.events[2], 'ask'); c.go(1); c.engine.finish(); assert.equal(c.sessions[0].focusSec, 121 * 60);
+});
+
+test('the hourly question: a Mac that slept through it finds the session stopped, and a restart keeps the question open', () => {
+  const c = onTask(50); c.now += 3 * 60 * MIN; c.engine.tick(); assert.deepEqual(c.events, ['started', 'unanswered']); assert.equal(c.sessions[0].focusSec, 3600); assert.equal(c.sessions[0].end, c.start + 60 * MIN);
+  const a = onTask(61); const b = clockwork(JSON.parse(JSON.stringify(a.engine.s))); b.now = a.now + MIN; b.engine.tick(); assert.ok(b.engine.s.askedAt); b.now += 4 * MIN; b.engine.tick(); assert.deepEqual(b.events, ['unanswered']);
+});
+
+test('the hourly question: other sessions are as before', () => {
+  const c = clockwork(); c.engine.start({ mode: 'stopwatch' }); for (let i = 0; i < 180; i += 1) { c.now += MIN; c.engine.tick(); }
+  assert.deepEqual(c.events, ['started', 'completed']); assert.equal(c.sessions[0].focusSec, 180 * 60);
+});

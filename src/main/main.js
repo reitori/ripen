@@ -3,7 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Engine, MIN_SAVE_SEC } from './engine.js';
+import { ANSWER_SEC, Engine, MIN_SAVE_SEC } from './engine.js';
 import { DEFAULT_SETTINGS, Store, isData } from './store.js';
 import { loadThemes, pictureFile } from './themes.js';
 import { fallbackNotice, frontApp, installedApps, isBlocked, openAtLogin, returnTo, shortcuts, syncCalendar, syncDrive } from './mac.js';
@@ -190,6 +190,8 @@ function onEngine(event, info) {
     send('bell', { kind: 'break' });
     if (settings().alarm) showMain();
   }
+  if (event === 'ask') askStill();
+  if (event === 'unanswered') notify('Your session has stopped', `No answer for ${ANSWER_SEC / 60} minutes, so it ended at ${fmtTime(engine.s.completedAt, settings().hour24)}. Keep Going brings it back.`);
   if (raised && event === 'started') lower();
   // Only a countdown has a bell that must ring on time.
   const timed = focusing() && engine.s.mode === 'countdown' && !engine.s.extending;
@@ -198,6 +200,18 @@ function onEngine(event, info) {
   changed();
   schedule();
   rotate();
+}
+/** After an hour on a task: is the person still working on it? The card for it is drawn from `askedAt`. */
+let askedOver = null; // set while Ripen came forward to ask: { app }, the one that was in front
+async function askStill() {
+  const task = store.data.tasks.find((t) => t.id === engine.s.taskId && !t.deleted);
+  // OPEN QUESTION: the question makes no sound. Should the alarm of the theme play once with it? Then send('bell') here.
+  notify('Are you still working on this?', `${task ? `${task.text}\n` : ''}Without an answer by ${fmtTime(engine.s.askedAt + ANSWER_SEC * 1000, settings().hour24)}, the session stops.`);
+  if (win?.isFocused() && win.isVisible()) { askedOver = null; return; }
+  const front = await frontApp().catch(() => null);
+  if (!engine.s.askedAt) return;
+  askedOver = { app: /\/(Finder|Ripen)\.app$/.test(front || '') ? null : front }; // Finder would open a window
+  showMain();
 }
 /** Look at the clock on each second while it runs. When it stands still, nothing needs to wake up. */
 let beat;
@@ -688,6 +702,15 @@ const commands = {
     const last = store.data.sessions.filter((s) => s.taskId === id && !s.deleted).sort((a, b) => b.start - a.start)[0];
     const tag = liveTags().find((t) => t.id === last?.tagId && !t.archived) || liveTags().find((t) => t.id === settings().lastTagId) || liveTags().find((t) => !t.archived);
     engine.start({ tagId: tag?.id ?? null, mode: 'stopwatch', taskId: id });
+  },
+  /** The answer to the hourly question. Whoever goes on gets back to the app they were in. */
+  answerStill(yes) {
+    const from = askedOver; askedOver = null;
+    if (!engine.s.askedAt) return;
+    engine.answer(yes);
+    if (!yes || !from) return;
+    if (desk) lower();
+    if (from.app) returnTo(from.app);
   },
   pause: () => engine.pause(), resume: () => engine.resume(), giveUp: () => engine.giveUp(), finish: () => engine.finish(),
   /** Where the mouse is in the window. macOS doesn't tell a window behind another app that the mouse moves over it. */

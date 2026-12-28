@@ -17,6 +17,7 @@ import { offerRecap } from './recap.js';
 import { hopTasks, refreshTasks, saveTasks, tasksPopup, tickTasks, wantHop } from './tasks.js';
 import { refreshFiles } from './goal-files.js';
 import { askLink } from './links.js';
+import { askStill } from './still-there.js';
 import { offerTour } from './tour.js';
 import { swipes } from './swipe.js';
 import { stillSoon, tintNow } from './still.js';
@@ -118,7 +119,7 @@ function update(s) {
     if (themeChanged()) await changeTheme(); else drawAll();
     tintNow();
     sound();
-    askLink();
+    askLink(); askStill();
     if (!offerTour()) { askQuiet(); offerRecap(); }
     remind();
     schedule();

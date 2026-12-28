@@ -2,12 +2,17 @@
 // stays right when windows are hidden, the Mac sleeps or the app is reopened.
 export const MIN_SAVE_SEC = 5 * 60;
 export const MAX_STOPWATCH_SEC = 180 * 60;
+// A session on a task asks now and then whether the person is still there, and stops without an answer.
+// OPEN QUESTION: this is only for sessions started from a task. Should it ask in every stopwatch session? Then drop `taskId` from `stillThere`.
+export const ASK_EVERY_SEC = 60 * 60;
+export const ANSWER_SEC = 5 * 60;
 
 const idle = () => ({
   phase: 'idle', mode: 'countdown', tagId: null, plannedSec: 0, startedAt: 0,
   pausedAt: null, pausedMs: 0, extending: false, sessionId: null,
   completedAt: null, breakKind: null, breakSec: 0,
   taskId: null, // the task or weekly goal that the session was started from
+  asked: 0, askedAt: null, unanswered: false, // how many times it has asked, when the open question came up, and whether the last one stopped the session
 });
 
 export class Engine {
@@ -24,7 +29,8 @@ export class Engine {
 
   limitSec() {
     if (this.s.phase === 'break') return this.s.breakSec;
-    return this.s.mode === 'stopwatch' ? MAX_STOPWATCH_SEC : this.s.plannedSec;
+    if (this.s.mode !== 'stopwatch') return this.s.plannedSec;
+    return this.s.taskId ? Infinity : MAX_STOPWATCH_SEC; // the limit is for a stopwatch that was forgotten, and `stillThere` looks after that
   }
 
   /** When the current countdown will reach zero, given no more pauses. */
@@ -49,7 +55,7 @@ export class Engine {
   pause() {
     this.tick();
     if (!['focus', 'break'].includes(this.s.phase) || this.s.pausedAt) return;
-    this.set({ pausedAt: this.now() });
+    this.set({ pausedAt: this.now(), askedAt: null }); // whoever pauses is there
   }
 
   resume() {
@@ -81,10 +87,10 @@ export class Engine {
     return 'done';
   }
 
-  complete(sec, end, countsInCycle) {
+  complete(sec, end, countsInCycle, unanswered = false) {
     this.save('done', sec, end);
     this.set({
-      phase: 'done', completedAt: end, pausedAt: end, extending: false,
+      phase: 'done', completedAt: end, pausedAt: end, extending: false, askedAt: null, unanswered,
       cyclePos: this.s.cyclePos + (countsInCycle ? 1 : 0),
     });
   }
@@ -104,7 +110,8 @@ export class Engine {
   extend() {
     const s = this.s;
     if (s.phase !== 'done') return;
-    this.set({ phase: 'focus', extending: true, pausedAt: null });
+    this.set({ phase: 'focus', extending: true, pausedAt: null, unanswered: false });
+    this.set({ asked: Math.floor(this.elapsedMs() / 1000 / ASK_EVERY_SEC) }); // they are there now
   }
 
   nextBreakKind() {
@@ -124,7 +131,28 @@ export class Engine {
 
   skipBreak() { if (['done', 'break'].includes(this.s.phase)) this.reset(); }
 
+  /** After each hour on a task, ask. Without an answer for five minutes, the session ends at the time of the question. */
+  stillThere() {
+    if (this.s.phase !== 'focus' || !this.s.taskId || this.s.pausedAt) return;
+    const mark = this.s.askedAt ? this.s.asked : this.s.asked + 1;
+    const over = this.elapsedMs() - mark * ASK_EVERY_SEC * 1000;
+    if (over < 0) return;
+    const late = over >= ANSWER_SEC * 1000; // also when the Mac slept through the question
+    if (!this.s.askedAt) { this.set({ asked: mark, askedAt: this.now() - over }); if (!late) this.onEvent('ask'); }
+    if (!late) return;
+    // OPEN QUESTION: the five minutes without an answer don't count. To count them, add ANSWER_SEC here, and to the end.
+    this.complete(mark * ASK_EVERY_SEC, this.s.askedAt, !this.s.extending, true);
+    this.onEvent('unanswered');
+  }
+  /** The person is still at it, or not: then it ends where the question came up. */
+  answer(yes) {
+    this.tick();
+    if (!this.s.askedAt) return;
+    if (yes) this.set({ askedAt: null }); else this.complete(this.s.asked * ASK_EVERY_SEC, this.s.askedAt, !this.s.extending);
+  }
+
   tick() {
+    this.stillThere();
     const s = this.s;
     if (s.pausedAt || s.extending || !['focus', 'break'].includes(s.phase)) return;
     if (this.now() < this.dueAt()) return;

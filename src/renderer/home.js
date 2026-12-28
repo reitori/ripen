@@ -62,7 +62,7 @@ function doneCard(e) {
   const look = s && lookOf(s);
   const [name, second] = (look && nameOf(look)) || [];
   return h('div', { class: `done-card glass${name ? ' named' : ''}${look?.rare ? ' found' : ''}` },
-    pieceImg('done', name ? 200 : 78, look), h('h2', {}, name || word('doneTitle', 'Focus complete')), h('p', {}, (name && second) || quote.text), look?.rare && h('span', { class: 'rare' }, rareLabel(look)),
+    pieceImg('done', name ? 200 : 78, look), h('h2', {}, name || word('doneTitle', 'Focus complete')), h('p', {}, e.unanswered ? `Stopped at ${fmtTime(e.completedAt, app.s.settings.hour24)}, because the question if you are still there got no answer. Keep Going counts the time since then.` : (name && second) || quote.text), look?.rare && h('span', { class: 'rare' }, rareLabel(look)),
     tagPill(e.tagId, s ? fmtDur(s.focusSec, ' ') : ''),
     s && h('textarea', { id: 'done-note', placeholder: 'What did you work on?', 'aria-label': 'Focus note', maxlength: 4000, value: draft.note, oninput: (x) => { draft.note = x.target.value; }, onchange: saveDraft }),
     h('div', { class: 'row' },
