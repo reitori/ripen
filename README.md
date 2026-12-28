@@ -4,6 +4,11 @@ A quiet focus timer for the Mac. Every session you finish grows something: a tom
 a mushroom, a mended tea bowl, a galaxy. They pile up on your home screen until the
 month is over.
 
+**This is the `challenge` branch.** It is Ripen with one more feature: for as many days as you
+choose, it closes YouTube and Reddit in your browser, except for lectures and courses. Start it in
+Settings > Challenge. The app takes the place of the ordinary Ripen and keeps your sessions and
+settings. The latest release is the ordinary Ripen, so [build this one yourself](#build-it-yourself).
+
 ![Ripen's home screen with a heap of tomatoes](docs/regular.jpg)
 
 | | |
@@ -57,14 +62,14 @@ An app that you build on your own Mac opens without that warning.
 
 ```sh
 cd ~/Downloads
-[ -d ripen-main ] || unzip -q ripen-main.zip
-cd ripen-main
+[ -d ripen-challenge ] || unzip -q ripen-challenge.zip
+cd ripen-challenge
 npm ci
 npm run app
 ```
 
 It takes a few minutes, puts Ripen in your Applications folder and opens it. To update
-later, delete the old `ripen-main` folder and zip, then do steps 2 and 3 again. Your
+later, delete the old `ripen-challenge` folder and zip, then do steps 2 and 3 again. Your
 sessions are kept elsewhere and stay.
 
 ### Other commands
