@@ -1,4 +1,4 @@
-import electron, { app, BrowserWindow, clipboard, globalShortcut, Menu, Notification, Tray, dialog, ipcMain, nativeImage, powerMonitor, powerSaveBlocker, screen, shell, systemPreferences } from 'electron';
+import electron, { app, BrowserWindow, clipboard, globalShortcut, Menu, Notification, Tray, dialog, ipcMain, nativeImage, net, powerMonitor, powerSaveBlocker, screen, shell, systemPreferences } from 'electron';
 import { createHash, randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,6 +12,7 @@ import { behind, deskOptions, dontLook, edges, fill, give, inFront, look, report
 import { Spaces } from './spaces.js';
 import { Wallpaper } from './wallpaper.js';
 import { NAME as QUIET_SHORTCUT, Quiet } from './quiet.js';
+import { Google } from './google.js';
 import { readSessions, writeSessions } from '../shared/csv.js';
 import { fmtClock, fmtTime } from '../shared/stats.js';
 import { dayKey, isDay, isScore, isWorkout, ratingId } from '../shared/ratings.js';
@@ -37,7 +38,7 @@ if (!app.requestSingleInstanceLock()) app.quit();
 let store; let engine; let win; let floatWin; let tray; let quitting = false; let awake = null;
 let desk = false; let raised = 0; // whether the window is the desktop, and since when that is in front for now
 let covered = false; // on a Mac: whether nobody can see any of the window
-let quiet; let wallpaper;
+let quiet; let wallpaper; let google;
 const spaces = new Spaces({ look: () => (desk && win ? look() : null), focus: () => app.focus({ steal: true }), give: (to) => give(to.pid), up: () => raised, lower, tell: (moves) => { if (desk && win) tell({ moves }); } });
 const canShare = isMac && !!electron.ShareMenu; // the system's share menu
 const canQuiet = isMac || !!process.env.RIPEN_SHORTCUTS;
@@ -88,7 +89,7 @@ function rotate() {
 function snapshot() {
   return {
     settings: settings(), tags: store.data.tags, sessions: store.data.sessions.filter((s) => !s.deleted), ratings: store.data.ratings.filter((r) => !r.deleted), tasks: store.data.tasks.filter((t) => !t.deleted), skills: store.data.skills.filter((s) => !s.deleted), habits: store.data.habits.filter((r) => !r.deleted),
-    engine: engine.s, nextBreak: engine.nextBreakKind(), sync, blockError, isMac, themeStamp: themeStamp(currentTheme()), version: app.getVersion(),
+    engine: engine.s, nextBreak: engine.nextBreakKind(), sync, google: google.state(), blockError, isMac, themeStamp: themeStamp(currentTheme()), version: app.getVersion(),
     minSaveSec: MIN_SAVE_SEC, dataFile: store.file, desk: desk ? edges() : null, canWallpaper, still: wallpaper.on ? { key: wallpaper.key } : null, hotkeyTaken, canShare, quiet: canQuiet ? quiet.state : null,
     welcome: !!store.data.welcome, canLinks, linkError: pages.error, link: asking?.card || null, morningUntil: shut() ? morningEnd() : null,
   };
@@ -137,6 +138,14 @@ async function calSync() {
   if (calendarAgain) { calendarAgain = false; await calSync(); }
 }
 async function syncNow() { driveSync(); await calSync(); }
+
+// ---- Google Calendar (see google.js) ------------------------------------
+const GOOGLE = 'https://calendar.google.com';
+/** A test can bring its own calendar server. */
+async function readGoogle(url) {
+  const r = await net.fetch(url.replace(GOOGLE, process.env.RIPEN_CALENDAR || GOOGLE), { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(30000) });
+  return { status: r.status, text: await r.text() };
+}
 
 // ---- Notices ------------------------------------------------------------
 const after = (ms) => new Promise((done) => { setTimeout(done, ms); });
@@ -960,6 +969,17 @@ const commands = {
     for (const a of have) if (isSilent(a.path)) out.push({ browser: path.basename(a.path, '.app'), error: explain({ error: 'silent' }, a.path) });
     return out;
   },
+  /** What the person's Google calendars hold between two moments. Newer plans follow by themselves. */
+  plans({ from, to }) { google.refresh().catch(() => {}); return google.between(from, to); },
+  addGoogle: (address) => google.add(address),
+  editGoogle: (patch) => google.edit(patch),
+  removeGoogle: (id) => google.remove(id),
+  refreshGoogle: () => google.refresh(true),
+  /** Google Calendar in the browser: its settings, or a day. */
+  openGoogle(day) {
+    const d = Number.isFinite(day) ? new Date(day) : null;
+    return shell.openExternal(`${GOOGLE}/calendar/r/${d ? `day/${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}` : 'settings'}`);
+  },
   syncNow, addQuietShortcut,
   show: showMain, back: lower, toggleMain,
   /** The theme or light and dark have changed: a plain wallpaper in the new color, until there is a picture. macOS chooses black or white for the menu bar text by the wallpaper. */
@@ -1001,6 +1021,7 @@ app.whenReady().then(() => {
   store = new Store(app.getPath('userData'));
   if (store.data.tryingDesk) { settings().desktop = false; tryingDesk(false); }
   readThemes();
+  google = new Google(app.getPath('userData'), { get: readGoogle, changed: () => send('state', snapshot()) });
   quiet = new Quiet({ call: shortcuts, on: store.data.quiet, keep: (on) => { store.data.quiet = on; store.save(); }, changed: () => send('state', snapshot()) });
   engine = new Engine({
     newId: randomUUID, getSettings: settings, saved: store.data.engine,

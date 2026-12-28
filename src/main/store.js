@@ -16,7 +16,7 @@ export const DEFAULT_SETTINGS = {
   desktop: false, wallpaper: true, hotkey: 'Control+Alt+Command+R', quiet: true, quietAsked: false,
   icloud: false, calendarSync: false, calendarName: 'Ripen',
   lastTagId: 'deep-work', lastMinutes: 25, lastMode: 'countdown',
-  calendarView: 'week', summaryView: 'W', focusTimeSet: false, recapSeen: 0,
+  calendarView: 'week', calendarMain: 'focus', calendarOver: true, summaryView: 'W', focusTimeSet: false, recapSeen: 0,
   habitView: 'calendar', rateReminder: true, rateAt: 21 * 60, login: false,
 };
 
@@ -70,10 +70,10 @@ export function mergeById(a, b) {
   return [...out.values()];
 }
 
-export function writeAtomic(file, text) {
+export function writeAtomic(file, text, mode) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.tmp`;
-  fs.writeFileSync(tmp, text);
+  fs.writeFileSync(tmp, text, { mode });
   fs.renameSync(tmp, file);
 }
 

@@ -13,6 +13,7 @@ these credits on.
 | Star positions in Night Sky | d3-celestial by Olaf Frohn | [BSD 3-Clause](src/themes/night-sky/LICENSE-d3-celestial.txt) |
 | The word table for video titles | Learned from YouNiverse (Manoel Horta Ribeiro, Robert West) and a data set by ScriptSmith | CC BY 4.0, [details](src/shared/TITLES.md) |
 | The Do Not Disturb shortcut | The Do Not Disturb extension for Raycast | [MIT](src/main/shortcut/README.md) |
+| Reading calendar files | ical.js by Philipp Kewisch and contributors | [MPL 2.0](src/main/vendor/LICENSE-ical.txt) |
 | Falling and rolling | Matter.js by Liam Brummitt and contributors | [MIT](src/renderer/vendor/LICENSE-matter.txt) |
 | The app itself | Electron, with Chromium and Node.js | MIT and others. Both files are inside the app, in `Contents/Resources`. |
 | Inter, Nunito | Their project authors | [OFL 1.1](src/renderer/fonts). The numerals in Web are Inter too. |
