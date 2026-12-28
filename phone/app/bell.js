@@ -1,0 +1,56 @@
+// What rings when a session ends that was started on this phone. A web app can't ring by itself once the phone is
+// locked, so the service sends a notification at the right moment. An alarm sounds once: when the notification is on
+// its way, the page itself stays silent.
+import { db, save } from './db.js';
+import { fromBase64 } from './ripen/phone-link.js';
+import { call } from './talk.js';
+
+export const can = 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window;
+/** 'on', 'ask', 'no' (turned down in Settings) or 'never' (this browser can't). */
+export const permission = () => (!can ? 'never' : { granted: 'on', denied: 'no' }[Notification.permission] || 'ask');
+export const on = () => permission() === 'on' && !!db.signedAt;
+
+/** Tell the service where to send notifications. Done again now and then, because iOS drops a sign-up at times. */
+export async function signUp(force = false) {
+  if (permission() !== 'on' || !db.code || !db.key) return false;
+  const worker = await navigator.serviceWorker.ready;
+  let sub = await worker.pushManager.getSubscription();
+  if (sub && db.signedKey !== db.key) { await sub.unsubscribe(); sub = null; } // the service was set up anew
+  sub ||= await worker.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromBase64(db.key) });
+  if (!force && db.signedTo === sub.endpoint && Date.now() - db.signedAt < 864e5) return true;
+  const { endpoint, keys: { p256dh, auth } } = sub.toJSON();
+  await call('phone', { endpoint, p256dh, auth });
+  Object.assign(db, { signedKey: db.key, signedTo: endpoint, signedAt: Date.now() }); save();
+  return true;
+}
+/** Must be called straight from a tap. */
+export async function askPermission() {
+  if (await Notification.requestPermission() !== 'granted') return false;
+  await signUp(true);
+  await call('test', {});
+  return true;
+}
+export const test = () => call('test', {});
+export async function signOff() {
+  const sub = can && await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription();
+  if (!sub) return;
+  await call('phone', { endpoint: sub.endpoint, off: true }).catch(() => {});
+  await sub.unsubscribe();
+}
+
+// ---- Without notifications: the bell of the page, while it is open ----
+let sound;
+/** A page may only play what a tap has allowed. */
+export function warmUp() {
+  if (on() || sound) return;
+  sound = new Audio('alarm.mp3'); sound.muted = true;
+  sound.play().then(() => { sound.pause(); sound.currentTime = 0; sound.muted = false; }).catch(() => { sound = null; });
+}
+export function ring() { if (!on() && sound && !document.hidden) { sound.currentTime = 0; sound.play().catch(() => {}); } }
+
+// ---- The iPhone's own Clock ----
+export const SHORTCUT = 'Ripen Alarm';
+/** Run the person's shortcut, which starts a timer in Clock. That one rings in Silent mode and in every Focus. The session is sent first, because this leads to another app. */
+export function startClock(minutes) {
+  setTimeout(() => { location.href = `shortcuts://run-shortcut?name=${encodeURIComponent(SHORTCUT)}&input=text&text=${Math.max(1, Math.round(minutes))}`; }, 150);
+}
