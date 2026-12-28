@@ -14,7 +14,7 @@ const PRESETS = [15, 25, 30, 45, 60, 90, 120, 180];
 let quote = { key: null, text: '' };
 let draft = { id: null, note: '' };
 let shown = '';
-let big = ''; // what the large digits show, 'time' or 'timer'
+let big = ''; let swapAt = 0; // what the large digits show, 'time' or 'timer', and when that changed
 
 export const saveDraft = () => {
   if (draft.id && draft.note !== draft.saved) { draft.saved = draft.note; cmd('note', { id: draft.id, note: draft.note }); }
@@ -76,7 +76,7 @@ export function drawHome(go) {
   const had = document.activeElement?.id === 'done-note' ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
   const run = e.phase === 'focus';
   // Without a session the time of day is large and the length of the next one small. With one, they change places.
-  const kind = e.phase === 'idle' ? 'time' : 'timer'; const swapped = big && big !== kind; big = kind;
+  const kind = e.phase === 'idle' ? 'time' : 'timer'; if (big && big !== kind) swapAt = Date.now(); big = kind; const swapped = Date.now() - swapAt < 800;
   const label = { idle: 'Start Focus', done: nextBreak === 'long' ? 'Start Long Break' : 'Start Break', break: 'Skip Break', focus: e.pausedAt ? 'Resume' : 'Pause' }[e.phase];
   if (run && !e.extending && quote.key !== e.sessionId) quote = { key: e.sessionId, text: pick(quotes()), at: Date.now(), fresh: Date.now() - e.startedAt < 4000 };
   const noise = NOISES.find(([id]) => id === st.noise);
@@ -101,7 +101,7 @@ export function drawHome(go) {
     roundButton('book', 'Logbook and skill tree', () => go('rating'), 'edge n'), roundButton('chart', 'Summary', () => go('summary'), 'edge s'), tasksButton(),
   ].flat().filter(Boolean));
   // The page is drawn again whenever something changes. What came in with a movement goes on from where it was, instead of coming in again.
-  for (const el of ui.querySelectorAll('.quote, .done-card')) for (const a of el.getAnimations({ subtree: true })) a.currentTime = Date.now() - quote.at;
+  for (const el of ui.querySelectorAll('.quote, .done-card, .swapped')) for (const a of el.getAnimations({ subtree: true })) a.currentTime = Date.now() - (el.matches('.swapped') ? swapAt : quote.at);
   shown = '';
   tickHome();
   if (had) { const t = document.getElementById('done-note'); t?.focus(); t?.setSelectionRange(...had); }
