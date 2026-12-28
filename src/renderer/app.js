@@ -2,8 +2,8 @@ import { cmd, closeTop, overlayOpen, toast } from './ui.js';
 import { app, elapsedMs } from './state.js';
 import { clearLive, drawHome, preview, primaryAction, refreshChooser, saveDraft, tickHome } from './home.js';
 import { drawCalendar, openCalendar } from './calendar.js';
-import { closeDetail, drawSummary, inDetail, openSummary } from './summary.js';
-import { atEnd, drawRating, openRating, pickTab, saveRating, scrollRating } from './rating.js';
+import { closeDetail, drawSummary, inDetail, openSummary, summaryTabs } from './summary.js';
+import { atEnd, drawRating, openRating, pickTab, ratingTabs, saveRating, scrollRating } from './rating.js';
 import { askQuiet, drawSettings, openSettings } from './settings.js';
 import { alarmVolume, playNoise, ring, useSound } from './audio.js';
 import { followTheme, themeChanged } from './follow-theme.js';
@@ -24,6 +24,7 @@ const home = document.getElementById('home');
 const canvas = document.getElementById('pile');
 const DRAW = { home: drawHome, calendar: drawCalendar, summary: drawSummary, settings: drawSettings, rating: drawRating };
 const OPEN = { calendar: openCalendar, summary: openSummary, settings: openSettings, rating: openRating };
+const TABS = { summary: summaryTabs, rating: ratingTabs }; // pages that are two pages side by side
 let view = 'home';
 let scene;
 watchPlates(home, canvas, () => !!scene?.drag);
@@ -142,8 +143,12 @@ wake(7000);
 // ---- Two-finger swipes ----------------------------------------------------
 // The next page follows the fingers for the first few pixels, then slides in.
 let held = null;
+/** Where a swipe sideways leads within a page, such as { right: 'tab skills' }. */
+const beside = () => Object.fromEntries(Object.entries(TABS[view]?.beside() || {}).map(([way, id]) => [way, id && `tab ${id}`]));
+const tabOf = (to) => to.startsWith('tab ') && to.slice(4);
 function hold(to, px) {
   if (to === 'back') return;
+  if (tabOf(to)) { TABS[view].follow(tabOf(to), px); return; }
   if (held?.to !== to) {
     letGo();
     OPEN[to]?.();
@@ -162,6 +167,7 @@ function hold(to, px) {
 }
 /** The pages slide from where they are to where they belong. */
 function letGo() {
+  TABS[view]?.drop();
   if (!held) return;
   clearTimeout(held.timer);
   for (const page of [held.side, home]) { page.classList.remove('held'); page.style.transform = ''; }
@@ -172,12 +178,12 @@ let gliding;
 function free() { clearTimeout(gliding); stage.classList.remove('gliding'); }
 const swipe = swipes({
   ways() {
-    if (view !== 'summary') return { home: { left: 'settings', right: 'calendar', down: 'summary', up: 'rating' }, calendar: { left: 'home' }, settings: { right: 'home' }, rating: { down: atEnd() && 'home' } }[view];
-    const atTop = !(document.querySelector('#summary .scroll')?.scrollTop > 24);
-    return inDetail() ? { left: 'back', up: atTop && 'back' } : { up: atTop && 'home' };
+    if (view !== 'summary') return { home: { left: 'settings', right: 'calendar', down: 'summary', up: 'rating' }, calendar: { left: 'home' }, settings: { right: 'home' }, rating: { down: atEnd() && 'home', ...beside() } }[view];
+    const atTop = !(document.querySelector('#summary .on .scroll')?.scrollTop > 24);
+    return inDetail() ? { left: 'back', up: atTop && 'back' } : { up: atTop && 'home', ...beside() };
   },
   follow: hold,
-  take(to) { stage.classList.add('gliding'); if (to === 'back') { closeDetail(); draw(); } else go(to); },
+  take(to) { stage.classList.add('gliding'); if (to === 'back') { closeDetail(); draw(); } else if (tabOf(to)) TABS[view].turn(tabOf(to)); else go(to); },
   drop: letGo,
   free,
 });
@@ -201,7 +207,9 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   const to = { home: { ArrowLeft: 'settings', ArrowRight: 'calendar', ArrowDown: 'summary', ArrowUp: 'rating' }, settings: { ArrowRight: 'home' }, calendar: { ArrowLeft: 'home' }, summary: { ArrowUp: 'home' }, rating: { ArrowDown: atEnd() && 'home' } }[view][e.key];
-  const scroller = view === 'summary' && document.querySelector('#summary .scroll');
+  const next = !e.defaultPrevented && !(view === 'summary' && inDetail()) && beside()[{ ArrowLeft: 'left', ArrowRight: 'right' }[e.key]];
+  if (next) { e.preventDefault(); TABS[view].turn(tabOf(next)); return; }
+  const scroller = view === 'summary' && document.querySelector('#summary .on .scroll');
   if (to && !(scroller && scroller.scrollTop > 0)) { e.preventDefault(); if (view === 'summary' && closeDetail()) draw(); else go(to); }
   else if (view === 'rating' && /^Arrow(Up|Down)$/.test(e.key)) { e.preventDefault(); scrollRating(e.key === 'ArrowUp' ? -110 : 110); }
 });
