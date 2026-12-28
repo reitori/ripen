@@ -48,7 +48,9 @@ function read() {
   const list = app.s.skills.map((s) => (live.has(s.id) ? { ...s, ...live.get(s.id) } : s));
   const known = new Set(list.map((s) => s.id));
   for (const [id, p] of live) if (!known.has(id) && p.created) list.push({ id, state: 'todo', needs: [], ...p });
-  t = treeOf(list.filter((s) => !s.deleted), app.s.tasks, linesOf);
+  const now = list.filter((s) => !s.deleted);
+  t = treeOf(now, app.s.tasks, linesOf);
+  if (!was.size) closeUp(treeOf(now, app.s.tasks));
   if ([...t.values()].some((s) => was.has(s.id) && sizeOf(was.get(s.id)).h !== sizeOf(s).h) && !inOrder(t)) makeRoom(was);
 }
 const change = (id, part) => { live.set(id, { ...live.get(id), ...part }); };
@@ -62,6 +64,13 @@ async function save() {
 function place(at) {
   for (const [id, p] of at) { const s = t.get(id); if (s.x !== p.x || s.y !== p.y) change(id, p); }
   read();
+}
+/** Ripen 1.11 kept the rows further apart. The trees that it had put in order get the new distance, once. */
+function closeUp(was) {
+  const own = [...t.values()].filter((s) => !s.over.length && inOrder(was, s.id, 62) && !inOrder(t, s.id)).map((s) => s.id);
+  if (!own.length) return;
+  moved = true;
+  if (inOrder(was, null, 62)) place(tidy(t)); else for (const id of own) place(tidy(t, id));
 }
 /** Boxes have grown or shrunk with their names. They keep their upper edge, and what was in order is put in order again. */
 function makeRoom(was) {
@@ -97,7 +106,7 @@ const middle = () => [(box.clientWidth / 2 - cam.x) / cam.z, (box.clientHeight /
 /** A place for one more skill that `over` takes: after the last one, or below. */
 function spotBelow(over) {
   const s = t.get(over); const others = s.needs.map((id) => t.get(id)); const end = others.at(-1);
-  if (!end) return freeSpot(s.x, s.y + sizeOf(s).h / 2 + 90);
+  if (!end) return freeSpot(s.x, s.y + sizeOf(s).h / 2 + 60);
   return s.isGoal ? freeSpot(end.x + 210, end.y) : freeSpot(end.x, end.y + sizeOf(end).h / 2 + 36);
 }
 /** A new box to write in: below `over`, at a point, or on its own. `star` makes it a big goal. */

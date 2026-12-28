@@ -18,7 +18,8 @@ export const sizeOf = ({ isGoal, lines = 1 }) => (isGoal ? { w: GOAL.w, h: Math.
 const IN = 30; // how far a list of skills is moved in from the one above it
 const BETWEEN = 12; // room between two in such a list
 const FIRST = 22; // room above the first
-const ROW = 62; // room between two rows
+// OPEN QUESTION: are the rows close enough now? This was 62 until 1.11.2.
+const ROW = 36; // room between two rows
 const GAP = 30; // room between two branches
 const APART = 80; // room between two trees
 
@@ -101,7 +102,7 @@ export function rootOf(t, id) { let s = t.get(id); while (s?.over.length) s = t.
  * goal follow. With `only`, just the tree under that skill is put in order, where it
  * stands.
  */
-export function tidy(t, only = null) {
+export function tidy(t, only = null, row = ROW) {
   const at = new Map();
   // A skill that several others need hangs below the lowest of them.
   const deep = new Map();
@@ -145,7 +146,7 @@ export function tidy(t, only = null) {
     at.set(id, { x, y });
     const { w, h } = sizeOf(t.get(id)); const low = y + h / 2;
     if (listed(id)) list(id, x - w / 2, low, FIRST);
-    else kids.get(id).forEach((n, i) => put(n, x + wide.get(id).at[i], low + ROW + sizeOf(t.get(n)).h / 2));
+    else kids.get(id).forEach((n, i) => put(n, x + wide.get(id).at[i], low + row + sizeOf(t.get(n)).h / 2));
   };
   if (only) { measure(only); const { x, y } = t.get(only); put(only, x, y); return at; }
 
@@ -167,4 +168,4 @@ export function tidy(t, only = null) {
   });
   return at;
 }
-export const inOrder = (t, only = null) => [...tidy(t, only)].every(([id, p]) => Math.abs(p.x - t.get(id).x) < 1 && Math.abs(p.y - t.get(id).y) < 1);
+export const inOrder = (t, only = null, row = ROW) => [...tidy(t, only, row)].every(([id, p]) => Math.abs(p.x - t.get(id).x) < 1 && Math.abs(p.y - t.get(id).y) < 1);
