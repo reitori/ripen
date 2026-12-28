@@ -398,7 +398,7 @@ div.qr { display: grid; place-items: center; background: none; box-shadow: inset
 .find small span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .find .dot { width: 7px; height: 7px; }
 .chart { position: relative; height: 164px; margin: 16px 0 0; }
-.chart .plot { position: absolute; inset: 6px 0 22px; }
+.chart .bar-area { position: absolute; inset: 6px 0 22px; }
 .tickline { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(var(--ink),.12); }
 .tickline span { position: absolute; right: 0; top: 2px; font-size: 8.5px; color: var(--dim); font-weight: 700; }
 .tickline.avg { border-color: var(--average); z-index: 1; }

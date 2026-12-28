@@ -139,7 +139,7 @@ function chart(sum, p) {
     ticks.push(h('div', { class: 'tickline', style: { bottom: y(v) } }, !close && h('span', {}, v % 3600 ? `${v / 60}m` : `${v / 3600}h`)));
   }
   if (averageLine && sum.avg) ticks.push(h('div', { class: 'tickline avg', style: { bottom: y(sum.avg) } }, h('span', {}, fmtDur(sum.avg, ' '))));
-  return h('div', { class: 'chart' }, h('div', { class: 'plot' }, ticks,
+  return h('div', { class: 'chart' }, h('div', { class: 'bar-area' }, ticks,
     h('div', { class: 'bars' }, sum.buckets.map((b) => {
       const el = h('button', { 'aria-label': `${b.title}: ${fmtDur(b.sec, ' ')}`, onmouseenter: () => { if (b.sec) showTip(el, b); }, onfocus: () => { if (b.sec) showTip(el, b); }, onmouseleave: hideTip, onblur: hideTip },
         b.sec ? h('div', { class: 'stack', style: { height: y(b.sec) } }, order.filter((id) => b.parts.has(id)).map((id) => h('i', { style: { height: `${(b.parts.get(id) / b.sec) * 100}%`, background: tagOf(id).color } }))) : h('div', { class: 'stack none' }));
