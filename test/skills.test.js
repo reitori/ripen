@@ -41,12 +41,18 @@ test('skills: Tidy Up leaves nothing on top of something else, and changes nothi
     const list = Array.from({ length: n }, (_, i) => skill(name(i), [], { x: rnd(900), y: rnd(700), created: i, goal: rnd(9) === 0 ? 'g' : null }));
     for (let i = 1; i < n; i += 1) for (let k = rnd(3); k; k -= 1) list[rnd(i)].needs.push(name(i));
     const put = (at) => list.map((s) => ({ ...s, ...at.get(s.id) }));
-    const t = treeOf(put(tidy(treeOf(list, [goal]))), [goal]); const all = [...t.values()];
+    const lines = (s) => 1 + (s.created % 5); const t = treeOf(put(tidy(treeOf(list, [goal], lines))), [goal], lines); const all = [...t.values()];
     assert.ok(all.every((s) => Number.isInteger(s.x) && Number.isInteger(s.y)));
     for (const a of all) for (const b of all) if (a.id < b.id) assert.ok(Math.abs(a.x - b.x) >= (sizeOf(a).w + sizeOf(b).w) / 2 || Math.abs(a.y - b.y) >= (sizeOf(a).h + sizeOf(b).h) / 2, `${a.id} and ${b.id} in round ${round}`);
     for (const s of all) for (const id of s.needs) assert.ok(t.get(id).y > s.y || s.over.length + t.get(id).over.length > 1);
     assert.ok(inOrder(t), `round ${round}`);
   }
+});
+
+test('skills: a box is as tall as its name, and the tree makes room', () => {
+  const list = [skill('a', ['b']), skill('b', ['c'], { y: 100 }), skill('c', [], { y: 200 })]; const lines = (n) => (s) => (s.id === 'b' ? n : 1);
+  const [one, five] = [1, 5].map((n) => treeOf(list, [], lines(n))); assert.equal(sizeOf(one.get('b')).h, 48); assert.equal(sizeOf(treeOf(list, [], lines(2)).get('b')).h, 48);
+  const more = sizeOf(five.get('b')).h - 48; assert.equal(more, 50); assert.equal(tidy(five).get('c').y - tidy(one).get('c').y, more);
 });
 
 test('skills: only proper parts of a change are saved', () => {

@@ -15,9 +15,12 @@ import { MOST, branch, inOrder, leadsTo, progressOf, rootOf, sizeOf, tidy, treeO
 
 const STATE = [['todo', 'Not Started'], ['learning', 'Learning'], ['done', 'Done']];
 const WORDS = { ready: 'ready to learn', learning: 'learning', done: 'done', later: 'later' };
+const FULL = 8; // lines in a box, as in style.css
 const GRID = 20; const SNAP = 10; const EDGE = 40; const LOW = 70; // px
 const cam = { x: 0, y: 0, z: 1, set: false };
 const live = new Map(); // changes that are not saved yet, by id
+const typed = new Map(); // names that are being written or on their way to the file, by id
+const counted = new Map(); // how many lines a name takes
 const boxes = new Map(); const wires = new Map();
 let t = new Map();
 let sel = null; // { id } or { from, to }
@@ -25,17 +28,32 @@ let editing = null;
 let asking = false;
 let drag = null;
 let last = { on: null, at: 0 }; // the click before, for a double-click
+let moved = false; // names that grew have moved something, which is not saved yet
+let ruler; let font;
 let box; let world; let web; let ghost; let tip; let key; let hint; let chips; let empty; let tools; let tidyUp; let zoomText;
 
+/** How many lines a name takes in its box, measured once in a copy that nobody sees. */
+function linesOf(s) {
+  const name = typed.get(s.id) ?? s.name; const k = `${s.isGoal}${font}${name}`;
+  if (!counted.has(k)) {
+    if (!ruler) { ruler = h('div', { 'aria-hidden': 'true' }, h('b')); document.body.append(ruler); }
+    ruler.className = `skill-ruler${s.isGoal ? ' goal' : ''}`;
+    const b = ruler.firstChild; b.textContent = name;
+    counted.set(k, Math.max(1, Math.round(b.offsetHeight / parseFloat(getComputedStyle(b).lineHeight))));
+  }
+  return counted.get(k);
+}
 function read() {
+  const was = t; font = getComputedStyle(document.body).fontFamily;
   const list = app.s.skills.map((s) => (live.has(s.id) ? { ...s, ...live.get(s.id) } : s));
   const known = new Set(list.map((s) => s.id));
   for (const [id, p] of live) if (!known.has(id) && p.created) list.push({ id, state: 'todo', needs: [], ...p });
-  t = treeOf(list.filter((s) => !s.deleted), app.s.tasks);
+  t = treeOf(list.filter((s) => !s.deleted), app.s.tasks, linesOf);
+  if ([...t.values()].some((s) => was.has(s.id) && sizeOf(was.get(s.id)).h !== sizeOf(s).h) && !inOrder(t)) makeRoom(was);
 }
 const change = (id, part) => { live.set(id, { ...live.get(id), ...part }); };
 async function save() {
-  const sent = [...live].filter(([, p]) => !p.deleted);
+  const sent = [...live].filter(([, p]) => !p.deleted); moved = false;
   draw();
   try { if (sent.length) await cmd('saveSkills', sent.map(([id, p]) => ({ id, ...p }))); } finally { for (const [id, p] of sent) if (live.get(id) === p) live.delete(id); draw(); }
 }
@@ -44,6 +62,13 @@ async function save() {
 function place(at) {
   for (const [id, p] of at) { const s = t.get(id); if (s.x !== p.x || s.y !== p.y) change(id, p); }
   read();
+}
+/** Boxes have grown or shrunk with their names. They keep their upper edge, and what was in order is put in order again. */
+function makeRoom(was) {
+  const all = inOrder(was); const own = [...t.values()].filter((s) => !s.over.length && was.has(s.id) && inOrder(was, s.id)).map((s) => s.id);
+  for (const s of t.values()) { const by = was.has(s.id) ? (sizeOf(s).h - sizeOf(was.get(s.id)).h) / 2 : 0; if (by) change(s.id, { y: s.y + by }); }
+  moved = true; read();
+  if (all) place(tidy(t)); else for (const id of own) place(tidy(t, id));
 }
 /** Make a change, and put things in order again if they were before: all of them, or else the tree that `near` is in. */
 function reshape(run, near = null) {
@@ -72,8 +97,8 @@ const middle = () => [(box.clientWidth / 2 - cam.x) / cam.z, (box.clientHeight /
 /** A place for one more skill that `over` takes: after the last one, or below. */
 function spotBelow(over) {
   const s = t.get(over); const others = s.needs.map((id) => t.get(id)); const end = others.at(-1);
-  if (!end) return freeSpot(s.x, s.y + 120);
-  return s.isGoal ? freeSpot(end.x + 210, end.y) : freeSpot(end.x, end.y + 60);
+  if (!end) return freeSpot(s.x, s.y + sizeOf(s).h / 2 + 90);
+  return s.isGoal ? freeSpot(end.x + 210, end.y) : freeSpot(end.x, end.y + sizeOf(end).h / 2 + 36);
 }
 /** A new box to write in: below `over`, at a point, or on its own. `star` makes it a big goal. */
 function add({ over = null, at = null, star = false } = {}) {
@@ -143,7 +168,7 @@ export function showGoal(task) {
 function edit(id, more = {}) {
   sel = { id }; asking = false;
   const s = t.get(id);
-  const area = h('textarea', { rows: 2, maxlength: s.isGoal ? 500 : MOST, 'aria-label': 'Name', placeholder: more.star ? 'Your big goal' : 'Name a skill', value: s.name, onblur: () => endEdit() });
+  const area = h('textarea', { rows: 2, maxlength: s.isGoal ? 500 : MOST, 'aria-label': 'Name', placeholder: more.star ? 'Your big goal' : 'Name a skill', value: s.name, onblur: () => endEdit(), oninput: () => { typed.set(id, area.value); draw(); } });
   editing = { id, area, ...more };
   draw();
   boxes.get(id).el.append(area);
@@ -155,10 +180,11 @@ function endEdit(keep = true) {
   const { id, area, fresh, star, from } = editing;
   editing = null; area.remove();
   const s = t.get(id); const name = keep ? area.value.trim().replace(/\s+/g, ' ') : '';
-  if (fresh && !name) { live.clear(); sel = from && (from.id ? t.has(from.id) : true) ? from : null; draw(); return; }
-  if (name && name !== s.name) { if (s.isGoal) cmd('saveTask', { id: s.goal, text: name }); else change(id, { name }); }
+  if (name && name !== s.name) typed.set(id, name); else typed.delete(id);
+  if (fresh && !name) { live.clear(); moved = false; sel = from && (from.id ? t.has(from.id) : true) ? from : null; draw(); return; }
+  if (typed.has(id) && !s.isGoal) change(id, { name });
   read();
-  const saved = save();
+  const saved = Promise.all([save(), typed.has(id) && s.isGoal && cmd('saveTask', { id: s.goal, text: name })]).finally(() => { if (editing?.id !== id && typed.delete(id)) draw(); });
   if (star) saved.then(() => makeGoal(id));
 }
 /** Keep what is being typed. */
@@ -237,7 +263,8 @@ function drawBox(s) {
   const on = sel?.id === s.id;
   it.el.className = `skill ${s.standing}${s.isGoal ? ' goal' : ''}${on ? ' on' : ''}${editing?.id === s.id ? ' editing' : ''}${drag?.aim === s.id ? ' aim' : ''}`;
   it.el.style.transform = `translate(${s.x - w / 2}px, ${s.y - tall / 2}px)`;
-  it.name.textContent = s.name; it.el.title = s.name.length > 30 ? s.name : '';
+  it.el.style.height = `${tall}px`;
+  it.name.textContent = typed.get(s.id) ?? s.name; it.el.title = s.lines >= FULL ? s.name : '';
   const { all, done } = s.isGoal ? progressOf(t, s.id) : { all: 0, done: 0 };
   it.more.textContent = !s.isGoal ? '' : s.state === 'done' ? 'Reached' : !all ? 'Add what it takes' : done === all ? 'Every skill is done' : `${done} of ${all} skills done`;
   it.bar.style.setProperty('--p', all ? done / all : 0);
@@ -301,6 +328,7 @@ function drawAround() {
 }
 export function draw() {
   read();
+  if (moved && !editing && !drag) { save(); return; }
   if (sel && !(sel.id ? t.has(sel.id) : t.get(sel.from)?.needs.includes(sel.to))) { sel = null; asking = false; }
   for (const [id, it] of boxes) if (!t.has(id)) { it.el.remove(); boxes.delete(id); }
   for (const s of t.values()) drawBox(s);

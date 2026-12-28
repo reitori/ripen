@@ -18,7 +18,7 @@ Plain JavaScript on Electron, no build step. Start it with `npm install && npm s
 ## The skill tree
 - `skills.js` is the second page above the timer. `rating.js` holds both and the switch between them (`tab`), so for `app.js` they are one page, `rating`.
 - `store.data.skills` is a list like `tasks`, and `src/shared/skills.js` describes a record. A line is an id in `needs` of the upper box. A box with `goal` stands for that big goal in `tasks` and takes its words and whether it is done from there, so a goal is ticked off in one place only, always after the question.
-- `treeOf` works out the rest: what is ready to learn, how far a goal is, and it drops lines that two Macs have turned into a circle. `tidy` says where everything goes. Sizes are fixed, so a tree fits every theme.
+- `treeOf` works out the rest: what is ready to learn, how far a goal is, and it drops lines that two Macs have turned into a circle. `tidy` says where everything goes. A box is always as wide, and as tall as the lines of its name, which `linesOf` in the page measures (`sizeOf` turns lines into pixels). When a name takes more or fewer lines than before, `makeRoom` moves what is around it, if the tree was in order.
 - Scrolling stops at the edge of the tree (`scroll`), and `atEnd` lets a swipe lead home from its lower edge, as in the logbook.
 
 ## Adding to the theme system

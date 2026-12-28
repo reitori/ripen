@@ -7,11 +7,13 @@
 // logbook: its words and whether it is done come from that record in `tasks`.
 
 export const STATES = ['todo', 'learning', 'done'];
-export const MOST = 60; // letters in a name
+export const MOST = 200; // letters in a name
 
 const BOX = { w: 180, h: 48 };
 const GOAL = { w: 250, h: 72 };
-export const sizeOf = (s) => (s.isGoal ? GOAL : BOX);
+const even = (n) => Math.ceil(n / 2) * 2; // so that the middle is a whole number
+/** The box of a skill. The width stays the same, and the height goes by the lines of its name (`.skill b` in style.css). */
+export const sizeOf = ({ isGoal, lines = 1 }) => (isGoal ? { w: GOAL.w, h: Math.max(GOAL.h, even(lines * 18.08 + 42)) } : { w: BOX.w, h: Math.max(BOX.h, even(lines * 16.47 + 15)) });
 
 const IN = 30; // how far a list of skills is moved in from the one above it
 const BETWEEN = 12; // room between two in such a list
@@ -46,9 +48,10 @@ export function leadsTo(t, from, to, seen = new Set()) {
  * The tree as a map from id to skill, each with `needs`, `over` (the ones that need
  * it), `isGoal` and `standing`: 'done', 'learning', 'ready' when nothing is in the
  * way any more, or 'later'. Lines to skills that are gone are left out, and so is a
- * line that would close a circle, as two Macs can make together.
+ * line that would close a circle, as two Macs can make together. `linesOf` counts the
+ * lines that a name takes on the screen.
  */
-export function treeOf(skills, tasks = []) {
+export function treeOf(skills, tasks = [], linesOf = () => 1) {
   const goals = new Map(tasks.filter((t) => t.goal).map((t) => [t.id, t]));
   const t = new Map(skills.map((s) => {
     const goal = goals.get(s.goal);
@@ -61,6 +64,7 @@ export function treeOf(skills, tasks = []) {
       from.needs.push(id); it.over.push(s.id);
     }
   }
+  for (const s of t.values()) s.lines = linesOf(s);
   for (const s of t.values()) s.standing = s.state !== 'todo' ? s.state : s.needs.every((id) => t.get(id).state === 'done') ? 'ready' : 'later';
   return t;
 }
@@ -149,7 +153,12 @@ export function tidy(t, only = null) {
   trees.forEach((s, i) => { const { l, r } = measure(s.id); if (i) x += l; put(s.id, x, top + sizeOf(s).h / 2); x += r + APART; });
   // Skills without any line stand in columns after the trees.
   if (trees.length) x += BOX.w / 2;
-  loose.sort((a, b) => a.created - b.created).forEach((s, i) => at.set(s.id, { x: x + Math.floor(i / 6) * (BOX.w + GAP), y: top + BOX.h / 2 + (i % 6) * (BOX.h + BETWEEN) }));
+  let y = top;
+  loose.sort((a, b) => a.created - b.created).forEach((s, i) => {
+    if (i && i % 6 === 0) { x += BOX.w + GAP; y = top; }
+    const { h } = sizeOf(s);
+    at.set(s.id, { x, y: y + h / 2 }); y += h + BETWEEN;
+  });
   return at;
 }
 export const inOrder = (t, only = null) => [...tidy(t, only)].every(([id, p]) => Math.abs(p.x - t.get(id).x) < 1 && Math.abs(p.y - t.get(id).y) < 1);
