@@ -1,0 +1,56 @@
+// What the phone remembers: the code, the lists it shares with the Mac, and what it still has to send. It is only what
+// the screen shows: no statistics, no ratings, no notes, no earlier sessions, and seven days of the habits.
+// It is small, so it is kept as one piece in localStorage, which is written before a tap has ended.
+import { isRecent, only } from './ripen/phone-records.js';
+
+const KEY = 'ripen';
+const fresh = () => ({
+  code: null, // from the Mac, once, and never shown
+  used: null, // the code from the Mac's screen that let this phone in. The Home Screen icon still has it in its address
+  lost: false, // whether the Mac has locked this phone out
+  rev: 0, syncedAt: 0, key: null, signedKey: null, signedTo: null, signedAt: 0,
+  tags: [], tasks: [], habits: [], settings: null, running: null,
+  out: {}, // what has not reached the service yet, by kind and id
+  saved: null, // the last session that ended by itself here, so that it is sent once
+  tagId: null, minutes: null, mode: 'countdown', clock: false,
+});
+
+const read = () => { try { return { ...fresh(), ...JSON.parse(localStorage.getItem(KEY)) }; } catch { return fresh(); } };
+export const db = read();
+export function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { /* it still works until it is closed */ } }
+/** Forget everything but how the person likes it. `lost` when it was the Mac that ended it. */
+export function reset(lost = false) {
+  const { minutes, mode, clock, used } = db;
+  Object.assign(db, fresh(), { minutes, mode, clock, used, lost });
+  save();
+}
+
+const LISTS = { tag: 'tags', task: 'tasks', habit: 'habits' };
+/** Take in a record if it is newer than what is here. Returns whether it was. */
+export function take(kind, record) {
+  const r = only(kind, record); if (!r) return false;
+  if (kind === 'settings' || kind === 'running') {
+    if ((db[kind]?.updatedAt || 0) >= r.updatedAt) return false;
+    db[kind] = r; return true;
+  }
+  const list = db[LISTS[kind]];
+  if (!list) return false; // sessions are the Mac's business
+  const i = list.findIndex((x) => x.id === r.id);
+  if (i >= 0 && list[i].updatedAt >= r.updatedAt) return false;
+  if (i >= 0) list[i] = r; else list.push(r);
+  return true;
+}
+const DAY = 864e5;
+/** What is over goes from the phone too: yesterday's finished tasks, days that the screen doesn't show, and marks of deleted things. */
+export function tidy(now = Date.now()) {
+  const waits = (kind, r) => `${kind}|${r.id}` in db.out; const old = (r) => r.deleted && now - r.updatedAt > 7 * DAY;
+  db.tasks = db.tasks.filter((t) => waits('task', t) || !(old(t) || (t.done && now - t.done > DAY)));
+  db.habits = db.habits.filter((r) => waits('habit', r) || !(old(r) || (r.day && !isRecent(r.day, now))));
+  db.tags = db.tags.filter((t) => !old(t));
+}
+/** After a week away the phone may have missed that something is gone, so it starts from what there is now. */
+export const wasAway = (now = Date.now()) => !!db.syncedAt && now - db.syncedAt > 6 * DAY;
+export function clear() {
+  const mine = (kind) => (r) => `${kind}|${r.id}` in db.out;
+  Object.assign(db, { rev: 0, tags: [], tasks: db.tasks.filter(mine('task')), habits: db.habits.filter(mine('habit')) });
+}

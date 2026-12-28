@@ -19,6 +19,7 @@ export async function notify(title, body, click = showMain, always = false) {
   n.on('failed', () => { if (isMac) fallbackNotice(title, body); });
   n.show();
 }
+bus.on('phone', ([title, body]) => notify(title, body, showMain, true));
 /** Ask for a rating of the day, once, when its time has come. Never during a session, and not on top of its finished card. */
 let dusk;
 export function evening() {

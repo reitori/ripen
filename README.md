@@ -29,8 +29,12 @@ settings. The latest release is the ordinary Ripen, so [build this one yourself]
 - **Ripen as your desktop**, if you like: it sits behind your windows, and a still picture of it
   becomes your wallpaper. Your own comes back when you quit Ripen, or turn off **Match the
   Wallpaper** or **Use Ripen as My Desktop** under Settings > Your Mac.
+- **On your iPhone, too:** the timer, today's tasks and your habits, in a small web app that you add to the
+  Home Screen. Ripen puts it into your own free Cloudflare account, see Settings > iPhone. Your statistics,
+  ratings and notes stay on the Mac.
 - **White noise** from real recordings of rain, waves, a campfire and more.
-- **Yours alone:** no account, no ads, no tracking. Everything stays on your Mac, or in your own iCloud Drive if you turn that on.
+- **Yours alone:** no ads, no tracking, and no account with us. Everything stays on your Mac, unless you turn on
+  your own iCloud Drive or the iPhone app.
 
 Ripen needs macOS 13 or later.
 

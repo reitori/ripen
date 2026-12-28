@@ -152,7 +152,7 @@ button.pill:hover { background: rgba(var(--ink),.15); }
 #extra:not(:empty) { margin-left: 5px; }
 .done-card .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 
-input[type=text], input[type=search], input[type=number], input[type=datetime-local], input[type=time], textarea, select { background: var(--field); border: 1px solid rgba(var(--ink),.13); border-radius: 11px; padding: 8px 11px; user-select: text; width: 100%; font-weight: 500; }
+input[type=text], input[type=password], input[type=search], input[type=number], input[type=datetime-local], input[type=time], textarea, select { background: var(--field); border: 1px solid rgba(var(--ink),.13); border-radius: 11px; padding: 8px 11px; user-select: text; width: 100%; font-weight: 500; }
 input::placeholder, textarea::placeholder { color: var(--mid); }
 textarea { resize: none; line-height: 1.45; }
 input[type=range] { appearance: none; width: 100%; height: 22px; background: none; }
@@ -340,6 +340,14 @@ input[type=range]::-webkit-slider-thumb { appearance: none; width: 20px; height:
 .steps li { margin-top: 7px; padding-left: 3px; }
 .steps b { color: var(--text); font-weight: 700; }
 .steps .btn { height: 26px; padding: 0 13px; margin-left: 4px; font-size: 11.5px; }
+.phone-link { display: flex; align-items: center; gap: 22px; }
+.phone-link .steps { flex: 1; margin: 0 0 8px; }
+.qr { flex: none; width: 190px; height: 190px; border-radius: 16px; background: #fff; fill: #000; }
+.phone-code { display: block; margin: 4px 0; color: var(--text); font: 600 12px/1.6 ui-monospace, Menlo, monospace; user-select: text; }
+.phone-code + .btn { margin-left: 0; }
+div.qr { display: grid; place-items: center; background: none; box-shadow: inset 0 0 0 2px rgba(128, 128, 128, .3); }
+.phone-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 48px; }
+.phone-row .btn { flex: none; }
 .plan-text { white-space: pre-line; overflow-wrap: anywhere; user-select: text; }
 .plan-from { display: flex; align-items: center; gap: 7px; margin-top: 11px; }
 .plan-row { display: flex; align-items: center; gap: 10px; text-align: left; }

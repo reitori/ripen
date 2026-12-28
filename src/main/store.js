@@ -140,6 +140,14 @@ export class Store {
     return next;
   }
 
+  /** Take in a record that was made elsewhere, with its own time, if it is newer than the one here. Returns whether it was. */
+  takeIn(name, r) {
+    if (!LISTS[name](r) || this.data[name].some((x) => x.id === r.id && (x.updatedAt || 0) >= r.updatedAt)) return false;
+    this.data[name] = mergeById(this.data[name], [r]);
+    this.changes += 1;
+    return true;
+  }
+
   /** Leave a mark, so another Mac or an older copy cannot bring it back. Returns what was there. */
   drop(name, id, now = Date.now()) {
     const i = this.data[name].findIndex((x) => x.id === id && !x.deleted);

@@ -9,6 +9,7 @@ import { linkMode, linkSheet } from './links.js';
 import { challengeRow, challengeSheet } from './challenge.js';
 import { startTour } from './tour.js';
 import { googleSheet } from './plans.js';
+import { iphoneSheet, phoneState } from './iphone.js';
 
 let quote = null;
 export function openSettings() { quote = quotes()[Math.floor(Math.random() * quotes().length)]; }
@@ -65,7 +66,8 @@ export function drawSettings(go) {
     h('div', { class: 'group' },
       flip('Sync with iCloud', !st.icloud ? 'Off' : sync.icloud || synced(sync.icloudAt), st.icloud, (v) => set({ icloud: v }), st.icloud && sync.icloud),
       flip('Add Sessions to Calendar', !st.calendarSync ? 'Finished sessions appear in Apple Calendar' : sync.calendar || synced(sync.calendarAt), st.calendarSync, (v) => set({ calendarSync: v }), st.calendarSync && sync.calendar),
-      link('Google Calendar', 'See your plans on the calendar page, next to your sessions. Ripen only reads them.', plansOn(), googleSheet)),
+      link('Google Calendar', 'See your plans on the calendar page, next to your sessions. Ripen only reads them.', plansOn(), googleSheet),
+      link('iPhone', 'Start sessions there too, and tick off your tasks and habits.', phoneState(), iphoneSheet)),
     app.s.canLinks && [h('h3', {}, 'Challenge'), h('div', { class: 'group' }, link(...challengeRow(), challengeSheet))],
     h('h3', {}, 'Focus Mode'),
     h('div', { class: 'group' }, link('Block Distracting Apps', app.s.blockError ? `This could not run: ${app.s.blockError}` : isMac ? 'Ripen steps in when you open one of them during a session.' : 'Works on a Mac only.', blocked, blockSheet),
@@ -110,6 +112,8 @@ function helpSheet() {
     ['Where do I keep my big goals?', 'At the top of the logbook, above the timer. They stay in sight while you scroll through the days. Click the heading to rename it, such as 2027 Goals.'],
     ['How do I use the skill tree?', 'It is next to the logbook, above the timer, or press Command 5. Put a big goal at the top and add the skills it takes with the plus below it. Drag from a plus to another skill to connect the two. Click the circle on a skill when you start learning it, and again when you are done. An outline marks the skills that are ready to learn. Tidy Up lines everything up in the order of your big goals, and Center brings it all back into view.'],
     ['Can I see my Google Calendar?', 'Yes. Open the calendar and choose Plans at the bottom. The first time, Ripen shows you how to connect. The button next to it shows both at once, with the one you chose in front.'],
+    ['Can I use Ripen on my iPhone?', 'Yes. Open Settings and choose iPhone, under Sync. Ripen leads you through the steps, and it costs nothing. The phone has the timer, today’s tasks and your habits, and what you do on one device shows on the other within a second or two. A session rings on the device where you started it.'],
+    ['Is my iPhone safe with Ripen?', 'What goes between your devices is locked, and only they can open it. The phone never gets your statistics, ratings, notes, weekly goals or earlier sessions, and nothing on it can change your settings or delete your history. If you lose it, open Settings, choose iPhone, then Lock Out: it can’t get in any more, and Ripen on it clears itself. Turn on two-factor sign-in at Cloudflare, because whoever gets into that account can change the phone app.'],
     ['Can I delete a session?', 'Yes. Double-click it and press Delete, or click it in the calendar. Undo brings it back for ten seconds.'],
     ['How do I rate my day?', 'Go up from the timer to the logbook. Give each kind of session a score from 1 to 10, and write why the day was good or not if you like. Scroll up to read earlier days.'],
     ['Where are the charts of my ratings?', 'In the summary, under the Ratings tab. A week, a month or a year is the average of its days, and days without a rating are left out.'],
@@ -169,6 +173,7 @@ function syncInfo() {
     ['iCloud', 'Ripen keeps a copy of your records and tags in the Ripen folder of your iCloud Drive. Another Mac with Ripen and the same Apple Account joins in when you turn this on there.'],
     ['Calendar', 'Completed sessions are added to a calendar called Ripen in the Calendar app. Changes you make in Ripen are carried over. Changes you make in Calendar are not. macOS asks for permission the first time.'],
     ['Google Calendar', 'Ripen reads your plans and shows them on the calendar page. It never changes them. You sign in with a key of your own that you make at Google, or paste the secret address of a calendar. The key, the addresses and the plans stay on this Mac, and are not in iCloud or in a backup.'],
+    ['iPhone', 'Your timer, today’s tasks and your habits go to Ripen on your iPhone and back, through a small service in your own free Cloudflare account. They are locked, and only your devices can open them. Statistics, ratings, notes, weekly goals and earlier sessions are not sent, and of your habits only the last seven days.'],
   ]), { width: 460 });
 }
 function blockSheet() {

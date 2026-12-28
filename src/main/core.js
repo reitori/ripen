@@ -8,9 +8,9 @@ export const canQuiet = isMac || !!process.env.RIPEN_SHORTCUTS;
 export const canLinks = isMac || !!process.env.RIPEN_TOOLS;
 export const canWallpaper = canLinks;
 
-/** `main.js` puts the first six in at the start, and `windows.js` looks after the rest. */
+/** `main.js` puts the first seven in at the start, and `windows.js` looks after the rest. */
 export const my = {
-  store: null, engine: null, google: null, quiet: null, wallpaper: null, challenge: null,
+  store: null, engine: null, google: null, phone: null, quiet: null, wallpaper: null, challenge: null,
   win: null, floatWin: null,
   desk: false, raised: 0, // whether the window is the desktop, and since when that is in front for now
   covered: false, // on a Mac: whether nobody can see any of the window
@@ -22,6 +22,7 @@ export const my = {
  * - `changed` with { data }, after a change was saved and shown. `data` says that it is one for the other Macs too.
  * - `tick`, on each second while the clock runs.
  * - `desk`, when Ripen has become the desktop or a window again.
+ * - `phone` with [title, body], when there is something about the iPhone that a person should know at once.
  * - `unsaved` with the error, when the data could not be saved.
  */
 export const bus = new EventEmitter();
