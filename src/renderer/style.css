@@ -787,7 +787,14 @@ html:has(body.float) { background: none; }
 .panel.tasks.leaving { transform: scale(.94); opacity: 0; transition: transform .16s ease-in, opacity .16s; }
 @keyframes pop { from { opacity: 0; transform: scale(.9); } }
 .tasks .panel-body { display: flex; flex-direction: column; gap: 10px; overflow: hidden; padding: 16px 13px 13px; }
-.tasks h2 { padding: 0 30px 0 7px; }
+.tasks-top { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.tasks-top .segmented { height: 31px; margin-left: 2px; }
+.week-bar { display: flex; align-items: center; gap: 1px; width: 100%; font-weight: 700; color: var(--soft); }
+.week-bar button { height: 26px; min-width: 26px; display: grid; place-items: center; border-radius: 9px; }
+.week-bar button:hover { background: rgba(var(--ink),.08); color: var(--text); }
+.week-bar :is(span, .text) { padding: 0 5px; font-variant-numeric: tabular-nums; }
+.week-bar .text { text-decoration: underline dotted; text-underline-offset: 3px; font-weight: 700; }
+.tasks .empty { padding: 0 9px; }
 .task-list { overflow-y: auto; scrollbar-width: none; min-height: 0; }
 .task { display: flex; align-items: flex-start; gap: 3px; border-radius: 11px; padding: 1px 3px 1px 5px; }
 .task:is(:hover, :has(:focus-visible)) { background: rgba(var(--ink),.07); }

@@ -1,17 +1,22 @@
-// The task list: a small popup over its button in the corner of the home
-// screen. It has nothing to do with the timer, and it is there only for those
-// who want it. The logbook keeps what was finished, day by day.
-import { cmd, h, icon, slideIn, toast } from './ui.js';
+// The tasks of the day and the goals of the week: a small popup over its button
+// in the corner of the home screen, for those who want it. The logbook keeps
+// what was finished, day by day.
+import { cmd, h, icon, segmented, slideIn, toast } from './ui.js';
 import { app } from './state.js';
 import { lines } from './lines.js';
 import { sprout } from './cheer.js';
+import { goalsOf, isDaily, weekKey } from '../shared/tasks.js';
+import { addDays, shortDate, weekStartOf } from '../shared/stats.js';
 
 let me = null; // the open popup
-let list; let add; let bar; let count;
-const rows = lines('Task', { finished: (_task, at) => sprout(at) });
+let tab = 'day'; // or 'week'
+let week = null; // any moment in the week on show, or null for this week
+let top; let list; let none; let add; let bar; let count;
+const rows = lines(() => (tab === 'week' ? 'Goal' : 'Task'), { finished: (_task, at) => sprout(at) });
 
-const waiting = () => app.s.tasks.filter((t) => !t.goal && !t.done).sort((a, b) => a.created - b.created);
-const finished = () => app.s.tasks.filter((t) => !t.goal && t.done && !t.away).sort((a, b) => b.done - a.done);
+const waiting = () => app.s.tasks.filter((t) => isDaily(t) && !t.done).sort((a, b) => a.created - b.created);
+const finished = () => app.s.tasks.filter((t) => isDaily(t) && t.done && !t.away).sort((a, b) => b.done - a.done);
+const weekStart = (t = week ?? Date.now()) => weekStartOf(t, app.s.settings.weekStart);
 
 // ---- Asking for attention ----
 const HOPS = 3600; // ms it takes
@@ -71,37 +76,71 @@ async function clear() {
   toast(ids.length === 1 ? 'Saved in your logbook' : `${ids.length} tasks saved in your logbook`, '', () => cmd('putTasksAway', { ids, away: false }));
 }
 
-export function refreshTasks() {
-  if (!me) return;
-  const done = finished();
-  count.textContent = `${done.length} done`;
-  rows.fill(list, [...waiting(), ...(done.length ? [bar, ...done] : [])]);
-  list.hidden = !list.children.length;
+/** The switch between today and the week, and which week it is. */
+let topKey = '';
+function drawTop() {
+  const start = weekStart(); const now = start === weekStart(Date.now());
+  const key = `${tab}|${start}|${now}`;
+  if (key === topKey) return; // a click on it survives an update
+  topKey = key;
+  const at = top.contains(document.activeElement) ? document.activeElement.ariaLabel || document.activeElement.textContent : null;
+  const step = (n) => { week = addDays(start, 7 * n); refreshTasks(); };
+  const label = `${shortDate(start)} – ${shortDate(addDays(start, 6))}`;
+  top.replaceChildren(...[
+    segmented([['day', 'Today'], ['week', 'Week']], tab, (id) => { saveNew(); tab = id; week = null; refreshTasks(); add.focus(); }, 'Tasks'),
+    tab === 'week' && h('div', { class: 'week-bar' },
+      h('button', { 'aria-label': 'The week before', title: 'The week before', onclick: () => step(-1) }, icon('left', 13)),
+      now ? h('span', {}, label) : h('button', { class: 'text', title: 'Go to this week', onclick: () => { week = null; refreshTasks(); } }, label),
+      h('button', { 'aria-label': 'The week after', title: 'The week after', onclick: () => step(1) }, icon('right', 13))),
+  ].filter(Boolean));
+  if (at) [...top.querySelectorAll('button')].find((b) => (b.ariaLabel || b.textContent) === at)?.focus({ preventScroll: true });
 }
 
+export function refreshTasks() {
+  if (!me) return;
+  drawTop();
+  if (tab === 'week') {
+    const all = goalsOf(app.s.tasks, weekStart(), app.s.settings.weekStart);
+    rows.fill(list, all);
+    none.textContent = 'No goals for this week yet.';
+  } else {
+    const done = finished();
+    count.textContent = `${done.length} done`;
+    rows.fill(list, [...waiting(), ...(done.length ? [bar, ...done] : [])]);
+  }
+  none.hidden = tab === 'day' || !!list.children.length;
+  list.hidden = !list.children.length;
+  add.placeholder = tab === 'week' ? 'Write a goal for the week' : 'Write a task';
+  add.ariaLabel = tab === 'week' ? 'New goal' : 'New task';
+}
+
+function saveNew() {
+  const text = add.value.trim();
+  add.value = '';
+  return text && cmd('saveTask', { text, ...(tab === 'week' ? { week: weekKey(weekStart(), app.s.settings.weekStart) } : {}) });
+}
 /** Keep what is being typed. */
 export function saveTasks() {
   if (!me) return;
   if (list.contains(document.activeElement)) document.activeElement.blur();
-  if (add.value.trim()) { cmd('saveTask', { text: add.value }); add.value = ''; }
+  saveNew();
 }
 
 export function tasksPopup() {
   if (me) { me.close(); return; }
-  me = {};
+  me = {}; week = null; topKey = '';
+  top = h('div', { class: 'tasks-top' });
   list = h('div', { class: 'task-list' });
+  none = h('p', { class: 'empty' });
   count = h('span');
   bar = h('div', { class: 'tasks-done' }, count, h('button', { title: 'They stay in your logbook', onclick: clear }, 'Clear'));
-  add = h('input', { type: 'text', maxlength: 500, placeholder: 'Write a task', 'aria-label': 'New task',
+  add = h('input', { type: 'text', maxlength: 500,
     onkeydown: async (e) => {
       if (e.key !== 'Enter' || e.isComposing || !add.value.trim()) return;
-      const text = add.value;
-      add.value = '';
-      await cmd('saveTask', { text });
-      const last = waiting().at(-1);
-      if (me && last) rows.boxOf(last.id)?.scrollIntoView({ block: 'nearest' });
+      const id = await saveNew();
+      if (me) rows.boxOf(id)?.scrollIntoView({ block: 'nearest' });
     } });
-  slideIn('Tasks', () => [h('h2', {}, 'Tasks'), list, add], { side: 'left tasks', me, onClose: () => { saveTasks(); me = null; rows.clear(); } });
+  slideIn('Tasks', () => [top, list, none, add], { side: 'left tasks', me, onClose: () => { saveTasks(); me = null; rows.clear(); } });
   refreshTasks();
   add.focus();
 }

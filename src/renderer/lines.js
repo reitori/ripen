@@ -2,13 +2,14 @@
 // screen and the goals in the logbook. Both are records in `app.s.tasks`.
 import { cmd, h, icon, toast } from './ui.js';
 
-/** `beside` fills a place at the end of each line. With `sure`, a question that has to be answered with Yes before a line is ticked off. `finished` hears about each one that is, and where its circle was. */
-export function lines(what, { sure = null, finished = null, beside = null } = {}) {
+/** `kind` is what one of them is called, or a function that says so. `beside` fills a place at the end of each line. With `sure`, a question that has to be answered with Yes before a line is ticked off. `finished` hears about each one that is, and where its circle was. */
+export function lines(kind, { sure = null, finished = null, beside = null } = {}) {
+  const what = () => (typeof kind === 'function' ? kind() : kind);
   const rows = new Map(); // kept while the list is up, so a click or a half-typed change survives an update
 
   async function remove(ids) {
     const n = await cmd('deleteTasks', ids);
-    if (n) toast(n === 1 ? `${what} deleted` : `${n} ${what.toLowerCase()}s deleted`, '', () => cmd('restoreTasks', ids));
+    if (n) toast(n === 1 ? `${what()} deleted` : `${n} ${what().toLowerCase()}s deleted`, '', () => cmd('restoreTasks', ids));
   }
   function make(id) {
     const row = { task: null };
@@ -17,7 +18,7 @@ export function lines(what, { sure = null, finished = null, beside = null } = {}
       if (now && now !== row.task.text) cmd('saveTask', { id, text: now });
       if (!now) { text.value = row.task.text; remove([id]); } // for Undo
     };
-    const text = h('textarea', { rows: 1, maxlength: 500, 'aria-label': what, onblur: save, onkeydown: (e) => {
+    const text = h('textarea', { rows: 1, maxlength: 500, 'aria-label': what(), onblur: save, onkeydown: (e) => {
       if (e.isComposing) return;
       if (e.key === 'Enter') { e.preventDefault(); text.blur(); }
       if (e.key === 'Escape') { e.stopPropagation(); text.value = row.task.text; text.blur(); }
