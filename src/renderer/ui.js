@@ -102,6 +102,7 @@ export function overlay(title, build, { onClose, className = '' } = {}) {
     box.replaceChildren(...build(me).flat(3).filter(Boolean));
     const list = box.querySelector('[data-scroll]');
     if (list) list.scrollTop = at;
+    box.classList.toggle('there', box.isConnected); // what comes in with a movement does so only when the overlay opens
   };
   open.push(me);
   me.redraw();

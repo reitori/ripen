@@ -220,6 +220,7 @@ input[type=range]::-webkit-slider-thumb { appearance: none; width: 20px; height:
 .tag-pills { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 52px 80px 40px; }
 .tag-pills::before, .tag-pills::after { content: ''; margin: auto; }
 .tag-pill { position: relative; width: min(330px, 100%); height: 56px; flex: none; border-radius: 28px; background: var(--overlay-pill); box-shadow: inset 0 0 0 1px rgba(255,255,255,.17), inset 0 1px 0 rgba(255,255,255,.12); display: flex; align-items: center; justify-content: center; text-align: center; animation: pill .3s backwards cubic-bezier(.2,1.2,.4,1); }
+.overlay.there .tag-pill { animation: none; }
 @keyframes pill { from { opacity: 0; transform: translateY(12px) scale(.97); } }
 .tag-pill:hover { filter: brightness(1.25); }
 .tag-pill.on { background: var(--overlay-on); }

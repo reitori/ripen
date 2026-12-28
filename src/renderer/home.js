@@ -58,7 +58,7 @@ function tagPill(id, extra) {
 function doneCard(e) {
   const s = app.s.sessions.find((x) => x.id === e.sessionId);
   if (draft.id !== e.sessionId || (draft.note === draft.saved && s && draft.note !== s.note)) draft = { id: e.sessionId, note: s?.note || '', saved: s?.note || '' };
-  if (quote.key !== `done${e.completedAt}`) quote = { key: `done${e.completedAt}`, text: pick(endings()) };
+  if (quote.key !== `done${e.completedAt}`) quote = { key: `done${e.completedAt}`, text: pick(endings()), at: Date.now() };
   const look = s && lookOf(s);
   const [name, second] = (look && nameOf(look)) || [];
   return h('div', { class: `done-card glass${name ? ' named' : ''}${look?.rare ? ' found' : ''}` },
@@ -78,7 +78,7 @@ export function drawHome(go) {
   // Without a session the time of day is large and the length of the next one small. With one, they change places.
   const kind = e.phase === 'idle' ? 'time' : 'timer'; const swapped = big && big !== kind; big = kind;
   const label = { idle: 'Start Focus', done: nextBreak === 'long' ? 'Start Long Break' : 'Start Break', break: 'Skip Break', focus: e.pausedAt ? 'Resume' : 'Pause' }[e.phase];
-  if (run && !e.extending && quote.key !== e.sessionId) quote = { key: e.sessionId, text: pick(quotes()), fresh: Date.now() - e.startedAt < 4000 };
+  if (run && !e.extending && quote.key !== e.sessionId) quote = { key: e.sessionId, text: pick(quotes()), at: Date.now(), fresh: Date.now() - e.startedAt < 4000 };
   const noise = NOISES.find(([id]) => id === st.noise);
   const tools = h('div', { class: 'tools' },
     run && roundButton(e.mode === 'stopwatch' || e.extending ? 'stop' : 'flag', e.mode === 'stopwatch' || e.extending ? 'Finish' : 'Give up', askGiveUp),
@@ -100,6 +100,8 @@ export function drawHome(go) {
     roundButton('gear', 'Settings', () => go('settings'), 'edge w'), roundButton('calendar', 'Calendar', () => go('calendar'), 'edge e'),
     roundButton('book', 'Logbook and skill tree', () => go('rating'), 'edge n'), roundButton('chart', 'Summary', () => go('summary'), 'edge s'), tasksButton(),
   ].flat().filter(Boolean));
+  // The page is drawn again whenever something changes. What came in with a movement goes on from where it was, instead of coming in again.
+  for (const el of ui.querySelectorAll('.quote, .done-card')) for (const a of el.getAnimations({ subtree: true })) a.currentTime = Date.now() - quote.at;
   shown = '';
   tickHome();
   if (had) { const t = document.getElementById('done-note'); t?.focus(); t?.setSelectionRange(...had); }
@@ -200,7 +202,14 @@ export function tagOverlay() {
         h('button', { class: editing ? 'on' : '', 'aria-label': editing ? 'Done editing' : 'Edit tags', title: editing ? 'Done' : 'Edit tags', onclick: () => { editing = !editing; me.redraw(); } }, icon(editing ? 'check' : 'more', 19)))];
   }, { onClose: () => { live = null; } });
 }
-export const refreshChooser = () => { if (live && !document.activeElement?.matches('#layer input')) live.redraw(); };
+/** Draw the open chooser again when something that it shows has changed. The state also comes for other reasons, such as another app in front, many times in a row. */
+let chooserSaw = '';
+export function refreshChooser() {
+  if (live && document.activeElement?.matches('#layer input')) return;
+  const now = JSON.stringify([app.s.tags, app.s.settings, app.s.themeStamp]);
+  if (live && now !== chooserSaw) live.redraw();
+  chooserSaw = now;
+}
 
 export function tagSheet(tag) {
   const isNew = !tag.id;

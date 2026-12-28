@@ -507,8 +507,15 @@ function cameForward() {
   const at = Date.now();
   setTimeout(() => { if (desk && !raised && clickedAt < at - 300 && !floatWin?.isFocused() && spaces.asked(at)) showMain(); }, 250);
 }
-/** The screen, the menu bar or the Dock changed size. */
-function refit() { if (desk && win) { fill(win); send('state', snapshot()); } }
+/** The screen, the menu bar or the Dock changed size. macOS can say so many times in a row when nothing has changed. */
+let fitted = '';
+function refit() {
+  if (!desk || !win) { fitted = ''; return; }
+  fill(win);
+  const now = JSON.stringify([win.getBounds(), edges()]);
+  if (now !== fitted) send('state', snapshot());
+  fitted = now;
+}
 function updateFloat() {
   const want = settings().floatingTimer;
   if (!want) { floatWin?.destroy(); floatWin = null; return; }
