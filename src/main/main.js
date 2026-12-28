@@ -8,7 +8,8 @@ import { DEFAULT_SETTINGS, Store, isData } from './store.js';
 import { loadThemes, pictureFile } from './themes.js';
 import { fallbackNotice, frontApp, installedApps, isBlocked, openAtLogin, returnTo, shortcuts, syncCalendar, syncDrive } from './mac.js';
 import { Pages, browserApps, explain, isSilent } from './pages.js';
-import { behind, deskOptions, edges, fill, inFront, report } from './desktop.js';
+import { behind, deskOptions, dontLook, edges, fill, give, inFront, look, report } from './desktop.js';
+import { Spaces } from './spaces.js';
 import { Wallpaper } from './wallpaper.js';
 import { NAME as QUIET_SHORTCUT, Quiet } from './quiet.js';
 import { readSessions, writeSessions } from '../shared/csv.js';
@@ -36,6 +37,7 @@ let store; let engine; let win; let floatWin; let tray; let quitting = false; le
 let desk = false; let raised = 0; // whether the window is the desktop, and since when that is in front for now
 let covered = false; // on a Mac: whether nobody can see any of the window
 let quiet; let wallpaper;
+const spaces = new Spaces({ look: () => (desk && win ? look() : null), focus: () => app.focus({ steal: true }), give: (to) => give(to.pid), up: () => raised, lower, tell: (moves) => { if (desk && win) tell({ moves }); } });
 const canShare = isMac && !!electron.ShareMenu; // the system's share menu
 const canQuiet = isMac || !!process.env.RIPEN_SHORTCUTS;
 const canLinks = isMac || !!process.env.RIPEN_TOOLS;
@@ -377,10 +379,17 @@ function lock(w) {
 }
 /** If Ripen ever crashes while it becomes the desktop, the next start is in a window again. */
 function tryingDesk(on) { store.data.tryingDesk = on; store.save(); }
+/** And if it crashes when it first asks macOS who else is there, it does without that until the next version. */
+function tryLook() {
+  if (!report.native) return;
+  if (store.data.tryingLook === app.getVersion()) { dontLook(); return; }
+  store.data.tryingLook = app.getVersion(); store.save(); look();
+  store.data.tryingLook = null; store.save();
+}
 const replaced = new WeakSet();
 function createMain() {
   desk = settings().desktop; raised = 0; covered = false;
-  if (desk) tryingDesk(true);
+  if (desk) { tryLook(); tryingDesk(true); }
   const w = win = new BrowserWindow({
     ...(desk ? deskOptions() : {
       width: 1020, height: 760, minWidth: 760, minHeight: 600,
@@ -463,11 +472,13 @@ async function toggleMain() {
     if (desk) lower();
     else if (floatWin && !win.isFullScreen()) win.hide();
     else { app.hide(); return; } // macOS goes back to the last app by itself
-    if (isMac && cameFrom) returnTo(cameFrom);
+    if (isMac && cameFrom) returnTo(cameFrom); else if (desk) spaces.giveWay();
     return;
   }
-  cameFrom = isMac ? await frontApp().catch(() => null) : null;
+  const seen = desk ? look() : null;
+  cameFrom = seen ? seen.front.path : isMac ? await frontApp().catch(() => null) : null;
   if (/\/(Finder|Ripen)\.app$/.test(cameFrom || '')) cameFrom = null; // Finder would open a window
+  if (seen && !seen.apps.some((a) => a.pid === seen.front.pid)) cameFrom = null; // it has no window here, and would take them to the desktop where it has one
   showMain();
 }
 /** Also at each start, in case the app was moved. */
@@ -486,7 +497,7 @@ function setHotkey() {
 function cameForward() {
   if (!desk || raised || !win?.isVisible()) return; // not while it opens
   const at = Date.now();
-  setTimeout(() => { if (desk && !raised && clickedAt < at - 300 && !floatWin?.isFocused()) showMain(); }, 250);
+  setTimeout(() => { if (desk && !raised && clickedAt < at - 300 && !floatWin?.isFocused() && spaces.asked(at)) showMain(); }, 250);
 }
 /** The screen, the menu bar or the Dock changed size. */
 function refit() { if (desk && win) { fill(win); send('state', snapshot()); } }
@@ -958,13 +969,13 @@ app.whenReady().then(() => {
   wallpaper = new Wallpaper(path.join(app.getPath('userData'), 'Wallpaper'), { free: () => desk && !covered && !!win?.isVisible(), tell: (now) => { if (win || quitting) tell({ wallpaper: now }); } });
   appMenu(); createTray(); createMain(); updateFloat();
   matchWallpaper(); wallpaperSoon(true);
-  systemPreferences.subscribeWorkspaceNotification?.('NSWorkspaceActiveSpaceDidChangeNotification', () => wallpaperSoon(true));
+  systemPreferences.subscribeWorkspaceNotification?.('NSWorkspaceActiveSpaceDidChangeNotification', () => { if (desk) spaces.moved(); wallpaperSoon(true); });
   if (canQuiet) quiet.look().then(quietNow);
   for (const e of ['display-metrics-changed', 'display-added', 'display-removed']) screen.on(e, refit);
   engine.tick();
   schedule();
   setInterval(watchApps, 2000);
-  systemPreferences.subscribeWorkspaceNotification?.('NSWorkspaceDidActivateApplicationNotification', () => watchApps(true));
+  systemPreferences.subscribeWorkspaceNotification?.('NSWorkspaceDidActivateApplicationNotification', () => { if (desk) spaces.other(); watchApps(true); });
   setInterval(driveSync, 5 * 60000);
   powerMonitor.on('resume', () => { engine.tick(); schedule(); rotate(); evening(); send('state', snapshot()); });
   powerMonitor.on('suspend', () => { away = true; restNow(); });

@@ -5,17 +5,18 @@ import { screen } from 'electron';
 import { createRequire } from 'node:module';
 
 // See native/place.c. Without it Electron's own calls do nearly the same.
-let place = null;
-try { if (process.platform === 'darwin') place = createRequire(import.meta.url)(`./native/place-${process.arch}.node`); } catch (e) { console.error(e); }
+let mac = null;
+const native = process.env.RIPEN_NATIVE || (process.platform === 'darwin' && `./native/place-${process.arch}.node`); // the first one is for tests
+try { if (native) mac = createRequire(import.meta.url)(native); } catch (e) { console.error(e); }
 // NSWindowCollectionBehavior: on every Space (1), stays put like the desktop (16), left out of the window cycle (64), no full screen (512).
 const LIKE_DESKTOP = 1 + 16 + 64 + 512;
 // In front it is an ordinary window that belongs to one Space (4). A window on every Space can't cover another
 // app's full screen, and macOS doesn't leave the full screen for one either, so nothing would seem to happen.
 const LIKE_WINDOW = 4 + 512;
-export const report = { native: !!place, placed: null }; // what macOS made of it, for finding out why it might not work
+export const report = { native: !!mac, placed: null }; // what macOS made of it, for finding out why it might not work
 function put(w, level, behavior) {
-  if (!place) return false;
-  try { report.placed = place(w.getNativeWindowHandle(), level, behavior); return true; } catch (e) { report.placed = e.message; return false; }
+  if (!mac) return false;
+  try { report.placed = mac.place(w.getNativeWindowHandle(), level, behavior); return true; } catch (e) { report.placed = e.message; return false; }
 }
 
 export const deskOptions = () => ({
@@ -33,6 +34,26 @@ export const deskOptions = () => ({
 export function behind(w) { w.setFocusable(true); if (!put(w, -1, LIKE_DESKTOP)) w.setAlwaysOnTop(true, 'normal', -1); }
 /** One level over normal windows, so that it is in front even before macOS makes Ripen the active app. */
 export function inFront(w) { if (!put(w, 1, LIKE_WINDOW)) w.setAlwaysOnTop(true, 'normal', 1); w.showInactive(); w.show(); w.moveTop(); }
+
+/**
+ * Who is on the main screen, on the Space in front: { keys, shown, front, apps }. `keys` is the time since a key
+ * was used, `shown` whether Ripen's own window is there, `front` the active app and `apps` the others with a
+ * window there, the top one first. Null if macOS can't be asked.
+ */
+let blind = !mac;
+export function look() {
+  if (blind) return null;
+  try {
+    const [keys, own, ...list] = mac.look();
+    const [front, ...apps] = Array.from({ length: list.length / 2 }, (_, i) => ({ pid: list[i * 2], path: list[i * 2 + 1], own: list[i * 2] === process.pid }));
+    return { keys, shown: own > 0, front, apps };
+  } catch (e) { report.look = e.message; blind = true; return null; }
+}
+/** Never ask macOS that again, because Ripen crashed the first time. */
+export function dontLook() { blind = true; report.look = 'crashed'; }
+/** Make another app the active one, without bringing up all its windows. */
+export function give(pid) { try { return !!mac?.give(pid); } catch (e) { report.give = e.message; return false; } }
+
 export function fill(w) { w.setBounds(screen.getPrimaryDisplay().bounds); }
 
 /** How much of each edge the menu bar and the Dock cover. */
