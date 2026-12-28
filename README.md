@@ -14,13 +14,15 @@ month is over.
 | ![Web](docs/web.jpg) | ![The skill tree in Night Sky](docs/skill-tree.jpg) |
 
 - **Nine themes**, each with its own pieces, background and alarm sound. You can make your own, too.
-- **Calendar, charts and a weekly recap** of where your time went.
-- **A logbook** with big goals, a score for each day, and a short task list.
+- **Calendar, charts and a weekly recap** of where your time went. You can see your Google Calendar
+  next to your focus sessions, or one over the other. Read only, no sign-in.
+- **A logbook** with big goals, a score for each day, and habits to tick off.
+- **Tasks for today and goals for the week.** Start a session right from one, and see how much time went into it. Goals for a whole semester or year come in from a file.
 - **A skill tree** to plan how you get to a big goal: add the skills it takes, connect them, and mark each one as you learn it.
-- **Fewer distractions:** Do Not Disturb while you focus, app blocking, and a pop-up that asks "Are you on track?" on distracting pages.
+- **Fewer distractions:** Do Not Disturb while you focus, app blocking, and a pop-up that asks "Are you on track?" on distracting pages. It stays quiet during workouts.
 - **Ripen as your desktop**, if you like: it sits behind your windows, and a still picture of it
-  becomes your wallpaper. To get your old wallpaper back, turn off **Match the Wallpaper** or
-  **Use Ripen as My Desktop** under Settings > Your Mac.
+  becomes your wallpaper. Your own comes back when you quit Ripen, or turn off **Match the
+  Wallpaper** or **Use Ripen as My Desktop** under Settings > Your Mac.
 - **White noise** from real recordings of rain, waves, a campfire and more.
 - **Yours alone:** no account, no ads, no tracking. Everything stays on your Mac, or in your own iCloud Drive if you turn that on.
 
