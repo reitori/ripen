@@ -60,6 +60,12 @@ test('what is left open, by video, playlist, channel and community', () => {
   assert.equal(why({ url: 'https://old.reddit.com/r/ece/comments/1', title: 'x' }, ['reddit.com/r/ECE']), null);
   assert.equal(why({ url: 'https://www.reddit.com/r/ECEmemes', title: 'x' }, ['reddit.com/r/ECE']), 'reddit');
 });
+test('a workout video stays open during a workout, and nothing else does', () => {
+  const on = (title, training) => closes(video(title), [], read, training)?.why ?? null;
+  assert.equal(on('20 Minute Full Body HIIT Workout, No Equipment', true), null);
+  assert.equal(on('20 Minute Full Body HIIT Workout, No Equipment', false), 'video');
+  assert.equal(on('GTA 6 Gameplay', true), 'video');
+});
 test('lengths and the time that is left', () => {
   assert.deepEqual(['14', ' 3 ', 365, 0, 366, '1.5', '', 'two', null, -2].map(readDays), [14, 3, 365, null, null, null, null, null, null, null]);
   const min = 60000; const day = 24 * 60 * min;

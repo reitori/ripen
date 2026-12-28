@@ -2,6 +2,7 @@
 // and core.js holds what they share.
 import { app, dialog, globalShortcut, ipcMain, net, powerMonitor, screen, shell, systemPreferences } from 'electron';
 import path from 'node:path';
+import { startChallenges } from './commands/challenge.js';
 import { commands } from './commands/index.js';
 import { bus, canQuiet, inState, isMac, my, settings, share, snapshot } from './core.js';
 import { Google } from './google.js';
@@ -59,6 +60,7 @@ app.whenReady().then(() => {
   my.store = new Store(dir);
   if (my.store.data.tryingDesk) { settings().desktop = false; tryingDesk(false); }
   readThemes();
+  startChallenges();
   my.google = new Google(dir, { get: readGoogle, open: (url) => shell.openExternal(url), changed: share });
   my.quiet = new Quiet({ call: shortcuts, on: my.store.data.quiet, keep: (on) => { my.store.data.quiet = on; my.store.save(); }, changed: share });
   startEngine();

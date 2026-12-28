@@ -8,6 +8,7 @@ import { answerLink, tryLinks } from '../links.js';
 import { installedApps } from '../mac.js';
 import { addQuietShortcut, answerStill } from '../session.js';
 import { syncNow } from '../sync.js';
+import { challenge } from './challenge.js';
 import { desktop } from './desktop.js';
 import { files } from './files.js';
 import { goalFiles } from './goal-files.js';
@@ -33,7 +34,7 @@ const others = {
 };
 
 export const commands = {};
-for (const part of [timer, choices, records, tasks, goalFiles, skills, habits, files, themes, plans, desktop, others]) {
+for (const part of [timer, choices, records, tasks, goalFiles, skills, habits, files, themes, plans, desktop, challenge, others]) {
   for (const [name, run] of Object.entries(part)) {
     if (name in commands) throw new Error(`Two commands are called ${name}`);
     commands[name] = run;

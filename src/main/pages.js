@@ -39,7 +39,8 @@ export const browserApps = Object.keys(BROWSERS);
 // itself after `times` looks, so that none is left behind if Ripen crashes.
 // To spare the battery it looks four times a second only in the half minute after a new
 // page, then twice, and asks for the title each time only while that is still coming.
-const watching = (b, times) => `on run
+// When it is `calm`, because it goes on all day, it looks once a second after ten seconds.
+const watching = (b, times, calm = false) => `on run
 	set seen to ""
 	set lastLink to ""
 	set lookCount to 0
@@ -66,10 +67,10 @@ const watching = (b, times) => `on run
 			end if
 		end considering
 		set lookCount to lookCount + 1
-${times > 1 ? `		if lookCount < 120 then
+${times > 1 ? `		if lookCount < ${calm ? 40 : 120} then
 			delay 0.25
 		else
-			delay 0.5
+			delay ${calm ? 1 : 0.5}
 		end if` : ''}
 	end repeat
 end run`;
@@ -164,13 +165,13 @@ export class Pages {
   /** `changed(page)` hears about each new page, as { url, title }, and about null when there is none to go by. */
   constructor({ changed }) { Object.assign(this, { changed, app: null, child: null, page: null, since: 0, stale: false, error: null, restAt: 0 }); }
 
-  /** Say which app is in front. */
-  follow(app) {
+  /** Say which app is in front, and whether a `calm` look at it is enough. */
+  follow(app, calm = false) {
     if (!browserAt(app)) { this.stop(); return; }
-    if (app !== this.app) this.stop();
+    if (app !== this.app || calm !== this.calm) this.stop();
     if (this.child || Date.now() < this.restAt) return;
-    this.app = app;
-    const child = this.child = spawn(tool('osascript'), ['-e', watching(browserAt(app), 1800)], { stdio: ['ignore', 'ignore', 'pipe'] });
+    Object.assign(this, { app, calm });
+    const child = this.child = spawn(tool('osascript'), ['-e', watching(browserAt(app), 1800, calm)], { stdio: ['ignore', 'ignore', 'pipe'] });
     let rest = '';
     child.stderr.setEncoding('utf8').on('data', (text) => {
       const lines = (rest + text).split('\n');

@@ -19,6 +19,10 @@ function keptNow() {
   if (kept.session !== my.engine.s.sessionId) kept = { session: my.engine.s.sessionId, keys: new Set() };
   return kept.keys;
 }
+/** Whether distracting pages are asked about, or closed in the morning. A challenge follows the pages at other times too. */
+export const minds = () => shut() || (focusing() && settings().linkMode !== 'off' && !training());
+/** They went on by themselves, or there is no reason to ask anymore. */
+export function takeBack() { if (asking) { asking = null; share(); } }
 export function letLinksGo() { clearTimeout(lookAgain); pages.stop(); asking = null; }
 /** Say in the settings that the browser in front can't be asked. */
 export function hush(app) {
@@ -42,7 +46,7 @@ function reach(found, page) {
 /** Whether knowing the channel could still open a page that its title speaks against. */
 const mayOpen = () => [...keptNow(), ...settings().linkAllow].some((rule) => { const { link } = readRule(rule) || {}; return !link || /\/(@|channel\/)/.test(link); });
 /** Ask what the video in front is about, while its title is still coming. */
-async function askAbout(page, from, video) {
+export async function askAbout(page, from, video) {
   page.asked = true;
   Object.assign(page, await pages.about(from, video), { told: true });
   if (pages.page === page) lookAtPage();
@@ -63,7 +67,12 @@ async function shutPage(from, url, key) {
 export async function lookAtPage() {
   clearTimeout(lookAgain);
   const { page, app: from } = pages; const morning = shut();
-  if (!page || !(morning || focusing())) return;
+  if (page && my.challenge.takes(page)) {
+    if (!asking?.card.until) takeBack();
+    my.challenge.look(page, from);
+    return;
+  }
+  if (!page || !minds()) return;
   const video = videoOf(page.url); const { title } = page;
   if (video && !page.asked) askAbout(page, from, video);
   // The page itself knows the title of a video before the tab shows it.

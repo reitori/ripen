@@ -115,12 +115,14 @@ export function isIts(url) {
   return !!page && !OTHER.includes(page.host) && ['youtube.com', 'youtube-nocookie.com', 'reddit.com', 'redd.it'].some((site) => under(page, site));
 }
 
+/** A video to follow along with. */
+const WORKOUT = /\b(?:workouts?|hiit|tabata|yoga|pilates|stretch(?:es|ing)?|cardio|exercises?|abs|core|full[- ]body|warm[- ]?up|cool[- ]?down|mobility|dumbbells?|kettlebells?|calisthenics|push[- ]?ups?|squats?|barre|zumba|follow[- ]along)\b/;
 const ALL_BUT_VIDEOS = TOPICS.map((t) => t.id).filter((id) => id !== 'videos');
 /**
  * Why the challenge closes this page, or null when it stays open. `page` is as in judge() in links.js,
- * and `open` is what the person leaves open. The answer is { why, sure }, and `sure` when the link alone says so.
+ * `open` is what the person leaves open, and `training` is on during a workout session. The answer is { why, sure }, and `sure` when the link alone says so.
  */
-export function closes(page, open, read) {
+export function closes(page, open, read, training = false) {
   const { url, title, channelKey } = page;
   if (!isIts(url)) return null;
   const at = readLink(url); const list = listOf(url);
@@ -128,6 +130,8 @@ export function closes(page, open, read) {
   // OPEN QUESTION: all of Reddit is closed, study communities such as r/ECE and r/learnpython too. A single community can be left open by its link. Is that what you want?
   if (!under(at, 'youtube.com') && !under(at, 'youtube-nocookie.com')) return { why: 'reddit', sure: true };
   if (at.path.startsWith('/shorts')) return { why: 'short', sure: true };
+  // OPEN QUESTION: a workout video stays open during a Workout session, and only then. Or should those close as well?
+  if (training && videoOf(url) && WORKOUT.test(plain(title))) return null;
   if (videoOf(url)) return isLecture(page, read) ? null : { why: 'video', sure: false };
   if (at.host !== 'youtube.com') return { why: 'video', sure: true }; // YouTube TV and the like
   // The front page, channels, playlists and searches lead to the lectures, so these stay open, unless they are about games, shows and so on.
