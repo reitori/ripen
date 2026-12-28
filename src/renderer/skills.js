@@ -234,6 +234,8 @@ function scroll(dx, dy) {
 }
 export const scrollSkills = (by) => scroll(0, -by);
 export function skillsAtEnd() { const b = bounds(); return !b || cam.y + b.b * cam.z + LOW <= box.clientHeight + 24; }
+/** Nothing is left to scroll to on the left, so a swipe that way may turn the page. */
+export function skillsAtLeft() { const b = bounds(); return !drag && (!b || cam.x + b.l * cam.z - EDGE >= -24); }
 function zoom(to, px = box.clientWidth / 2, py = box.clientHeight / 2, glide = false) {
   const z = Math.max(0.3, Math.min(1.8, to)); const k = z / cam.z;
   Object.assign(cam, { x: px - (px - cam.x) * k, y: py - (py - cam.y) * k, z });

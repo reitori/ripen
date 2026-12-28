@@ -5,6 +5,7 @@ import { drawPiece, drawings, listLook, lookOf, nameOf, pieceImg, rareLabel } fr
 import { sessionPanel } from './panel.js';
 import { recapSheet, recapTitle } from './recap.js';
 import { hideReportTip, openReport, ratingReport } from './report.js';
+import { deck, lay } from './deck.js';
 import { openDay } from './rating.js';
 import { Many, backdrop } from './theme.js';
 import { change, fmtDate, fmtDur, fmtLong, fmtTime, period, shiftPeriod, summarize, weekNumber } from '../shared/stats.js';
@@ -15,9 +16,9 @@ let detail = null; // null, 'pomodoros' or 'trend'
 let tab = 'focus'; // or 'ratings'
 let cameFrom = false; // a day in the logbook was opened from a chart, so keep its period for the way back
 let allTags = false;
-let key = '';
+let places = {}; // how far each page is scrolled, to come back to
 
-export function openSummary() { if (!cameFrom) { anchor = Date.now(); openReport(); } cameFrom = false; detail = null; }
+export function openSummary() { places = {}; if (!cameFrom) { anchor = Date.now(); openReport(); } cameFrom = false; detail = null; }
 export const inDetail = () => !!detail;
 /** Go back from a detail page. Returns false when there was none. */
 export function closeDetail() { if (!detail) return false; detail = null; return true; }
@@ -150,12 +151,29 @@ function miniPieces(sum, id) {
   return h('span', { class: 'mini-pieces' }, mine.slice(0, mine.length > 12 ? 10 : 12).map((s) => pieceImg(s.status, 14, listLook(s))), mine.length > 12 && h('em', {}, `+${mine.length - 10}`));
 }
 
+let pages; let leave = () => {};
+const bars = {}; // the header that goes with each tab
+const turn = (id) => { tab = id; drawSummary(leave); };
+/** The two halves beside each other, for swipes in app.js. */
+export const summaryTabs = {
+  beside: () => (tab === 'focus' ? { right: 'ratings' } : { left: 'focus' }),
+  follow: (id, px) => pages.follow(id, px), drop: () => pages?.drop(), turn,
+};
 export function drawSummary(go) {
+  const root = document.getElementById('summary');
+  leave = go;
+  pages ||= deck({ label: 'Below the timer', list: [['focus', 'chart', 'Focus'], ['ratings', 'star', 'Ratings']], turn, fill });
+  if (!pages.box.isConnected) root.append(pages.box);
+  pages.show(tab);
+  lay(root, [backdrop('summary'), bars[tab], ...(detail ? [] : [pages.tabs])], pages.box);
+}
+function fill(id, pane) {
   hideTip(); hideReportTip();
   const root = document.getElementById('summary');
+  const go = leave;
   const st = app.s.settings;
   const view = ['D', 'W', 'M', 'Y', 'All'].includes(st.summaryView) ? st.summaryView : 'W';
-  const rated = tab === 'ratings';
+  const rated = id === 'ratings';
   const kind = (rated && { D: 'W', All: 'Y' }[view]) || view; // a day's ratings are in the logbook
   const all = app.s.sessions.filter((s) => !filter || filter.has(s.tagId));
   const first = all.length ? Math.min(...all.map((s) => s.start)) : Date.now();
@@ -176,10 +194,6 @@ export function drawSummary(go) {
   const wide = (text, act) => h('button', { class: 'wide', onclick: act }, text);
   const none = () => h('p', { class: 'empty center' }, sum.sessions.length || sum.total ? '' : `${Many()} you grow will show up here.`);
 
-  const oldArea = root.querySelector('.scroll');
-  const nextKey = `${tab}|${detail}|${kind}|${p.start}`;
-  const keep = key === nextKey && oldArea ? oldArea.scrollTop : 0;
-  key = nextKey;
   const tags = sum.tags.filter((t) => t.sec || t.done || t.abandoned);
   const only = filter?.size === 1 ? tagOf([...filter][0]).name : filter ? `${filter.size} Tags` : 'All Tags';
   const pick = h('button', { class: `filter${filter ? ' on' : ''}`, 'aria-label': `Filter by tag: ${only}`, title: 'Filter by tag', onclick: () => menu(root.querySelector('.filter'), () => [{ id: '*', label: 'All Tags' }, ...[...activeTags(), ...archivedTags()].map((t) => ({ id: t.id, label: t.name, color: t.color }))], {
@@ -192,7 +206,6 @@ export function drawSummary(go) {
       h('button', { class: 'text', title: 'Go to now', onclick: () => { anchor = Date.now(); redraw(); } }, label), h('button', { 'aria-label': 'Later', disabled: p.end > Date.now(), onclick: () => step(1) }, icon('right', 13))),
     segmented((rated ? ['W', 'M', 'Y'] : ['D', 'W', 'M', 'Y', 'All']).map((k) => [k, k]), kind, (v) => cmd('settings', { summaryView: v }), 'Period')), !rated && h('div', { class: 'end' }, pick, detail === 'pomodoros' && roundButton('plus', 'Add focus record', () => recordSheet({ start: Math.floor((Date.now() - 1500e3) / 60000) * 60000 }))));
 
-  const tabs = !detail && h('div', { class: 'tabs', role: 'tablist' }, [['focus', 'chart', 'Focus'], ['ratings', 'star', 'Ratings']].map(([id, pic, text]) => h('button', { role: 'tab', 'aria-selected': String(id === tab), class: id === tab ? 'on' : '', onclick: () => { tab = id; redraw(); } }, icon(pic, 20), text)));
   let body;
   if (rated) {
     const open = (to, t) => { if (to === 'D') { cameFrom = true; openDay(t, go); } else { anchor = t; cmd('settings', { summaryView: to }); } };
@@ -230,6 +243,9 @@ export function drawSummary(go) {
         h('section', {}, h('h3', {}, 'More'), h('div', { class: 'group' },
           row('Weekly Recap', recapTitle(), () => recapSheet(kind === 'W' ? p.start : Date.now())), row('Export as CSV', 'Opens in Numbers or Excel', () => cmd('exportCSV')), row('Back Up Data', 'Save everything to a file', () => cmd('backup'))))));
   }
-  root.replaceChildren(backdrop('summary'), bar, h('div', { class: 'scroll' }, tabs, body));
-  root.querySelector('.scroll').scrollTop = keep;
+  bars[id] = bar;
+  const key = `${id}|${detail}|${kind}|${p.start}`;
+  const area = h('div', { class: 'scroll', onscroll: () => { places[key] = area.scrollTop; } }, body);
+  pane.replaceChildren(area);
+  area.scrollTop = places[key] || 0;
 }

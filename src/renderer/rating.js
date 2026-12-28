@@ -2,12 +2,13 @@
 // of session is rated from 1 to 10 and a note says why the day was good or not.
 // The days before it stand above, the oldest at the top, as in a book. So the
 // timer, just below, is always one swipe away from today.
-import { cmd, h, icon, roundButton, segmented, toast } from './ui.js';
+import { cmd, h, icon, roundButton, toast } from './ui.js';
 import { app, tagOf } from './state.js';
 import { listLook, pieceImg } from './pieces.js';
 import { backdrop, many } from './theme.js';
+import { deck, lay } from './deck.js';
 import { goalsBox, planner, saveGoals } from './goals.js';
-import { draw as drawSkills, saveSkills, scrollSkills, showGoal, skillsAtEnd, skillsPage } from './skills.js';
+import { draw as drawSkills, saveSkills, scrollSkills, showGoal, skillsAtEnd, skillsAtLeft, skillsPage } from './skills.js';
 import { addDays, dayName, dayStart, fmtDur, period, shiftPeriod, shortDate, weekStartOf } from '../shared/stats.js';
 import { byDay, dayKey, dayTime, dayToRate, fmtMean, toRate } from '../shared/ratings.js';
 
@@ -19,8 +20,9 @@ let anchor = Date.now();
 let shown = PAGE;
 let draft = { day: null, text: '', saved: '' };
 let key = '';
+let place; // how far the logbook is scrolled, to come back to from the skill tree
 
-export function openRating() { anchor = dayToRate(app.s.sessions, app.s.ratings, Date.now()); shown = PAGE; key = ''; }
+export function openRating() { anchor = dayToRate(app.s.sessions, app.s.ratings, Date.now()); shown = PAGE; key = ''; place = undefined; }
 /** Open the logbook on the day of `t`, from another page. */
 export function openDay(t, go) { tab = 'log'; go('rating'); anchor = t; drawRating(go); }
 /** Choose which of the two pages is shown the next time this one is drawn. */
@@ -30,10 +32,10 @@ export function saveRating() { saveDayNote(); saveGoals(); saveSkills(); }
 /** The logbook is above the timer, so its lower end leads back, and so does that of the skill tree. */
 export function atEnd() {
   if (tab === 'skills') return skillsAtEnd();
-  const s = document.querySelector('#rating .scroll');
+  const s = document.querySelector('#rating .on .scroll');
   return !s || s.scrollHeight - s.clientHeight - s.scrollTop < 24;
 }
-export function scrollRating(by) { if (tab === 'skills') scrollSkills(by); else document.querySelector('#rating .scroll').scrollBy(0, by); }
+export function scrollRating(by) { if (tab === 'skills') scrollSkills(by); else document.querySelector('#rating .on .scroll').scrollBy(0, by); }
 function saveDayNote() {
   if (!draft.day || draft.text === draft.saved) return;
   draft.saved = draft.text;
@@ -128,23 +130,33 @@ function before(days, did, until, show, more) {
     months.map((m) => [h('h3', {}, m.label), h('div', { class: 'card' }, m.days.map((d) => entry(d, sec.get(d.day), did.get(d.day), show)))]));
 }
 
-/** Put the parts of the page in place. `keep` stays where it is, or an update would end what is being typed in it. */
-function lay(root, above, keep, after = []) {
-  if (keep.parentNode === root) { for (const x of [...root.children]) if (x !== keep) x.remove(); keep.before(...above); keep.after(...after); } else root.replaceChildren(...above, keep, ...after);
-}
+// ---- The page -------------------------------------------------------------------
+let pages; let leave = () => {};
+const FILL = { log: drawLog, skills: drawTree };
+const turn = (id) => { pickTab(id); drawRating(leave); };
+/** The two pages beside each other, for swipes in app.js. The tree can be moved sideways itself, so it only gives way at its left edge. */
+export const ratingTabs = {
+  beside: () => (tab === 'log' ? { right: 'skills' } : { left: skillsAtLeft() && 'log' }),
+  follow: (id, px) => pages.follow(id, px), drop: () => pages?.drop(), turn,
+};
 export function drawRating(go) {
   const root = document.getElementById('rating');
-  const turn = (id) => { pickTab(id); drawRating(go); root.querySelector('.bar .segmented .on').focus({ preventScroll: true }); };
-  const bar = (...more) => h('div', { class: 'bar' }, roundButton('down', 'Back to timer', () => go('home')), segmented([['log', 'Logbook'], ['skills', 'Skill Tree']], tab, turn, 'Page'), ...more);
-  planner.open = (id) => { pickTab('skills'); drawRating(go); showGoal(id); };
-  if (tab === 'skills') {
-    const { box, tools } = skillsPage();
-    lay(root, [backdrop('rating'), bar(tools)], box);
-    drawSkills();
-    return;
-  }
+  leave = go;
+  planner.open = (id) => { turn('skills'); showGoal(id); };
+  pages ||= deck({ label: 'Above the timer', list: [['log', 'book', 'Logbook'], ['skills', 'tree', 'Skill Tree']], turn, fill: (id, pane) => FILL[id](pane) });
+  lay(root, [backdrop('rating'), pages.tabs], pages.box);
+  pages.show(tab);
+}
+const bar = (...more) => h('div', { class: 'bar' }, roundButton('down', 'Back to timer', () => leave('home')), ...more);
+function drawTree(pane) {
+  const { box, tools } = skillsPage();
+  lay(pane, [bar(tools)], box);
+  drawSkills();
+}
+function drawLog(pane) {
   const p = period('D', anchor);
-  const show = (t) => { saveDayNote(); anchor = t; drawRating(go); };
+  const redraw = () => drawRating(leave);
+  const show = (t) => { saveDayNote(); anchor = t; redraw(); };
   const step = (n) => show(shiftPeriod('D', anchor, n));
   const now = Date.now();
   const isToday = now >= p.start && now < p.end;
@@ -152,22 +164,21 @@ export function drawRating(go) {
   // Keep the place, the cursor and the button that was just pressed.
   const at = document.activeElement;
   const note = at?.id === 'day-note' ? [at.selectionStart, at.selectionEnd] : null;
-  const tag = root.contains(at) ? at.closest('.scale')?.dataset.tag : undefined;
-  const top = key === p.start ? root.querySelector('.scroll')?.scrollTop : undefined;
+  const tag = pane.contains(at) ? at.closest('.scale')?.dataset.tag : undefined;
+  const top = key === p.start ? pane.querySelector('.scroll')?.scrollTop ?? place : undefined;
   key = p.start;
 
   const days = byDay(app.s.ratings);
   const did = tasksByDay();
   for (const day of did.keys()) if (!days.has(day)) days.set(day, { day, start: dayTime(day), scores: new Map(), note: '', mean: null });
   const page = dayPage(p, days, did, show);
-  const more = () => { const was = area.scrollHeight - area.scrollTop; shown += PAGE; drawRating(go); const next = root.querySelector('.scroll'); next.scrollTop = next.scrollHeight - was; };
-  const area = h('div', { class: 'scroll' }, before(days, did, p.start, show, more), page);
-  const goals = goalsBox();
-  const above = [backdrop('rating'), bar(h('div', { class: 'mid' }, h('div', { class: 'stepper' }, h('button', { 'aria-label': 'Earlier', onclick: () => step(-1) }, icon('left', 13)),
-      h('button', { class: 'text', title: 'Go to today', onclick: () => show(now) }, `${longDay(p.start)}${isToday ? ', Today' : ''}`), h('button', { 'aria-label': 'Later', disabled: p.end > now, onclick: () => step(1) }, icon('right', 13)))),
+  const more = () => { const was = area.scrollHeight - area.scrollTop; shown += PAGE; redraw(); const next = pane.querySelector('.scroll'); next.scrollTop = next.scrollHeight - was; };
+  const area = h('div', { class: 'scroll', onscroll: () => { place = area.scrollTop; } }, before(days, did, p.start, show, more), page);
+  const above = [bar(h('div', { class: 'mid' }, h('div', { class: 'stepper' }, h('button', { 'aria-label': 'Earlier', onclick: () => step(-1) }, icon('left', 13)),
+    h('button', { class: 'text', title: 'Go to today', onclick: () => show(now) }, `${longDay(p.start)}${isToday ? ', Today' : ''}`), h('button', { 'aria-label': 'Later', disabled: p.end > now, onclick: () => step(1) }, icon('right', 13)))),
     !isToday && h('div', { class: 'end' }, h('button', { class: 'filter', onclick: () => show(now) }, 'Back to Today')))];
-  lay(root, above, goals, [area]);
+  lay(pane, above, goalsBox(), [area]);
   area.scrollTop = top ?? page.offsetTop - PEEK;
   if (note) { const t = document.getElementById('day-note'); t?.focus({ preventScroll: true }); t?.setSelectionRange(...note); }
-  if (tag !== undefined) [...root.querySelectorAll('.scale')].find((s) => s.dataset.tag === tag)?.querySelector('[tabindex="0"]').focus({ preventScroll: true });
+  if (tag !== undefined) [...pane.querySelectorAll('.scale')].find((s) => s.dataset.tag === tag)?.querySelector('[tabindex="0"]').focus({ preventScroll: true });
 }
