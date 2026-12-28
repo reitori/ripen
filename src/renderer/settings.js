@@ -6,6 +6,7 @@ import { Many, backdrop, many, one, quotes, theme } from './theme.js';
 import { themeSheet } from './theme-picker.js';
 import { rotationLabel, scheduleSheet } from './schedule.js';
 import { linkMode, linkSheet } from './links.js';
+import { challengeRow, challengeSheet } from './challenge.js';
 import { startTour } from './tour.js';
 import { googleSheet } from './plans.js';
 
@@ -65,6 +66,7 @@ export function drawSettings(go) {
       flip('Sync with iCloud', !st.icloud ? 'Off' : sync.icloud || synced(sync.icloudAt), st.icloud, (v) => set({ icloud: v }), st.icloud && sync.icloud),
       flip('Add Sessions to Calendar', !st.calendarSync ? 'Finished sessions appear in Apple Calendar' : sync.calendar || synced(sync.calendarAt), st.calendarSync, (v) => set({ calendarSync: v }), st.calendarSync && sync.calendar),
       link('Google Calendar', 'See your plans on the calendar page, next to your sessions. Ripen only reads them.', plansOn(), googleSheet)),
+    app.s.canLinks && [h('h3', {}, 'Challenge'), h('div', { class: 'group' }, link(...challengeRow(), challengeSheet))],
     h('h3', {}, 'Focus Mode'),
     h('div', { class: 'group' }, link('Block Distracting Apps', app.s.blockError ? `This could not run: ${app.s.blockError}` : isMac ? 'Ripen steps in when you open one of them during a session.' : 'Works on a Mac only.', blocked, blockSheet),
       app.s.canLinks && link('Pause Distracting Links', app.s.linkError || 'Experimental. Ripen asks if a page is for work.', linkMode(), linkSheet),
@@ -88,7 +90,8 @@ export function drawSettings(go) {
     h('div', { class: 'group' },
       flip('Keep a Whole Month', `Your ${many()} stay until the month ends. Turn it off to start again every week.`, st.monthTomatoes, (v) => set({ monthTomatoes: v })),
       flip(`Show ${Many()} You Gave Up On`, 'Sessions that you stopped after five minutes or more', st.showAbandoned, (v) => set({ showAbandoned: v }))),
-    h('p', { class: 'sub', style: { 'margin-top': '22px' } }, `Ripen ${app.s.version}`)));
+    // OPEN QUESTION: this version replaces the ordinary Ripen and uses the same sessions and settings. Would you rather have it as a second app beside it?
+    h('p', { class: 'sub', style: { 'margin-top': '22px' } }, `Ripen ${app.s.version} with Challenge`)));
   root.querySelector('.set').scrollTop = at;
 }
 
@@ -118,6 +121,7 @@ function helpSheet() {
     ['How do I get my desktop back?', 'Turn off Use Ripen as My Desktop, here in Settings, in the View menu or under the Ripen icon in the menu bar. Your files were never moved. They are also in the Desktop folder in Finder all along. Your own wallpaper comes back too, on each desktop when you go there while Ripen is open, or on all of them when you quit Ripen.'],
     ['Can Ripen keep me off distracting pages?', 'Yes, with Pause Distracting Links under Focus Mode in Settings. It works in Dia, Safari, Chrome, Brave, Edge, Vivaldi and Opera, but not in Firefox. On YouTube and Reddit it asks about everything that doesn’t look like learning, work or music, so now and then it asks about a good video. Say that it’s for work and it stays open. During a Workout session it never asks.'],
     ['What does the morning block do?', 'For the first 30 minutes, or as long as you like, it closes distracting pages, and YouTube and Reddit as a whole. It starts when you first use your Mac between 4 AM and 2 PM, if the Mac had at least four hours of rest before. After an all-nighter it doesn’t start. During a focus session, lessons on YouTube open as usual, and during a Workout session all of YouTube does. To end it early, turn it off in Settings.'],
+    ['What is a challenge?', 'For as many days as you choose, Ripen closes every YouTube video and all of Reddit, whether a session runs or not. Lectures and courses stay open. Ripen only closes the tab and doesn’t come forward. If it closes a lecture by mistake, open Challenge in Settings and press It’s a Lecture.'],
     ['Where is my data?', app.s.dataFile],
   ]), { width: 520 });
 }
