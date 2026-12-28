@@ -7,6 +7,7 @@ import { lines } from './lines.js';
 import { askGiveUp } from './home.js';
 import { files, goalFiles } from './goal-files.js';
 import { sprout } from './cheer.js';
+import { swipes } from './swipe.js';
 import { goalsOf, isDaily, timeSpent, weekKey } from '../shared/tasks.js';
 import { addDays, fmtDur, shortDate, weekStartOf } from '../shared/stats.js';
 
@@ -109,6 +110,22 @@ async function clear() {
   toast(ids.length === 1 ? 'Saved in your logbook' : `${ids.length} tasks saved in your logbook`, '', () => cmd('putTasksAway', { ids, away: false }));
 }
 
+// ---- Today and the week ----
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+function turn(id) { saveNew(); tab = id; week = null; refreshTasks(); add.focus(); }
+/** Two fingers sideways lead from one to the other, as they do between two tabs. The list follows them a little. */
+let rest;
+const settle = () => { clearTimeout(rest); if (me) list.style.transform = ''; };
+const swipe = swipes({
+  ways: () => (tab === 'day' ? { right: 'week' } : { left: 'day' }),
+  follow(to, px) { list.style.transform = `translateX(${to === 'week' ? -px : px}px)`; clearTimeout(rest); rest = setTimeout(settle, 160); },
+  take(to) {
+    settle(); turn(to);
+    if (!calm.matches) for (const x of [list, none]) x.animate([{ transform: `translateX(${to === 'week' ? 46 : -46}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.2,.9,.25,1)' });
+  },
+  drop: settle,
+});
+
 /** The switch between today and the week, and which week it is. */
 let topKey = '';
 function drawTop() {
@@ -120,7 +137,7 @@ function drawTop() {
   const step = (n) => { week = addDays(start, 7 * n); refreshTasks(); };
   const label = `${shortDate(start)} – ${shortDate(addDays(start, 6))}`;
   top.replaceChildren(...[
-    segmented([['day', 'Today'], ['week', 'Week']], tab, (id) => { saveNew(); tab = id; week = null; refreshTasks(); add.focus(); }, 'Tasks'),
+    segmented([['day', 'Today'], ['week', 'Week']], tab, turn, 'Tasks'),
     tab === 'week' && h('div', { class: 'week-bar' },
       h('button', { 'aria-label': 'The week before', title: 'The week before', onclick: () => step(-1) }, icon('left', 13)),
       now ? h('span', {}, label) : h('button', { class: 'text', title: 'Go to this week', onclick: () => { week = null; refreshTasks(); } }, label),
@@ -188,6 +205,7 @@ export function tasksPopup() {
       if (me) rows.boxOf(id)?.scrollIntoView({ block: 'nearest' });
     } });
   slideIn('Tasks', () => [top, list, none, add], { side: 'left tasks', me, onClose: () => { saveTasks(); me = null; rows.clear(); } });
+  me.box.addEventListener('wheel', (e) => { if (!e.ctrlKey) swipe(e.timeStamp, e.deltaX, e.deltaY); }, { passive: true });
   refreshTasks();
   add.focus();
 }
