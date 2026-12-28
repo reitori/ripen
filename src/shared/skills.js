@@ -18,7 +18,6 @@ export const sizeOf = ({ isGoal, lines = 1 }) => (isGoal ? { w: GOAL.w, h: Math.
 const IN = 30; // how far a list of skills is moved in from the one above it
 const BETWEEN = 12; // room between two in such a list
 const FIRST = 22; // room above the first
-// OPEN QUESTION: are the rows close enough now? This was 62 until 1.11.2.
 const ROW = 36; // room between two rows
 const GAP = 30; // room between two branches
 const APART = 80; // room between two trees
