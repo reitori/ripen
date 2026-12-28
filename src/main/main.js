@@ -90,7 +90,7 @@ function rotate() {
 // ---- State shared with the windows -------------------------------------
 function snapshot() {
   return {
-    settings: settings(), tags: store.data.tags, sessions: store.data.sessions.filter((s) => !s.deleted), ratings: store.data.ratings.filter((r) => !r.deleted), tasks: store.data.tasks.filter((t) => !t.deleted), skills: store.data.skills.filter((s) => !s.deleted), habits: store.data.habits.filter((r) => !r.deleted),
+    settings: settings(), ...store.live(),
     engine: engine.s, nextBreak: engine.nextBreakKind(), sync, google: google.state(), blockError, isMac, themeStamp: themeStamp(currentTheme()), version: app.getVersion(),
     minSaveSec: MIN_SAVE_SEC, dataFile: store.file, desk: desk ? edges() : null, canWallpaper, still: wallpaper.on ? { key: wallpaper.key } : null, hotkeyTaken, canShare, quiet: canQuiet ? quiet.state : null,
     welcome: !!store.data.welcome, canLinks, linkError: pages.error, link: asking?.card || null, morningUntil: shut() ? morningEnd() : null,
@@ -933,7 +933,7 @@ const commands = {
     new electron.ShareMenu({ filePaths: [file] }).popup(win ? { window: win } : {});
   },
   exportCSV: () => save(`Ripen ${stamp()}.csv`, writeSessions(store.data.sessions.filter((s) => !s.deleted), tagName, (id) => store.data.tasks.find((t) => t.id === id)?.text)),
-  backup: () => save(`Ripen backup ${stamp()}.json`, JSON.stringify({ version: 1, tags: store.data.tags, sessions: store.data.sessions, ratings: store.data.ratings, tasks: store.data.tasks, skills: store.data.skills, habits: store.data.habits }, null, 1)),
+  backup: () => save(`Ripen backup ${stamp()}.json`, JSON.stringify({ version: 1, ...store.lists() }, null, 1)),
   async restore() {
     const text = await pickFile(['json']);
     if (text === null) return null;

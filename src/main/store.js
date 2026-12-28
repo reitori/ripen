@@ -47,18 +47,22 @@ function newerTags(tags, version, now = Date.now()) {
   return list;
 }
 
+const isId = (r) => !!r && typeof r.id === 'string';
+/** Everything that is backed up and shared over iCloud Drive: lists of records that are merged by id, each with the check that a record has to pass. A new list needs a line here and in `fresh`. */
+const LISTS = {
+  tags: (t) => isId(t) && typeof t.name === 'string',
+  sessions: (s) => isId(s) && (s.deleted || (Number.isFinite(s.start) && Number.isFinite(s.end) && Number.isFinite(s.focusSec))),
+  ratings: (r) => isId(r) && (r.deleted || (isDay(r.day) && (typeof r.note === 'string' || isScore(r.score)))),
+  tasks: (t) => isId(t) && (t.deleted || typeof t.text === 'string'),
+  skills: isSkill,
+  habits: isHabit,
+};
+const LATER = ['ratings', 'tasks', 'skills', 'habits']; // files from older versions don't have these
+
 export function isData(d) {
-  return !!d && typeof d === 'object' && Array.isArray(d.tags) && Array.isArray(d.sessions)
-    && d.tags.every((t) => t && typeof t.id === 'string' && typeof t.name === 'string')
-    && (d.tasks === undefined || (Array.isArray(d.tasks) && d.tasks.every((t) => t && typeof t.id === 'string' && (t.deleted || typeof t.text === 'string')))) // older files have none
-    && (d.skills === undefined || (Array.isArray(d.skills) && d.skills.every(isSkill))) // older files have none
-    && (d.habits === undefined || (Array.isArray(d.habits) && d.habits.every(isHabit))) // older files have none
-    && d.sessions.every((s) => s && typeof s.id === 'string'
-      && (s.deleted || (Number.isFinite(s.start) && Number.isFinite(s.end) && Number.isFinite(s.focusSec))))
-    && (d.ratings === undefined || (Array.isArray(d.ratings) && d.ratings.every(isRating))); // older files have none
+  return !!d && typeof d === 'object'
+    && Object.entries(LISTS).every(([name, fits]) => (d[name] === undefined && LATER.includes(name)) || (Array.isArray(d[name]) && d[name].every(fits)));
 }
-const isRating = (r) => !!r && typeof r.id === 'string'
-  && (r.deleted || (isDay(r.day) && (typeof r.note === 'string' || isScore(r.score))));
 
 /** Combine two lists by id. The most recently changed copy wins. */
 export function mergeById(a, b) {
@@ -123,94 +127,55 @@ export class Store {
     writeAtomic(this.file, JSON.stringify(this.data));
   }
 
-  upsertSession(s, now = Date.now()) {
-    const list = this.data.sessions;
-    const i = list.findIndex((x) => x.id === s.id);
+  /** Put a record into one of the lists. With `first`, what a new one starts with, the rest of an old one stays. Without it, the record takes its place. */
+  put(name, r, now, first) {
+    const list = this.data[name];
+    const i = list.findIndex((x) => x.id === r.id);
     const old = list[i];
-    const next = { note: '', ...(old?.deleted ? {} : old), ...s, updatedAt: later(old, now) };
+    const next = { ...first, ...(first && !old?.deleted ? old : {}), ...r, updatedAt: later(old, now) };
     if (i >= 0) list[i] = next; else list.push(next);
     return next;
   }
 
   /** Leave a mark, so another Mac or an older copy cannot bring it back. Returns what was there. */
-  deleteSession(id, now = Date.now()) {
-    const i = this.data.sessions.findIndex((x) => x.id === id && !x.deleted);
+  drop(name, id, now) {
+    const i = this.data[name].findIndex((x) => x.id === id && !x.deleted);
     if (i < 0) return null;
-    const old = this.data.sessions[i];
-    this.data.sessions[i] = { id, deleted: true, updatedAt: later(old, now) };
+    const old = this.data[name][i];
+    this.data[name][i] = { id, deleted: true, updatedAt: later(old, now) };
     return old;
   }
 
-  upsertTag(t, now = Date.now()) {
-    const list = this.data.tags;
-    const i = list.findIndex((x) => x.id === t.id);
-    const next = { color: '#249FA3', minutes: 25, archived: false, order: list.length,
-      ...(i >= 0 ? list[i] : {}), ...t, updatedAt: now };
-    if (i >= 0) list[i] = next; else list.push(next);
-    return next;
-  }
+  upsertSession(s, now = Date.now()) { return this.put('sessions', s, now, { note: '' }); }
+  deleteSession(id, now = Date.now()) { return this.drop('sessions', id, now); }
 
+  upsertTag(t, now = Date.now()) { return this.put('tags', t, now, { color: '#249FA3', minutes: 25, archived: false, order: this.data.tags.length }); }
+  /** Its name and color stay for the sessions that have it. */
   deleteTag(id, now = Date.now()) {
-    const i = this.data.tags.findIndex((x) => x.id === id);
-    if (i >= 0) this.data.tags[i] = { ...this.data.tags[i], deleted: true, updatedAt: now };
+    const old = this.data.tags.find((t) => t.id === id && !t.deleted);
+    if (old) this.put('tags', { ...old, deleted: true }, now);
   }
 
   /** Keep a tag's score or a day's note (see shared/ratings.js). */
-  saveRating(r, now = Date.now()) {
-    const list = this.data.ratings;
-    const i = list.findIndex((x) => x.id === r.id);
-    const next = { ...r, updatedAt: later(list[i], now) };
-    if (i >= 0) list[i] = next; else list.push(next);
-    return next;
-  }
+  saveRating(r, now = Date.now()) { return this.put('ratings', r, now); }
 
-  upsertTask(t, now = Date.now()) {
-    const list = this.data.tasks;
-    const i = list.findIndex((x) => x.id === t.id);
-    const next = { text: '', created: now, done: null, ...(list[i]?.deleted ? {} : list[i]), ...t, updatedAt: later(list[i], now) };
-    if (i >= 0) list[i] = next; else list.push(next);
-  }
+  upsertTask(t, now = Date.now()) { return this.put('tasks', t, now, { text: '', created: now, done: null }); }
+  deleteTask(id, now = Date.now()) { return this.drop('tasks', id, now); }
 
-  /** Leaves a mark, like `deleteSession`. Returns what was there. */
-  deleteTask(id, now = Date.now()) {
-    const i = this.data.tasks.findIndex((x) => x.id === id && !x.deleted);
-    if (i < 0) return null;
-    const old = this.data.tasks[i];
-    this.data.tasks[i] = { id, deleted: true, updatedAt: later(old, now) };
-    return old;
-  }
-
-  upsertSkill(s, now = Date.now()) {
-    const list = this.data.skills;
-    const i = list.findIndex((x) => x.id === s.id);
-    const next = { name: '', state: 'todo', x: 0, y: 0, needs: [], created: now, ...(list[i]?.deleted ? {} : list[i]), ...s, updatedAt: later(list[i], now) };
-    if (i >= 0) list[i] = next; else list.push(next);
-  }
-
-  /** Leaves a mark, like `deleteSession`. Returns what was there. */
-  deleteSkill(id, now = Date.now()) {
-    const i = this.data.skills.findIndex((x) => x.id === id && !x.deleted);
-    if (i < 0) return null;
-    const old = this.data.skills[i];
-    this.data.skills[i] = { id, deleted: true, updatedAt: later(old, now) };
-    return old;
-  }
+  upsertSkill(s, now = Date.now()) { return this.put('skills', s, now, { name: '', state: 'todo', x: 0, y: 0, needs: [], created: now }); }
+  deleteSkill(id, now = Date.now()) { return this.drop('skills', id, now); }
 
   /** Keep a habit, or a day on which it was kept (see shared/habits.js). */
-  saveHabit(r, now = Date.now()) {
-    const list = this.data.habits;
-    const i = list.findIndex((x) => x.id === r.id);
-    const next = { ...r, updatedAt: later(list[i], now) };
-    if (i >= 0) list[i] = next; else list.push(next);
-  }
+  saveHabit(r, now = Date.now()) { return this.put('habits', r, now); }
+
+  /** All the lists, for a backup or another Mac. */
+  lists() { return Object.fromEntries(Object.keys(LISTS).map((name) => [name, this.data[name]])); }
+
+  /** What the windows get to see. Deleted tags stay in, because old sessions still have them. */
+  live() { return { ...Object.fromEntries(Object.keys(LISTS).map((name) => [name, this.data[name].filter((x) => !x.deleted)])), tags: this.data.tags }; }
 
   merge(other) {
     if (!isData(other)) throw new Error('This is not a Ripen backup.');
-    this.data.sessions = mergeById(this.data.sessions, other.sessions);
-    this.data.tags = mergeById(this.data.tags, other.tags);
-    this.data.ratings = mergeById(this.data.ratings, other.ratings || []);
-    this.data.tasks = mergeById(this.data.tasks, other.tasks || []);
-    this.data.skills = mergeById(this.data.skills, other.skills || []);
-    this.data.habits = mergeById(this.data.habits, other.habits || []);
+    for (const name of Object.keys(LISTS)) this.data[name] = mergeById(this.data[name], other[name] || []);
   }
 }

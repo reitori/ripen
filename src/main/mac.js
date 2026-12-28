@@ -4,7 +4,7 @@ import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { isData, mergeById, writeAtomic } from './store.js';
+import { isData, writeAtomic } from './store.js';
 
 const run = (cmd, args, timeout = 30000) => new Promise((resolve, reject) => {
   execFile(cmd, args, { timeout }, (err, stdout, stderr) => (err ? reject(new Error((stderr || err.message).trim())) : resolve(stdout.trim())));
@@ -32,17 +32,12 @@ export function syncDrive(store, drive = DRIVE) {
   } else if (fs.existsSync(path.join(drive, 'Ripen', '.ripen-data.json.icloud'))) {
     throw new Error('iCloud is still downloading your data. Try again in a minute.');
   }
-  const all = () => JSON.stringify([store.data.sessions, store.data.tags, store.data.ratings, store.data.tasks, store.data.skills, store.data.habits]);
+  const all = () => JSON.stringify({ version: 1, ...store.lists() });
   const mine = all();
-  store.data.sessions = mergeById(store.data.sessions, remote.sessions);
-  store.data.tags = mergeById(store.data.tags, remote.tags);
-  store.data.ratings = mergeById(store.data.ratings, remote.ratings || []);
-  store.data.tasks = mergeById(store.data.tasks, remote.tasks || []);
-  store.data.skills = mergeById(store.data.skills, remote.skills || []);
-  store.data.habits = mergeById(store.data.habits, remote.habits || []);
-  const out = JSON.stringify({ version: 1, tags: store.data.tags, sessions: store.data.sessions, ratings: store.data.ratings, tasks: store.data.tasks, skills: store.data.skills, habits: store.data.habits });
+  store.merge(remote);
+  const out = all();
   if (out !== before) writeAtomic(file, out);
-  return mine !== all();
+  return mine !== out;
 }
 
 // ---- Apple Calendar -----------------------------------------------------
