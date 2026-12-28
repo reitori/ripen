@@ -90,6 +90,19 @@ export function readFeed(text, me = '') {
   return { name: words(file, 'x-wr-calname'), plans: plans.filter((p) => !p.gone) };
 }
 
+/** The same from Google's calendar service, which gives each repeat as an event of its own. */
+export function readEvents(items) {
+  const plans = [];
+  for (const e of items) {
+    if (e.status === 'cancelled' || e.eventType === 'workingLocation' || e.attendees?.some((a) => a.self && a.responseStatus === 'declined')) continue;
+    const allDay = !!e.start?.date; const zone = allDay ? HERE : UTC;
+    const [wall, until] = [e.start, e.end].map((t) => Date.parse(allDay ? `${t?.date}T00:00:00Z` : t?.dateTime));
+    if (!Number.isFinite(wall)) continue;
+    plans.push({ id: e.id, title: e.summary?.trim() || '(No title)', place: e.location?.trim() || '', note: plain(e.description), allDay, wall, zone, until: { wall: Math.max(wall + (allDay ? DAY : 0), until || 0), zone } });
+  }
+  return { plans };
+}
+
 // ---- Looking things up ----------------------------------------------------
 /** Where a series repeats, from about `from` to about `to`. */
 function* repeats(plan, from, to) {

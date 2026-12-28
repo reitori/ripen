@@ -1,9 +1,8 @@
 // The main process starts here: it puts the parts together and listens to macOS. Each part is in a file of its own,
 // and core.js holds what they share.
-import { app, dialog, globalShortcut, ipcMain, net, powerMonitor, screen, systemPreferences } from 'electron';
+import { app, dialog, globalShortcut, ipcMain, net, powerMonitor, screen, shell, systemPreferences } from 'electron';
 import path from 'node:path';
 import { commands } from './commands/index.js';
-import { GOOGLE } from './commands/plans.js';
 import { bus, canQuiet, inState, isMac, my, settings, share, snapshot } from './core.js';
 import { Google } from './google.js';
 import { pages } from './links.js';
@@ -33,9 +32,9 @@ ipcMain.handle('cmd', async (_e, name, arg) => {
   try { return { value: await commands[name](arg) }; } catch (e) { return { error: e.message }; }
 });
 
-/** A test can bring its own calendar server. */
-async function readGoogle(url) {
-  const r = await net.fetch(url.replace(GOOGLE, process.env.RIPEN_CALENDAR || GOOGLE), { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(30000) });
+/** A test can bring its own Google. */
+async function readGoogle(url, options) {
+  const r = await net.fetch(process.env.RIPEN_CALENDAR ? url.replace(/^https:\/\/[^/]+/, process.env.RIPEN_CALENDAR) : url, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(30000), ...options });
   return { status: r.status, text: await r.text() };
 }
 
@@ -58,7 +57,7 @@ app.whenReady().then(() => {
   my.store = new Store(dir);
   if (my.store.data.tryingDesk) { settings().desktop = false; tryingDesk(false); }
   readThemes();
-  my.google = new Google(dir, { get: readGoogle, changed: share });
+  my.google = new Google(dir, { get: readGoogle, open: (url) => shell.openExternal(url), changed: share });
   my.quiet = new Quiet({ call: shortcuts, on: my.store.data.quiet, keep: (on) => { my.store.data.quiet = on; my.store.save(); }, changed: share });
   startEngine();
   setHotkey(); rotate(); evening();
