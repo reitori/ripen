@@ -11,6 +11,7 @@ import { skills } from '../src/main/commands/skills.js';
 import { tasks } from '../src/main/commands/tasks.js';
 import { timer } from '../src/main/commands/timer.js';
 import { Engine } from '../src/main/engine.js';
+import { syncDrive } from '../src/main/mac.js';
 import { Store } from '../src/main/store.js';
 import { dayKey } from '../src/shared/ratings.js';
 
@@ -105,4 +106,29 @@ test('saving: when the disk is full the person hears it once, and the app goes o
   const { save } = my.store; my.store.save = () => { throw new Error('No space left'); };
   tasks.saveTask({ text: 'One' }); tasks.saveTask({ text: 'Two' }); assert.equal(heard, 1); assert.deepEqual(told, ['data', 'data']);
   my.store.save = save; tasks.saveTask({ text: 'Three' }); assert.equal(saved().tasks.length, 3); bus.off('unsaved', hear);
+});
+
+test('two Macs: after any mix of changes and syncs both have the same, and then the shared file rests', () => {
+  const drive = fs.mkdtempSync(path.join(os.tmpdir(), 'ripen-')); const file = path.join(drive, 'Ripen/ripen-data.json');
+  let seed = 5; const pick = (k) => { seed = (seed * 16807) % 2147483647; return seed % k; }; const day = () => dayKey(now - pick(6) * 864e5);
+  const ids = (list) => live(list).map((x) => x.id); const any = (list) => { const all = ids(list); return all[pick(all.length || 1)]; };
+  const macs = [my.store, new Store(fs.mkdtempSync(path.join(os.tmpdir(), 'ripen-')))]; const gone = [];
+  const moves = [
+    () => tasks.saveTask({ text: `Task ${pick(99)}`, goal: !pick(3), under: 'Goals' }), () => tasks.saveTask({ id: any('tasks'), done: !!pick(2) }), () => { const id = any('tasks'); if (id) { tasks.deleteTasks([id]); gone.push(() => tasks.restoreTasks([id])); } },
+    () => skills.saveSkills([{ id: `k${pick(20)}`, name: `Skill ${pick(99)}`, x: pick(500), y: pick(500), needs: [`k${pick(20)}`] }]), () => { const id = any('skills'); if (id) { skills.deleteSkills([id]); gone.push(() => skills.restoreSkills([id])); } },
+    () => habits.saveHabit({ name: `Habit ${pick(1e6)}` }), () => { const h = live('habits').find((x) => x.name); if (h) habits.markHabit({ habit: h.id, day: day(), kept: !!pick(3) }); }, () => { const h = live('habits').find((x) => x.name); if (h && !pick(4)) habits.deleteHabit(h.id); },
+    () => records.rate({ day: day(), tagId: 'music', score: pick(4) ? 1 + pick(10) : null }), () => records.dayNote({ day: day(), note: pick(3) ? `Note ${pick(99)}` : '' }),
+    () => records.saveSession({ tagId: 'music', start: now - 36e5, end: now - 1000, focusSec: 60 + pick(3000) }), () => { const id = any('sessions'); if (id) records.deleteSession(id); }, () => records.note({ id: any('sessions'), note: `Words ${pick(99)}` }),
+    () => { records.orderTags(['music', 'design', 'reading'].sort(() => pick(3) - 1)); }, () => records.saveTag({ id: 'music', name: `Music ${pick(99)}`, color: '#249FA3', minutes: 5 + pick(100) }), () => gone.splice(pick(gone.length || 1), 1)[0]?.(),
+  ];
+  for (let i = 0; i < 1500; i += 1) { my.store = macs[pick(2)]; moves[pick(moves.length)](); if (!pick(9)) syncDrive(my.store, drive); }
+  for (const s of [...macs, macs[0]]) syncDrive(s, drive);
+  assert.ok(macs[0].data.tasks.length > 50 && macs[0].data.habits.length > 20); assert.deepEqual(macs[0].lists(), macs[1].lists());
+  const at = fs.statSync(file).ino; for (const s of [...macs, ...macs]) { assert.equal(syncDrive(s, drive), false); s.shared = null; assert.equal(syncDrive(s, drive), false); } assert.equal(fs.statSync(file).ino, at);
+});
+
+test('two Macs: of two changes from the same moment both pick the same', () => {
+  const drive = fs.mkdtempSync(path.join(os.tmpdir(), 'ripen-')); const other = new Store(fs.mkdtempSync(path.join(os.tmpdir(), 'ripen-')));
+  my.store.upsertTask({ id: 't', text: 'Here' }, 50); other.upsertTask({ id: 't', text: 'There' }, 50);
+  for (const s of [my.store, other, my.store]) syncDrive(s, drive); assert.equal(my.store.data.tasks[0].text, other.data.tasks[0].text);
 });

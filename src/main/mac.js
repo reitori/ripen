@@ -22,7 +22,10 @@ export function syncDrive(store, drive = DRIVE) {
   const file = path.join(drive, 'Ripen', 'ripen-data.json');
   let remote = { tags: [], sessions: [] };
   let before = null;
+  // Nothing new here or there: this is asked often, and with years of data the rest takes a moment.
+  const mark = () => { const s = fs.statSync(file); return [s.mtimeMs, s.size, store.changes].join(); };
   if (fs.existsSync(file)) {
+    if (store.shared === mark()) return false;
     before = fs.readFileSync(file, 'utf8');
     let parsed;
     try { parsed = JSON.parse(before); } catch { /* handled below */ }
@@ -37,6 +40,7 @@ export function syncDrive(store, drive = DRIVE) {
   store.merge(remote);
   const out = all();
   if (out !== before) writeAtomic(file, out);
+  store.shared = mark();
   return mine !== out;
 }
 

@@ -64,12 +64,13 @@ export function isData(d) {
     && Object.entries(LISTS).every(([name, fits]) => (d[name] === undefined && LATER.includes(name)) || (Array.isArray(d[name]) && d[name].every(fits)));
 }
 
-/** Combine two lists by id. The most recently changed copy wins. */
+/** Combine two lists by id. The most recently changed copy wins, and of two from the same moment every Mac picks the same. */
 export function mergeById(a, b) {
   const out = new Map(a.map((x) => [x.id, x]));
   for (const x of b) {
     const mine = out.get(x.id);
-    if (!mine || (x.updatedAt || 0) > (mine.updatedAt || 0)) out.set(x.id, x);
+    const newer = mine && (x.updatedAt || 0) - (mine.updatedAt || 0);
+    if (!mine || newer > 0 || (newer === 0 && JSON.stringify(x) > JSON.stringify(mine))) out.set(x.id, x);
   }
   return [...out.values()];
 }
@@ -90,6 +91,7 @@ export class Store {
     const isNew = ![this.file, `${this.file}.bak`].some((f) => fs.existsSync(f));
     this.data = this.load();
     if (isNew) this.data.welcome = true; // offers the tour
+    this.changes = 0; // goes up with each change to the lists
   }
 
   load() {
@@ -134,6 +136,7 @@ export class Store {
     const old = list[i];
     const next = { ...first, ...(first && !old?.deleted ? old : {}), ...r, updatedAt: later(old, now) };
     if (i >= 0) list[i] = next; else list.push(next);
+    this.changes += 1;
     return next;
   }
 
@@ -143,6 +146,7 @@ export class Store {
     if (i < 0) return null;
     const old = this.data[name][i];
     this.data[name][i] = { id, deleted: true, updatedAt: later(old, now) };
+    this.changes += 1;
     return old;
   }
 
@@ -168,8 +172,8 @@ export class Store {
   /** Keep a habit, or a day on which it was kept (see shared/habits.js). */
   saveHabit(r, now = Date.now()) { return this.put('habits', r, now); }
 
-  /** All the lists, for a backup or another Mac. */
-  lists() { return Object.fromEntries(Object.keys(LISTS).map((name) => [name, this.data[name]])); }
+  /** All the lists, for a backup or another Mac. They are in the same order everywhere, so that two Macs with the same data write the same file. */
+  lists() { return Object.fromEntries(Object.keys(LISTS).map((name) => [name, [...this.data[name]].sort((a, b) => (a.id < b.id ? -1 : 1))])); }
 
   /** What the windows get to see. Deleted tags stay in, because old sessions still have them. */
   live() { return { ...Object.fromEntries(Object.keys(LISTS).map((name) => [name, this.data[name].filter((x) => !x.deleted)])), tags: this.data.tags }; }
@@ -177,5 +181,6 @@ export class Store {
   merge(other) {
     if (!isData(other)) throw new Error('This is not a Ripen backup.');
     for (const name of Object.keys(LISTS)) this.data[name] = mergeById(this.data[name], other[name] || []);
+    this.changes += 1;
   }
 }
