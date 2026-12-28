@@ -68,6 +68,20 @@
         "blend": "multiply"
       }
     ],
+    "home": [
+      {
+        "image": "ferns-left.webp",
+        "size": "auto 42vh",
+        "position": "left -1vw bottom -1vh",
+        "opacity": 0.5
+      },
+      {
+        "image": "ferns-right.webp",
+        "size": "auto 37vh",
+        "position": "right -1vw bottom -1vh",
+        "opacity": 0.5
+      }
+    ],
     "settings": [
       {
         "image": "row.webp",
@@ -503,7 +517,8 @@
     "turn": 0.2
   },
   "words": {
-    "goalDone": "A new species, found by you", "doneTitle": "The plate is finished",
+    "goalDone": "A new species, found by you",
+    "doneTitle": "The plate is finished",
     "breakOver": "Ready for the next plate?",
     "heap": "basket",
     "giveUp": "This mushroom will stay a drawing, colored only as far as you got."

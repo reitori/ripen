@@ -28,6 +28,10 @@
 /* The line shown at the start is a note in the margin, beside the plate. */
 .quote { left: 4%; right: auto; width: calc(43% - max(165px, 18vw)); top: calc(var(--top) + var(--art) * .62); font-size: 18px; line-height: 1.45; text-wrap: balance; animation-delay: .7s; animation-fill-mode: both; }
 
+/* The ferns in the two bottom corners are the `home` pictures in theme.json.
+   OPEN QUESTION: are the ferns right, or should they be fainter, bolder, taller or shorter? `opacity` there (now 0.5)
+   makes them fainter or bolder, and `size` changes how tall they are. */
+
 /* ---- Finished card: the mushroom and its name, set like the caption of a plate. ---- */
 .done-card .piece { width: clamp(84px, 38vh - 148px, 190px) !important; height: auto !important; }
 .done-card h2 { font-size: 30px; line-height: 1.1; margin-top: 2px; }

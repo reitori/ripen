@@ -21,6 +21,7 @@ scan 129.
 | --- | --- | --- |
 | `row.webp` | Nine of the mushrooms from Michael 1 and 2 | As above |
 | `engraving.webp` | Gramberg | As above |
+| `ferns-left.webp`, `ferns-right.webp` | Five fronds from Thomas Moore, *The ferns of Great Britain and Ireland*, nature-printed by Henry Bradbury, 1855 ([scans 70, 102, 192 and 202](https://www.biodiversitylibrary.org/item/9497)). Cut out, dried in color and arranged by `tools/ferns.py` in the theme's work folder | Public domain, as listed by the library |
 | `facts.json` | Written for this theme. Sources in `FACTS.md` | Original text |
 | `paper.jpg` | Paper texture, made by code | Original, yours to use |
 | `old-standard.woff2`, `old-standard-italic.woff2` | Old Standard TT by Alexey Kryukov | SIL Open Font License 1.1, in `LICENSE-OldStandard.txt` |
