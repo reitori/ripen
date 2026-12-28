@@ -30,7 +30,7 @@ let drag = null;
 let last = { on: null, at: 0 }; // the click before, for a double-click
 let moved = false; // names that grew have moved something, which is not saved yet
 let ruler; let font;
-let box; let world; let web; let ghost; let tip; let key; let hint; let chips; let empty; let tools; let tidyUp; let zoomText;
+let box; let world; let web; let ghost; let tip; let key; let hint; let chips; let empty; let tools; let tidyUp; let center; let zoomText;
 
 /** How many lines a name takes in its box, measured once in a copy that nobody sees. */
 function linesOf(s) {
@@ -324,7 +324,7 @@ function drawAround() {
   if (chips.dataset.now !== now) { chips.dataset.now = now; chips.replaceChildren(...(open.length ? [h('small', {}, 'Plan a big goal'), ...open.map((g) => h('button', { onclick: () => showGoal(g.id) }, icon('star', 13), h('span', {}, g.text)))] : [])); }
   empty.hidden = !none;
   if (none && !empty.contains(chips)) empty.querySelector('p').after(chips); else if (!none && chips.parentNode !== box) box.append(chips);
-  tidyUp.style.display = none || inOrder(t) ? 'none' : '';
+  tidyUp.style.display = none || inOrder(t) ? 'none' : ''; center.style.display = none ? 'none' : '';
 }
 export function draw() {
   read();
@@ -439,7 +439,8 @@ function build() {
     h('div', { class: 'skill-zoom' }, h('button', { 'aria-label': 'Smaller', title: 'Smaller', onclick: () => zoom(cam.z / 1.25, undefined, undefined, true) }, icon('minus', 13)), zoomText, h('button', { 'aria-label': 'Larger', title: 'Larger', onclick: () => zoom(cam.z * 1.25, undefined, undefined, true) }, icon('plus', 13))), empty, tip);
   box.addEventListener('wheel', wheel, { passive: false });
   tidyUp = h('button', { class: 'filter', title: 'Line everything up again', onclick: tidyNow }, 'Tidy Up');
-  tools = h('div', { class: 'end' }, tidyUp, h('button', { class: 'filter', 'aria-label': 'Add a skill', onclick: () => add() }, icon('plus', 13), h('span', {}, 'Add Skill')));
+  center = h('button', { class: 'filter', 'aria-label': 'Center', title: 'Bring all skills back into view', onclick: () => fit(true) }, icon('center', 14), h('span', {}, 'Center'));
+  tools = h('div', { class: 'end' }, tidyUp, center, h('button', { class: 'filter', 'aria-label': 'Add a skill', onclick: () => add() }, icon('plus', 13), h('span', {}, 'Add Skill')));
   let was = 0;
   new ResizeObserver(([{ contentRect: { width } }]) => { if (cam.set && was && width) { cam.x += (width - was) / 2; look(); } else if (!cam.set && width) draw(); was = width; }).observe(box);
 }
