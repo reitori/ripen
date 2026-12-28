@@ -432,8 +432,9 @@ const matchWallpaper = () => wallpaper.want(canWallpaper && desk && settings().w
 /** For finding out why the desktop might not work on somebody's Mac. */
 const told = {};
 function tell(more) {
-  Object.assign(told, { version: app.getVersion(), macOS: process.getSystemVersion(), arch: process.arch, ...(more ? {} : report), window: win.getBounds(), screens: screen.getAllDisplays().map((d) => [d.bounds, d.workArea]) }, more);
-  fs.writeFile(path.join(app.getPath('userData'), 'desktop-report.txt'), `${JSON.stringify(told, null, 1)}\n`, () => {});
+  Object.assign(told, { version: app.getVersion(), macOS: process.getSystemVersion(), arch: process.arch, ...(more ? {} : report), ...(win ? { window: win.getBounds() } : {}), screens: screen.getAllDisplays().map((d) => [d.bounds, d.workArea]) }, more);
+  const file = path.join(app.getPath('userData'), 'desktop-report.txt'); const text = `${JSON.stringify(told, null, 1)}\n`;
+  if (win) fs.writeFile(file, text, () => {}); else try { fs.writeFileSync(file, text); } catch { /* it is only a report */ }
 }
 /** Bring the desktop forward, and look again a moment later whether it got there. */
 function raise() {
@@ -926,7 +927,7 @@ ipcMain.handle('cmd', async (_e, name, arg) => {
 app.on('second-instance', showMain);
 app.on('activate', showMain);
 app.on('did-become-active', cameForward);
-app.on('will-quit', () => { globalShortcut.unregisterAll(); pages.stop(); restNow(); });
+app.on('will-quit', () => { globalShortcut.unregisterAll(); pages.stop(); restNow(); wallpaper?.quit(); });
 let calmed = false;
 app.on('before-quit', (e) => {
   quitting = true;
@@ -954,7 +955,7 @@ app.whenReady().then(() => {
   });
   setHotkey(); rotate(); evening();
   if (settings().login) try { setLogin(); } catch (e) { console.error(e); }
-  wallpaper = new Wallpaper(path.join(app.getPath('userData'), 'Wallpaper'), { free: () => desk && !covered && !!win?.isVisible(), tell: (now) => { if (win) tell({ wallpaper: now }); } });
+  wallpaper = new Wallpaper(path.join(app.getPath('userData'), 'Wallpaper'), { free: () => desk && !covered && !!win?.isVisible(), tell: (now) => { if (win || quitting) tell({ wallpaper: now }); } });
   appMenu(); createTray(); createMain(); updateFloat();
   matchWallpaper(); wallpaperSoon(true);
   systemPreferences.subscribeWorkspaceNotification?.('NSWorkspaceActiveSpaceDidChangeNotification', () => wallpaperSoon(true));

@@ -71,7 +71,7 @@ export function drawSettings(go) {
       quiet && st.quiet && !quiet.ready && link('Add the Do Not Disturb Shortcut', 'One click in the Shortcuts app', null, () => quietSheet())),
     h('h3', {}, 'Your Mac'),
     h('div', { class: 'group' }, flip('Use Ripen as My Desktop', 'Ripen fills your main screen, behind your other windows, and covers the icons there. Your files stay where they are.', st.desktop, (v) => set({ desktop: v })),
-      app.s.canWallpaper && st.desktop && flip('Match the Wallpaper', 'A still picture of Ripen is your wallpaper too, so it also shows in Mission Control and while you change desktops. Turn this off to get yours back.', st.wallpaper, (v) => set({ wallpaper: v })),
+      app.s.canWallpaper && st.desktop && flip('Match the Wallpaper', 'A still picture of Ripen is your wallpaper too, so it also shows in Mission Control and while you change desktops. Yours comes back when you turn this off or quit Ripen.', st.wallpaper, (v) => set({ wallpaper: v })),
       choice('Shortcut to Ripen', app.s.hotkeyTaken ? 'Another app has this one. Choose a different one.' : 'Brings Ripen forward from any app. Press it again to go back.', HOTKEYS, st.hotkey, (v) => set({ hotkey: v })),
       flip('Open at Login', 'Ripen starts when you log in to your Mac.', st.login, (v) => set({ login: v }))),
     h('h3', {}, 'Date & Time'),
