@@ -721,6 +721,7 @@ body:has(.panel.tasks:not(.leaving)) .edge.sw { visibility: hidden; }
 .tour-card footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
 .tour-card .push { margin-right: auto; margin-left: -10px; }
 .touring .edge { opacity: 1; }
+.touring #home-ui { opacity: 1 !important; } /* some themes hide it behind the list of tags, which is an overlay too */
 .tour-hello { display: flex; align-items: center; gap: 16px; }
 .tour-hello .piece { flex: none; }
 

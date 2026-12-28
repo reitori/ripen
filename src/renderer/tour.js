@@ -7,7 +7,7 @@ import { one } from './theme.js';
 import { keysOf } from './settings.js';
 
 const STEPS = () => [
-  ['#clock', 'Set your time', 'This shows the time of day until you start. Click it to choose how long you want to focus. Once that is set, the name below it says what you are working on.'],
+  ['#clock, #clock small, #length', 'Set your time', 'This shows the time of day until you start. Click it, or the small alarm clock above it, to choose how long you want to focus. Once that is set, the name below says what you are working on.'],
   ['#main', 'Start focusing', `Press this or the space bar. When the time is up, you get a new ${one()}. Double-click any ${one()} to read more about it and add a note.`],
   ['.edge.sw', 'Write down your tasks', 'This is your list for the day. The button bounces when something is left to do.'],
   ['.edge.n', 'Look back in the logbook', 'Keep your big goals here, and rate how each day went. The Skill Tree next to it helps you plan how to reach them.'],
@@ -33,7 +33,9 @@ export function startTour() {
   /** Put the light on the part that the step is about, and the card next to it. */
   function show() {
     me.redraw();
-    const spot = steps[at][0] && document.querySelector(steps[at][0])?.getBoundingClientRect();
+    const parts = steps[at][0] ? [...document.querySelectorAll(steps[at][0])].map((x) => x.getBoundingClientRect()) : [];
+    const [left, top] = ['left', 'top'].map((k) => Math.min(...parts.map((p) => p[k]))); // around all of them
+    const spot = parts.length && { left, top, width: Math.max(...parts.map((p) => p.right)) - left, height: Math.max(...parts.map((p) => p.bottom)) - top };
     const [w, t] = [innerWidth, innerHeight]; const c = card.getBoundingClientRect(); const pad = 9; const gap = 18;
     const r = spot ? { x: spot.left - pad, y: spot.top - pad, w: spot.width + 2 * pad, h: spot.height + 2 * pad } : { x: w / 2, y: t / 2, w: 0, h: 0 };
     Object.assign(hole.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
