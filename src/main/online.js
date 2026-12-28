@@ -15,6 +15,7 @@ const TYPES = {
   webmanifest: 'application/manifest+json', woff2: 'font/woff2', mp3: 'audio/mpeg',
 };
 const ending = (f) => path.extname(f).slice(1);
+const LOCK = 'OWNER'; // says which Mac the service belongs to. It is online from the first moment, so nobody can claim an empty one
 const HOME = { name: 'HOME', type: 'durable_object_namespace', class_name: 'Home' };
 const pause = (ms) => new Promise((r) => { setTimeout(r, ms); });
 
@@ -23,6 +24,7 @@ const WORDS = {
   line: 'Ripen can’t reach Cloudflare. Check your internet, then try again.',
   email: 'Cloudflare wants to know that your email address is yours. Open the message that they sent you and click its link, then try again.',
   accounts: 'This key opens more than one Cloudflare account. Make one that is only for the account you want to use.',
+  taken: 'Ripen is online in this account already, for another Mac or from an earlier time.',
   none: 'This key doesn’t open a Cloudflare account. Make a new one from the button above.',
 };
 const problem = (why, more) => Object.assign(new Error(WORDS[why] || more), { why });
@@ -32,7 +34,7 @@ async function ask({ fetch, key, wait = pause }, where, { method = 'GET', json, 
   for (let n = 0; ; n += 1) {
     let r; let got = null;
     try {
-      r = await fetch(`${API}${where}`, { method, headers: { Authorization: `Bearer ${auth}`, ...(json ? { 'Content-Type': 'application/json' } : {}) }, body: json ? JSON.stringify(json) : form, signal: AbortSignal.timeout(60000) });
+      r = await fetch(`${API}${where}`, { method, headers: { Authorization: `Bearer ${auth}`, ...(json ? { 'Content-Type': 'application/json' } : {}) }, body: json ? JSON.stringify(json) : form, redirect: 'error', signal: AbortSignal.timeout(60000) });
       got = await r.json().catch(() => null);
     } catch { if (n < 2) { await wait(1500 * (n + 1)); continue; } throw problem('line'); }
     if (r.ok && got?.success) return got.result;
@@ -48,7 +50,7 @@ const orNull = (call, ...codes) => call.catch((e) => { if (e.status === 404 || c
 /** The first part of the address, which Cloudflare gives to an account once. */
 async function space(o, account) {
   const have = await orNull(ask(o, `/accounts/${account}/workers/subdomain`), 10007);
-  if (have?.subdomain) return have.subdomain;
+  if (/^[a-z\d-]+$/i.test(have?.subdomain || '')) return have.subdomain;
   for (let n = 0; ; n += 1) {
     const subdomain = `tomato-${createHash('sha256').update(`${Math.random()}${Date.now()}`).digest('hex').slice(0, 6)}`; // it says nothing about the person
     try { return (await ask(o, `/accounts/${account}/workers/subdomain`, { method: 'PUT', json: { subdomain } })).subdomain; } catch (e) { if (e.code !== 10031 || n > 3) throw e; }
@@ -59,7 +61,7 @@ async function place(o, account, names = ['ripen', 'ripen-phone', 'ripen-app']) 
   for (const name of names) {
     const is = await orNull(ask(o, `/accounts/${account}/workers/scripts/${name}/settings`), 10007, 10090);
     if (!is) return { name, there: false };
-    if (is.bindings?.some((b) => b.type === HOME.type && b.name === HOME.name && b.class_name === HOME.class_name)) return { name, there: true };
+    if (is.bindings?.some((b) => b.type === HOME.type && b.name === HOME.name && b.class_name === HOME.class_name)) return { name, there: true, of: is.bindings.find((b) => b.name === LOCK)?.text };
   }
   throw problem(null, 'Your Cloudflare account already has something named ripen that isn’t from Ripen.');
 }
@@ -82,31 +84,33 @@ async function upload(o, account, name, files) {
 }
 
 /**
- * The address, once everything is online. `key` is what the person made on KEY_PAGE. Doing it again brings it up to date.
- * `anew` takes down what was there first, with everything in it: the way out when nobody has its code any more.
+ * The address, once everything is online. `key` is what the person made on KEY_PAGE, and `owner` is what the service knows
+ * this Mac by. Doing it again brings it up to date. One that belongs to another Mac is only taken over with `anew`, and
+ * then it forgets what it had.
  */
-export async function putOnline(typed, { fetch = globalThis.fetch, wait, anew = false } = {}) {
+export async function putOnline(typed, { owner, fetch = globalThis.fetch, wait, anew = false } = {}) {
   const key = String(typed || '').replace(/\s/g, '');
   if (!/^[\w-]{20,200}$/.test(key)) throw problem('key');
   const o = { fetch, key, wait };
   const accounts = await ask(o, '/accounts');
   if (accounts.length !== 1) throw problem(accounts.length ? 'accounts' : 'none');
   const account = accounts[0].id;
-  const subdomain = await space(o, account); const { name, there } = await place(o, account);
-  if (there && anew) await ask(o, `/accounts/${account}/workers/scripts/${name}?force=true`, { method: 'DELETE' });
+  const subdomain = await space(o, account); const { name, there, of } = await place(o, account);
+  if (there && of && of !== owner && !anew) throw problem('taken');
+  const url = `https://${name}.${subdomain}.workers.dev`;
   const { files, headers, version } = phoneApp();
   const jwt = await upload(o, account, name, files);
 
   const modules = service(); const form = new FormData();
   form.append('metadata', JSON.stringify({
-    main_module: [...modules.keys()][0], compatibility_date: '2026-12-01', bindings: [HOME, { name: 'ASSETS', type: 'assets' }],
-    ...(there && !anew ? {} : { migrations: { new_tag: 'v1', steps: [{ new_sqlite_classes: [HOME.class_name] }] } }), // its storage is made once
-    assets: { jwt, config: { run_worker_first: ['/api/*'], _headers: headers } },
+    main_module: [...modules.keys()][0], compatibility_date: '2026-12-01', bindings: [HOME, { name: 'ASSETS', type: 'assets' }, { name: LOCK, type: 'plain_text', text: owner }],
+    ...(there ? {} : { migrations: { new_tag: 'v1', steps: [{ new_sqlite_classes: [HOME.class_name] }] } }), // its storage is made once
+    assets: { jwt, config: { run_worker_first: ['/api/*'], _headers: headers.replace(' wss:', ` wss://${new URL(url).host}`) } }, // the page talks to its own service and to nobody else
   }));
   for (const [f, content] of modules) form.append(f, new File([content], f, { type: 'application/javascript+module' }), f);
   await ask(o, `/accounts/${account}/workers/scripts/${name}`, { method: 'PUT', form });
   await ask(o, `/accounts/${account}/workers/scripts/${name}/subdomain`, { method: 'POST', json: { enabled: true, previews_enabled: false } });
-  return { url: `https://${name}.${subdomain}.workers.dev`, version };
+  return { url, version };
 }
 
 /**

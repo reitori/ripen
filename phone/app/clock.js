@@ -19,11 +19,7 @@ const engine = new Engine({
     // It ended by itself. It gets the time of the last thing that a person did, so that a change made anywhere since then wins over it.
     held = { note: '', ...s, updatedAt: db.running?.updatedAt || 0 };
   },
-  onDrop({ taskId, sec }) { // under five minutes, on a task
-    // OPEN QUESTION: a weekly goal isn't on the phone, so these few minutes are lost for one. Only for sessions started on the Mac and given up on the phone.
-    const t = db.tasks.find((x) => x.id === taskId && !x.deleted);
-    if (t) put('task', { ...t, extraSec: (t.extraSec || 0) + sec, updatedAt: later(t) });
-  },
+  onDrop() { /* under five minutes on a task: the Mac counts them */ },
   onEvent(event) { for (const f of hear) f(event); },
 });
 function strip(r) { if (!r) return null; const { id, updatedAt, device, bell, ...s } = r; return s; }

@@ -42,7 +42,7 @@ export async function signature(keys, server, sender) {
 /** Returns the answer's status: 201 is good, 404 and 410 mean that the phone has signed off. */
 export async function push(signed, phone, message) {
   const r = await fetch(phone.endpoint, {
-    method: 'POST', body: await lock(JSON.stringify(message), phone), signal: AbortSignal.timeout(10000),
+    method: 'POST', redirect: 'manual', body: await lock(JSON.stringify(message), phone), signal: AbortSignal.timeout(10000),
     headers: { Authorization: signed, 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '3600', Urgency: 'high', Topic: 'ripen' },
   });
   return r.status;

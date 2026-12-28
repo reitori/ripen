@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { known, putOnline } from '../src/main/online.js';
 
-const KEY = 'a-key-that-cloudflare-made-1234567890';
+const KEY = 'a-key-that-cloudflare-made-1234567890'; const owner = 'a'.repeat(64); // what this Mac is known by
 /** A pretend Cloudflare. `c.scripts` is what is online, `c.calls` what was asked. */
 function cloudflare({ subdomain = null, scripts = {}, accounts = [{ id: 'acc' }], fail } = {}) {
   const c = { subdomain, scripts, calls: [], stored: {}, tries: 0 };
@@ -28,41 +28,43 @@ function cloudflare({ subdomain = null, scripts = {}, accounts = [{ id: 'acc' }]
 const wait = async () => {};
 
 test('a new account gets an address, the app and the service', async () => {
-  const c = cloudflare(); const { url, version } = await putOnline(` ${KEY}\n`, { fetch: c.fetch, wait });
+  const c = cloudflare(); const { url, version } = await putOnline(` ${KEY}\n`, { owner, fetch: c.fetch, wait });
   assert.match(url, /^https:\/\/ripen\.tomato-[0-9a-f]{6}\.workers\.dev$/); assert.match(version, /^[0-9a-f]{12}$/);
   const { metadata, parts } = c.scripts.ripen;
   assert.ok(parts[metadata.main_module]); assert.deepEqual(metadata.migrations, { new_tag: 'v1', steps: [{ new_sqlite_classes: ['Home'] }] });
-  assert.equal(metadata.assets.jwt, 'done'); assert.match(metadata.assets.config._headers, /Content-Security-Policy/);
+  assert.deepEqual(metadata.bindings.find((b) => b.name === 'OWNER'), { name: 'OWNER', type: 'plain_text', text: owner }); // it has an owner from the start
+  assert.equal(metadata.assets.jwt, 'done'); assert.ok(metadata.assets.config._headers.includes(`connect-src 'self' wss://${new URL(url).host};`)); // the page can talk to nobody else
   const page = c.stored[c.manifest['/index.html'].hash]; assert.equal(page.type, 'text/html; charset=utf-8'); assert.match(Buffer.from(page.text, 'base64').toString(), /<title>Ripen<\/title>/);
   assert.ok(!c.manifest['/_headers']);
   for (const f of Object.values(parts)) for (const [, from] of (await f.text()).matchAll(/^import .* from '([^']+)'/gm)) assert.ok(from === 'cloudflare:workers' || parts[from.replace('./', '')], from);
 });
 
 test('doing it again keeps the address and what is stored, and sends only new files', async () => {
-  const c = cloudflare({ subdomain: 'mine' }); const first = await putOnline(KEY, { fetch: c.fetch, wait }); c.calls = [];
-  assert.deepEqual(await putOnline(KEY, { fetch: c.fetch, wait }), first); assert.equal(first.url, 'https://ripen.mine.workers.dev');
+  const c = cloudflare({ subdomain: 'mine' }); const first = await putOnline(KEY, { owner, fetch: c.fetch, wait }); c.calls = [];
+  assert.deepEqual(await putOnline(KEY, { owner, fetch: c.fetch, wait }), first); assert.equal(first.url, 'https://ripen.mine.workers.dev');
   assert.equal(c.scripts.ripen.metadata.migrations, undefined); assert.ok(!c.calls.some((x) => x.endsWith('/upload')));
 });
 
-test('starting over takes down the old service first', async () => {
-  const c = cloudflare({ subdomain: 'mine' }); await putOnline(KEY, { fetch: c.fetch, wait, anew: true }); assert.ok(!c.calls.some((x) => x.startsWith('DELETE')));
-  await putOnline(KEY, { fetch: c.fetch, wait, anew: true }); assert.equal(c.calls.filter((x) => x === 'DELETE /accounts/acc/workers/scripts/ripen').length, 1); assert.ok(c.scripts.ripen.metadata.migrations);
+test('one that belongs to another Mac is only taken over when somebody says so', async () => {
+  const c = cloudflare({ subdomain: 'mine' }); await putOnline(KEY, { owner, fetch: c.fetch, wait }); const other = 'b'.repeat(64); const before = c.scripts.ripen;
+  await assert.rejects(putOnline(KEY, { owner: other, fetch: c.fetch, wait }), (e) => e.why === 'taken'); assert.equal(c.scripts.ripen, before);
+  await putOnline(KEY, { owner: other, fetch: c.fetch, wait, anew: true }); assert.equal(c.scripts.ripen.metadata.bindings.find((b) => b.name === 'OWNER').text, other);
 });
 
 test('something else named ripen stays as it is', async () => {
   const other = { metadata: { bindings: [{ type: 'kv_namespace', name: 'X' }] } };
   const c = cloudflare({ subdomain: 'mine', scripts: { ripen: other } });
-  assert.equal((await putOnline(KEY, { fetch: c.fetch, wait })).url, 'https://ripen-phone.mine.workers.dev'); assert.equal(c.scripts.ripen, other);
+  assert.equal((await putOnline(KEY, { owner, fetch: c.fetch, wait })).url, 'https://ripen-phone.mine.workers.dev'); assert.equal(c.scripts.ripen, other);
 });
 
 test('what goes wrong is said in plain words', async () => {
-  const says = (words, key, about) => assert.rejects(putOnline(key, { fetch: cloudflare(about).fetch, wait }), words);
+  const says = (words, key, about) => assert.rejects(putOnline(key, { owner, fetch: cloudflare(about).fetch, wait }), words);
   await says(/doesn’t know this key/, 'hello'); await says(/doesn’t know this key/, `${KEY}9`);
   await says(/more than one/, KEY, { accounts: [{ id: 'acc' }, { id: 'b' }] }); await says(/doesn’t open/, KEY, { accounts: [] });
   await says(/email/, KEY, { fail: (at) => /subdomain/.test(at) && [403, 10034] });
   await says(/can’t reach/, KEY, { fail: () => 'line' });
   await says(/answered: too big/, KEY, { fail: (at) => /upload-session/.test(at) && [400, 1, 'too big'] });
-  const c = cloudflare({ subdomain: 'mine', fail: (at, { tries }) => tries < 3 && [503, 1] }); await putOnline(KEY, { fetch: c.fetch, wait }); // a hiccup is no reason to stop
+  const c = cloudflare({ subdomain: 'mine', fail: (at, { tries }) => tries < 3 && [503, 1] }); await putOnline(KEY, { owner, fetch: c.fetch, wait }); // a hiccup is no reason to stop
 });
 
 test('it waits until a new address is known', async () => {

@@ -1,13 +1,14 @@
 // What the Mac and the phone share to talk to each other. There is no disk or screen code here.
 //
-// Both hold one code of 25 letters. Out of it come a token, which proves to the service that somebody belongs here,
-// and two keys, which never leave the devices. The service sees scrambled ids, times of change and when to ring.
+// Both hold one code of 25 letters. Out of it come a token, which proves to the service that a phone belongs here, and
+// two keys, which never leave the devices. The service sees scrambled ids, times of change and when to ring.
+// The code itself is never shown. A phone gets it in a letter that is locked with a second code, the one on the Mac's
+// screen, and the service hands that letter out once. The Mac also has a secret of its own, which no phone ever sees:
+// only that one can let a phone in or lock it out.
 //
 // A record is anything with `id` and `updatedAt`, as everywhere in Ripen: the newest copy wins, and a deleted one
-// leaves a mark. The kinds are `tag`, `task`, `habit` (and the days it was kept), `session`, `settings` and `running`.
+// leaves a mark. phone-records.js says which kinds there are and what may be in them.
 import { fromBase64, toBase64 } from './base64.js';
-import { dayKey } from './ratings.js';
-import { addDays } from './stats.js';
 
 const LETTERS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // no I, L, O or U, which are easy to misread
 const LENGTH = 25; // 125 bits, far too many to guess
@@ -32,11 +33,20 @@ export async function keysOf(code) {
   };
 }
 
+/** What the service knows a secret by. */
+export const hashOf = async (secret) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', text.encode(secret)))].map((b) => b.toString(16).padStart(2, '0')).join('');
+export const newSecret = () => toBase64(crypto.getRandomValues(new Uint8Array(32)));
+
+/** What the service calls a record. */
+export const nameOf = async (keys, name) => toBase64((await crypto.subtle.sign('HMAC', keys.name, text.encode(name))).slice(0, 16));
+
+const STEP = 256; // filled up with spaces to a multiple of this, so that the length says little about the words
 /** Lock a record. Its scrambled id and its time are tied to what is inside, so none of them can be swapped for another. */
 export async function seal(keys, kind, record) {
-  const id = toBase64((await crypto.subtle.sign('HMAC', keys.name, text.encode(`${kind}|${record.id}`))).slice(0, 16));
+  const id = await nameOf(keys, `${kind}|${record.id}`);
   const iv = crypto.getRandomValues(new Uint8Array(12)); const at = record.updatedAt;
-  const inside = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: text.encode(`${id}|${at}`) }, keys.seal, text.encode(JSON.stringify([kind, record])));
+  const plain = text.encode(JSON.stringify([kind, record])); const filled = new Uint8Array(Math.ceil(plain.length / STEP) * STEP).fill(32); filled.set(plain);
+  const inside = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: text.encode(`${id}|${at}`) }, keys.seal, filled);
   return { id, at, data: `${toBase64(iv)}.${toBase64(inside)}` };
 }
 /** Returns `[kind, record]`, or null for something that was not locked with this code. */
@@ -68,16 +78,9 @@ export function ringOf(runs, cycle = 4) {
  * The session in `mine` that is cut off when the state `theirs` from another device takes its place, as a record to save, or null.
  * It counts up to that moment, like one that was stopped by hand. Give it the time of `mine`: if the other device did end it properly, its own record is newer and wins.
  */
-export function cutOff(Engine, mine, theirs) {
+export function cutOff(Engine, mine, theirs, onDrop = () => {}) {
   if (mine.phase !== 'focus' || mine.sessionId === theirs.sessionId) return null;
   let kept = null;
-  new Engine({ now: () => theirs.updatedAt, newId: () => '', getSettings: () => ({}), onSave: (s) => { kept = s; }, onDrop() {}, onEvent() {}, saved: mine }).finish();
+  new Engine({ now: () => theirs.updatedAt, newId: () => '', getSettings: () => ({}), onSave: (s) => { kept = s; }, onDrop, onEvent() {}, saved: mine }).finish();
   return kept;
-}
-
-export const DAYS = 400; // how far back the phone knows on which days a habit was kept
-/** The habits, and the days on which they were kept without those that the phone has no use for. */
-export function recentDays(habits, now = Date.now()) {
-  const first = dayKey(addDays(now, -DAYS));
-  return habits.filter((r) => !r.day || r.day > first);
 }

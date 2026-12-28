@@ -8,7 +8,7 @@ import { TAG_COLORS } from '../src/shared/colors.js';
 const root = path.join(import.meta.dirname, '..');
 const read = (p, how) => fs.readFileSync(path.join(root, p), how);
 const THEME = 'src/themes/regular';
-const SHARED = ['base64', 'phone-link', 'habits', 'ratings', 'stats'];
+const SHARED = ['base64', 'phone-link', 'phone-records', 'habits', 'ratings', 'stats'];
 
 /** The modules of the service, all side by side. The first is where it starts. */
 export const service = () => new Map(['phone/service/worker.js', 'phone/service/push.js', 'src/shared/base64.js'].map((p) => [path.basename(p), read(p, 'utf8').replaceAll("'../../src/shared/", "'./")]));

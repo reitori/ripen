@@ -6,7 +6,7 @@ import { hangUp, line, listen, onNews, put, sync } from './talk.js';
 import * as bell from './bell.js';
 import { connect } from './connect.js';
 import { drawHabits, habits } from './habits.js';
-import { later, showCode } from './ripen/phone-link.js';
+import { later } from './ripen/phone-link.js';
 import { tomato } from './ripen/tomato.js';
 import { PIECES, RIPE, shade } from './ripen/look.js';
 
@@ -144,10 +144,8 @@ function drawClock() {
 
 // ---- Today's tasks ----
 const today = () => new Date().setHours(0, 0, 0, 0);
-/** The Mac's rule for a task of the day: no weekly goal, no big goal and no goal file. */
-const isDaily = (t) => !t.deleted && !t.goal && !t.week && !t.file;
-const waiting = () => db.tasks.filter((t) => isDaily(t) && !t.done && !t.away).sort((a, b) => a.created - b.created);
-const finished = () => db.tasks.filter((t) => isDaily(t) && t.done >= today() && !t.away).sort((a, b) => b.done - a.done);
+const waiting = () => db.tasks.filter((t) => !t.deleted && !t.done).sort((a, b) => a.created - b.created);
+const finished = () => db.tasks.filter((t) => !t.deleted && t.done >= today()).sort((a, b) => b.done - a.done);
 const change = (t, patch) => { put('task', { ...db.tasks.find((x) => x.id === t.id), ...patch, updatedAt: later(db.tasks.find((x) => x.id === t.id)) }); drawTasks(); };
 function remove(t) {
   put('task', { id: t.id, deleted: true, updatedAt: later(t) }); drawTasks();
@@ -186,10 +184,7 @@ function drawDay() {
 
 // ---- What needs a word ----
 function drawHint() {
-  const quiet = phase() !== 'idle' && line !== 'code';
-  const about = line === 'code' ? { text: 'This phone is no longer connected to your Mac.', button: 'Connect Again', run: () => { reset(db.code); draw(); } }
-    : !quiet && db.key && bell.permission() === 'ask' ? { text: 'Hear when a session is over, also with the phone locked.', button: 'Turn On', run: turnOn }
-      : null;
+  const about = phase() === 'idle' && db.key && bell.permission() === 'ask' ? { text: 'Hear when a session is over, also with the phone locked.', button: 'Turn On', run: turnOn } : null;
   hint.replaceChildren(...(about ? [h('p', {}, about.text), h('button', { onclick: about.run }, about.button)] : []));
   hint.hidden = !about;
 }
@@ -210,12 +205,10 @@ function settings() {
         p === 'ask' && h('button', { class: 'small', onclick: turnOn }, 'Turn On'), p === 'on' && h('button', { class: 'small', onclick: () => bell.signUp(true).then(bell.test).then(() => toast('A test is on its way'), () => toast('That did not work. Try again in a moment.')) }, 'Test')),
       item('Ring in Silent Mode', 'With a timer of the iPhone’s Clock', toggle(db.clock, 'Ring in Silent Mode', (on) => { if (on) { clockSheet(); return; } db.clock = false; save(); again(); })),
       item('Your Mac', since(), h('button', { class: 'small', onclick: () => { sync().then(() => again()); } }, 'Sync')),
-      item('Code', 'For another phone or Mac', h('button', { class: 'small', onclick: codeSheet }, 'Show')),
-      h('button', { class: 'big quiet', onclick: () => confirm('Disconnect this phone?', 'Your tasks, habits and sessions stay on the Mac.', 'Disconnect', async () => { await bell.signOff().catch(() => {}); hangUp(); reset(db.code); draw(); }, 'Cancel') }, 'Disconnect'),
+      h('button', { class: 'big quiet', onclick: () => confirm('Disconnect this phone?', 'Your tasks, habits and sessions stay on the Mac.', 'Disconnect', async () => { await bell.signOff().catch(() => {}); hangUp(); reset(); location.reload(); }, 'Cancel') }, 'Disconnect'),
     ];
   });
 }
-const codeSheet = () => sheet('Your Code', () => [h('p', {}, 'Whoever has this code can read and change your tasks, habits and sessions.'), h('p', { class: 'code' }, showCode(db.code)), big('Copy', () => navigator.clipboard.writeText(showCode(db.code)).then(() => toast('Copied')))]);
 const clockSheet = () => sheet('Ring in Silent Mode', (close) => [
   h('p', {}, 'Ripen can start a timer in the iPhone’s Clock, which rings in Silent mode and in every Focus. It needs a small shortcut, which you make once:'),
   h('ol', {}, h('li', {}, 'Open the Shortcuts app and tap +.'), h('li', {}, 'Add the action Start Timer.'), h('li', {}, 'Tap its number, then choose Shortcut Input. Leave it on minutes.'), h('li', {}, 'Name the shortcut ', h('strong', {}, bell.SHORTCUT), '.')),
@@ -225,7 +218,7 @@ const clockSheet = () => sheet('Ring in Silent Mode', (close) => [
 
 // ---- Putting it together ----
 function draw() {
-  if (!db.code) { hangUp(); app.className = 'connect'; app.replaceChildren(connect(() => { draw(); })); return; }
+  if (!db.code) { hangUp(); app.className = 'connect'; app.replaceChildren(connect(draw)); return; }
   app.className = '';
   app.replaceChildren(
     h('header', { id: 'top' }, h('button', { class: 'round', 'aria-label': 'Settings', onclick: settings }, icon('gear'))),
@@ -241,10 +234,16 @@ onClock((event) => {
   if ((event === 'completed' || event === 'breakEnded') && db.running?.device === 'phone' && Date.now() - ended < 3000) bell.ring();
 });
 let signed = false;
+/** The Mac has locked this phone out, or has disconnected it. Nothing of the person stays here. */
+async function lockedOut() {
+  hangUp(); reset(true);
+  await Promise.race([bell.signOff(false).catch(() => {}), new Promise((done) => { setTimeout(done, 2000); })]);
+  location.reload(); // so that nothing is left in memory either
+}
 onNews(({ any, line: to, synced, phones }) => {
   if (!db.code) return;
+  if (to === 'code') { lockedOut(); return; }
   if (any) { drawTimer(); drawDay(); }
-  if (to) drawHint();
   if (synced && (!signed || phones === 0)) { signed = true; drawHint(); bell.signUp(phones === 0).catch(() => {}); }
 });
 document.addEventListener('visibilitychange', () => {

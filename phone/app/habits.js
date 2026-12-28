@@ -1,10 +1,11 @@
 // Today's habits: ticked off in a list like the tasks. A tap on the words opens the habit, with the last seven days.
+// How well they are going, and deleting one with its history, is for the Mac only.
 import { db } from './db.js';
-import { filler, h, icon, sheet, toast } from './ui.js';
+import { filler, h, icon, sheet } from './ui.js';
 import { put } from './talk.js';
-import { DAYS, later } from './ripen/phone-link.js';
+import { later } from './ripen/phone-link.js';
 import { COLORS, shade } from './ripen/look.js';
-import { MOST, habitsOf, markId, runAt } from './ripen/habits.js';
+import { MOST, habitsOf, markId } from './ripen/habits.js';
 import { dayKey } from './ripen/ratings.js';
 import { addDays, dayName, shortDate } from './ripen/stats.js';
 
@@ -16,26 +17,18 @@ export const habits = h('section', { id: 'habits', class: 'card', 'aria-label': 
 /** Write a record as the Mac does: a new copy, or only the mark that it is gone. */
 const write = (r) => put('habit', { ...r, updatedAt: later(db.habits.find((x) => x.id === r.id)) });
 const mark = (habit, day, kept) => write(kept ? { id: markId(day, habit), day, habit } : { id: markId(day, habit), deleted: true });
-const run = (a, day) => { const n = runAt(a, day); return n >= DAYS - 1 ? 'Over a year' : n > 1 && `${n} days`; };
 
 function row(a) {
-  const today = dayKey(Date.now()); const kept = a.days.has(today); const streak = run(a, today);
+  const today = dayKey(Date.now()); const kept = a.days.has(today);
   return h('li', { class: kept ? 'kept' : '', style: { '--c': shade(a.color) } },
     h('button', { class: 'tick', role: 'checkbox', 'aria-checked': String(kept), 'aria-label': a.name, onclick: () => { mark(a.id, today, !kept); drawHabits(); } }, icon('check', 16)),
-    h('button', { class: 'words', 'aria-label': `Change: ${a.name}`, onclick: () => habitSheet(a) }, a.name),
-    streak && h('small', { 'aria-label': `${streak} in a row` }, streak));
+    h('button', { class: 'words', 'aria-label': `Change: ${a.name}`, onclick: () => habitSheet(a) }, a.name));
 }
 const fill = filler(list);
 export function drawHabits() {
   const all = habitsOf(db.habits); const today = dayKey(Date.now());
-  fill(all, (a) => [a.updatedAt, today, a.days.has(today), run(a, today)].join('|'), row);
+  fill(all, (a) => [a.updatedAt, today, a.days.has(today)].join('|'), row);
   empty.hidden = all.length > 0;
-}
-
-function remove({ id }) {
-  const old = db.habits.find((r) => r.id === id); if (!old || old.deleted) return;
-  write({ id, deleted: true }); drawHabits();
-  toast('Habit deleted', () => { write(old); drawHabits(); }); // its days are still there
 }
 
 function habitSheet(old) {
@@ -62,7 +55,6 @@ function habitSheet(old) {
       h('div', { class: 'colors', role: 'radiogroup', 'aria-label': 'Color' }, COLORS.map(color)),
       old && days,
       h('button', { class: 'big', onclick: save }, 'Save'),
-      old && h('button', { class: 'big quiet', onclick: () => { close(); remove(old); } }, 'Delete'),
     ];
   });
 }

@@ -1,8 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Engine } from '../src/main/engine.js';
-import { cutOff, keysOf, later, newCode, open, readCode, recentDays, ringOf, seal, showCode } from '../src/shared/phone-link.js';
-import { readAddress } from '../src/main/phone.js';
+import { cutOff, hashOf, keysOf, later, nameOf, newCode, newSecret, open, readCode, ringOf, seal, showCode } from '../src/shared/phone-link.js';
 
 test('a code can be shown, typed and pasted', () => {
   const code = newCode();
@@ -26,7 +25,9 @@ test('a record opens with the same code only, and cannot be changed on the way',
   const second = await seal(mine, 'task', { ...task, id: 'b' });
   assert.equal(await open(mine, { ...second, data: locked.data }), null);
   assert.equal((await seal(mine, 'task', { ...task, updatedAt: 9 })).id, locked.id); // so that the newest can replace it
-  assert.notEqual((await seal(mine, 'tag', task)).id, locked.id);
+  assert.notEqual((await seal(mine, 'tag', task)).id, locked.id); assert.equal(await nameOf(mine, 'task|a'), locked.id);
+  assert.equal((await seal(mine, 'task', { ...task, text: 'Hi' })).data.length, locked.data.length); // the length gives nothing away
+  assert.equal(await hashOf('abc'), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
 });
 
 test('the phone rings only for a countdown or a break that it started', () => {
@@ -46,19 +47,12 @@ test('a session is kept when another device starts one without knowing of it', (
   assert.deepEqual(cutOff(Engine, mine, theirs), { id: 'one', tagId: 'x', start: 1e12, end: t.v, focusSec: 600, plannedSec: 1500, mode: 'countdown', status: 'abandoned' });
   assert.equal(cutOff(Engine, mine, { ...theirs, sessionId: 'one' }), null);
   assert.equal(cutOff(Engine, mine, { ...theirs, updatedAt: 1e12 + 60000 }), null); // under five minutes
+  let short; cutOff(Engine, { ...mine, taskId: 'a' }, { ...theirs, updatedAt: 1e12 + 60000 }, (x) => { short = x; }); assert.deepEqual(short, { taskId: 'a', sec: 60 }); // which still count for a task
   assert.equal(cutOff(Engine, mine, { ...theirs, updatedAt: 1e12 + 3600e3 }).status, 'done'); // it had run to its end
   assert.equal(cutOff(Engine, { ...mine, phase: 'idle' }, theirs), null);
 });
 
 test('small things', () => {
   assert.equal(later({ updatedAt: 50 }, 10), 51); assert.equal(later(null, 10), 10); assert.equal(later({ updatedAt: 5 }, 10), 10);
-  assert.equal(readAddress(' ripen.k.workers.dev/ '), 'https://ripen.k.workers.dev');
-  assert.equal(readAddress('https://ripen.k.workers.dev/#ABC'), 'https://ripen.k.workers.dev');
-  for (const bad of ['', 'hello', 'http://ripen.k.workers.dev', 'ftp://a.b']) assert.equal(readAddress(bad), null);
-});
-
-test('the phone gets the habits and the days of about a year', () => {
-  const now = new Date(2026, 11, 28, 22).getTime();
-  const list = [{ id: 'h', name: 'Stretch', created: 1 }, { id: '2026-12-28|h', day: '2026-12-28', habit: 'h' }, { id: '2025-12-28|h', day: '2025-12-28', habit: 'h' }, { id: '2025-01-01|h', day: '2025-01-01', habit: 'h' }, { id: '2024-01-01|h', deleted: true }];
-  assert.deepEqual(recentDays(list, now).map((r) => r.id), ['h', '2026-12-28|h', '2025-12-28|h', '2024-01-01|h']);
+  assert.match(newSecret(), /^[\w-]{43}$/); assert.notEqual(newSecret(), newSecret());
 });

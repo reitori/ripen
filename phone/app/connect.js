@@ -1,7 +1,8 @@
-// The first steps: put the app on the Home Screen, then enter the code that Ripen shows on the Mac.
+// The first steps: put the app on the Home Screen, then enter the code that Ripen shows on the Mac. That one works once.
+// With it comes a letter that only it opens, and in there is the code that stays, which nobody ever sees.
 import { db, save } from './db.js';
 import { h, icon, toast } from './ui.js';
-import { readCode, showCode } from './ripen/phone-link.js';
+import { keysOf, open, readCode, showCode } from './ripen/phone-link.js';
 import { call } from './talk.js';
 
 const installed = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
@@ -9,12 +10,12 @@ const phone = () => /iPhone|iPod|iPad/.test(navigator.userAgent) || (navigator.p
 
 /** Try a code. Returns what is wrong, or null. */
 async function use(code) {
-  db.code = code;
-  try { await call('sync', { since: 0, records: [] }); save(); return null; } catch (e) {
-    db.code = null;
-    if (e.message !== 'code') return 'There is no connection right now. Try again in a moment.';
-    return e.why === 'unclaimed' ? 'Your Mac hasn’t connected yet. Open Ripen there first.' : 'That code doesn’t fit. Copy it again from Ripen on your Mac.';
-  }
+  const ended = 'That code doesn’t work any more. Each one is for one phone, for ten minutes. Get a new one in Ripen on your Mac, in Settings > iPhone.';
+  try {
+    const keys = await keysOf(code); const [kind, letter] = await open(keys, await call('join', {}, { token: keys.token })) || [];
+    if (kind !== 'letter' || !readCode(letter.code)) return ended;
+    Object.assign(db, { code: letter.code, used: code, lost: false }); save(); return null;
+  } catch (e) { return e.message === 'code' ? ended : 'There is no connection right now. Try again in a moment.'; }
 }
 
 export function connect(done) {
@@ -40,7 +41,8 @@ export function connect(done) {
     says.textContent = why; button.disabled = false; button.textContent = 'Connect';
   }
   const paste = h('button', { class: 'big quiet', onclick: async () => { try { field.value = await navigator.clipboard.readText(); if (readCode(field.value)) go(); } catch { field.focus(); } } }, 'Paste');
-  if (given && given !== db.refused) { field.value = showCode(given); queueMicrotask(() => go(given)); }
+  if (given && given !== db.used) { field.value = showCode(given); queueMicrotask(() => go(given)); }
   return h('div', { class: 'steps' }, picture, h('h1', {}, 'Connect to your Mac'),
+    db.lost && h('p', { class: 'wrong' }, 'This phone was disconnected from your Mac, so your tasks and habits were taken off it.'),
     h('p', {}, 'In Ripen on your Mac, open Settings and choose iPhone. Enter the code that it shows.'), field, says, button, paste);
 }

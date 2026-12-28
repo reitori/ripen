@@ -22,6 +22,7 @@ export const my = {
  * - `changed` with { data }, after a change was saved and shown. `data` says that it is one for the other Macs too.
  * - `tick`, on each second while the clock runs.
  * - `desk`, when Ripen has become the desktop or a window again.
+ * - `phone` with [title, body], when there is something about the iPhone that a person should know at once.
  * - `unsaved` with the error, when the data could not be saved.
  */
 export const bus = new EventEmitter();

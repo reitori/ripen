@@ -1,13 +1,14 @@
 // Talks to the service. Changes go by POST, with `keepalive`, so that they still arrive when the phone is locked right
 // after a tap. News from the Mac comes over a WebSocket while the app is on screen.
-import { db, save, take, tidy } from './db.js';
+import { clear, db, save, take, tidy, wasAway } from './db.js';
 import { keysOf, open, ringOf, seal } from './ripen/phone-link.js';
+import { only } from './ripen/phone-records.js';
 
 const hear = new Set();
 export const onNews = (f) => hear.add(f);
 const tell = (what) => { for (const f of hear) f(what); };
 
-/** 'on', 'off' (no connection), 'code' (the code is not valid any more) or null (not tried yet). */
+/** 'on', 'off' (no connection), 'code' (this phone was locked out) or null (not tried yet). */
 export let line = null;
 const setLine = (to) => { if (line !== to) { line = to; tell({ line: to }); } };
 
@@ -17,19 +18,20 @@ async function ready() {
   return keys;
 }
 
-export async function call(path, body, { quick = false } = {}) {
-  const k = await ready();
+export async function call(path, body, { quick = false, token } = {}) {
+  const mine = token || (await ready()).token;
   const text = JSON.stringify(body);
-  const r = await fetch(`/api/${path}`, { method: 'POST', headers: { Authorization: `Bearer ${k.token}` }, body: text, keepalive: quick && text.length < 60000, cache: 'no-store', signal: AbortSignal.timeout(20000) });
-  if (r.status === 401 || r.status === 403) { const e = new Error('code'); e.why = (await r.json().catch(() => ({}))).error; throw e; }
+  const r = await fetch(`/api/${path}`, { method: 'POST', headers: { Authorization: `Bearer ${mine}` }, body: text, keepalive: quick && text.length < 60000, cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(20000) });
+  if (r.status === 401 && (await r.json().catch(() => ({}))).error === 'code') throw new Error('code');
   if (!r.ok) throw new Error(`The service answered ${r.status}.`);
   return r.json();
 }
 
 /** Keep a change here and send it. `kind` is task, session or running. */
 export function put(kind, record) {
-  take(kind, record);
-  db.out[`${kind}|${record.id}`] = record;
+  const r = only(kind, record); if (!r) return;
+  take(kind, r);
+  db.out[`${kind}|${r.id}`] = r;
   save();
   sync();
 }
@@ -52,10 +54,12 @@ export async function sync() {
       const kind = name.split('|')[0]; const sealed = await seal(k, kind, r);
       return kind === 'running' ? { ...sealed, ring: ringOf(r, db.settings?.cycle) } : sealed;
     }));
-    const got = await call('sync', { since: db.rev, records }, { quick: records.length > 0 });
+    const anew = wasAway();
+    const got = await call('sync', { since: anew ? 0 : db.rev, records }, { quick: records.length > 0 });
     if (db.code !== code) return false;
     for (const [name, r] of out) if (db.out[name]?.updatedAt === r.updatedAt) delete db.out[name];
-    const any = await takeIn(got.records);
+    if (anew && wasAway()) clear();
+    const any = await takeIn(got.records) || anew;
     db.rev = Math.max(db.rev, got.rev); db.key = got.key; db.syncedAt = Date.now(); tidy(); save();
     wait = 1000; setLine('on');
     tell({ synced: true, any, phones: got.phones });
@@ -77,8 +81,9 @@ export async function listen() {
   if (!db.code || ws || document.hidden || line === 'code') return;
   const k = await ready(); if (ws || !k) return;
   const mine = new WebSocket(`${location.origin.replace(/^http/, 'ws')}/api/live`, ['ripen', k.token]); ws = mine;
-  let heard = Date.now();
+  let heard = Date.now(); let opened = false;
   mine.onopen = () => {
+    opened = true;
     sync(); // whatever happened in between
     clearInterval(beat); beat = setInterval(() => { if (Date.now() - heard > 70000) hangUp(true); else if (mine.readyState === 1) mine.send('ping'); }, 30000);
   };
@@ -86,11 +91,11 @@ export async function listen() {
     heard = Date.now();
     if (data === 'pong') return;
     const news = JSON.parse(data);
-    const any = await takeIn(news.records);
+    const any = await takeIn(news.records); if (ws !== mine) return;
     if (news.from <= db.rev) { db.rev = Math.max(db.rev, news.rev); save(); } else sync(); // something was missed
     if (any) { save(); tell({ any: true }); }
   };
-  mine.onclose = () => { if (ws === mine) hangUp(true); };
+  mine.onclose = ({ code }) => { if (ws !== mine) return; hangUp(true); if (!opened || code === 4001) sync(); }; // to hear whether this phone was locked out
 }
 export function hangUp(back = false) {
   clearInterval(beat); clearTimeout(redial);

@@ -33,10 +33,11 @@ export async function askPermission() {
   return true;
 }
 export const test = () => call('test', {});
-export async function signOff() {
+/** With `tell` false the service has forgotten this phone already. */
+export async function signOff(tell = true) {
   const sub = can && await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription();
   if (!sub) return;
-  await call('phone', { endpoint: sub.endpoint, off: true }).catch(() => {});
+  if (tell) await call('phone', { endpoint: sub.endpoint, off: true }).catch(() => {});
   await sub.unsubscribe();
 }
 
