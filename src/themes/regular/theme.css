@@ -14,3 +14,8 @@
 
 /* Sessions that were given up are pale in the light version, so their words are dark. */
 [data-mode=light] .block.sad, [data-mode=light] .block.sad :is(span, p) { color: var(--text); }
+
+/* Line plots: round lettering and thick, soft lines on two axes. */
+:root { --plot-font: 'Theme clock', var(--font); --plot-box: transparent; --plot-line: 2.6px; }
+.plot, .legend { font-weight: 500; }
+.plot { font-size: 12px; }

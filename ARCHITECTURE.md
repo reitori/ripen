@@ -12,7 +12,7 @@ Plain JavaScript on Electron, no build step. Start it with `npm install && npm s
 
 ## Daily ratings
 - `store.data.ratings` holds two kinds of record, merged by id like sessions and tags (backup, iCloud Drive): a score for a tag on a day, `{ id: '2026-12-25|deep-work', day, tagId, score }`, and a day's note, `{ id: '2026-12-25', day, note }`. The day is local time, written out, so a rating stays on its day when the Mac changes time zone.
-- The page above the timer (`rating.js`) is the logbook: the day on show at its lower end, earlier days above it. The averages, line plots and patterns are the Ratings tab of the summary (`report.js`).
+- The page above the timer (`rating.js`) is the logbook: the day on show at its lower end, earlier days above it. The averages, line plots and patterns are the Ratings tab of the summary (`report.js`). `plot.js` draws the line plots, in the manner of matplotlib. It knows nothing about ratings, so other rows of numbers can use it.
 - `src/shared/ratings.js` does the sums. A day is the mean of its ratings. A week, a month and a year are each the mean of their days, never of weeks or months, and days without a rating are left out.
 
 ## The skill tree

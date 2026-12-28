@@ -5,3 +5,8 @@
 #home-back > .backdrop { transition: transform .52s cubic-bezier(.65, 0, .35, 1); transform-origin: 50% 0; }
 .roaming #home-back > .backdrop { transform: scale(1.3); }
 @media (prefers-reduced-motion: reduce) { #home-back > .backdrop { transition: none; } }
+
+/* Line plots like a star chart: a dotted grid, and lines that glow a little. */
+:root { --plot-font: 'Theme clock', var(--font); --plot-grid: rgba(var(--ink), .26); --plot-dash: 1 5; --plot-line: 1.5px; }
+.plot, .legend { font-weight: 450; font-size: 12px; }
+.series { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--line) 75%, transparent)); }

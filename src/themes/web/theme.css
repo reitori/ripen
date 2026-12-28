@@ -1,0 +1,2 @@
+/* Line plots: a grid of dots, like the web itself, and nothing else around it. */
+:root { --plot-font: 'Theme clock', var(--font); --plot-box: transparent; --plot-grid: rgba(var(--ink), .3); --plot-dash: 1 6; --plot-line: 1.3px; }

@@ -1,6 +1,7 @@
 // The Ratings tab of the summary: how weeks, months and years compare. One line
 // for each type of session, the averages, and what good days have in common.
-import { h, icon, svg } from './ui.js';
+import { h, icon } from './ui.js';
+import { hidePlotTip, mark, plot, spark } from './plot.js';
 import { app, tagOf } from './state.js';
 import { dayStart, dayName, fmtHour, shortDate } from '../shared/stats.js';
 import { NEEDS, PATTERN_DAYS, fmtMean, isWorkout, patterns, report } from '../shared/ratings.js';
@@ -14,57 +15,18 @@ export function openReport() { only = undefined; allNotes = false; }
 const longDay = (t) => `${dayName(t)}, ${shortDate(t)}`;
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-/** The same shape for a type everywhere, so that two lines of a similar color can still be told apart. */
-const mark = (id) => h('i', { class: `mark m${Math.max(0, app.s.tags.findIndex((t) => t.id === id)) % 4}`, style: { '--c': tagOf(id).color } });
-const height = (v) => ((v - 0.6) / 9.8) * 100; // from 1 to 10, with a little room at both ends
-function line(points, id) {
-  const all = points.length === 1 ? [points[0], points[0]] : points; // a single one is drawn as a dot
-  const e = svg('polyline', { points: all.map(([x, y]) => `${x.toFixed(2)},${(100 - y).toFixed(2)}`).join(' '), class: points.length === 1 ? 'one' : null, 'vector-effect': 'non-scaling-stroke' });
-  e.style.setProperty('--c', tagOf(id).color);
-  return e;
-}
-const lines = (cls, ...all) => svg('svg', { class: cls, viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, ...all);
-
-let tip;
-export const hideReportTip = () => { tip?.remove(); tip = null; };
-function showTip(at, b, scores) {
-  hideReportTip();
-  const note = kind === 'Y' ? '' : b.days[0]?.note;
-  tip = h('div', { class: 'tip glass' }, h('b', {}, `${b.title}: ${fmtMean(b.mean)}`),
-    [...scores].sort((x, y) => y[1] - x[1]).map(([id, v]) => h('div', {}, mark(id), tagOf(id).name, h('em', {}, kind === 'Y' ? fmtMean(v) : v))), note && h('p', {}, note));
-  document.body.append(tip);
-  const r = at.getBoundingClientRect(); const t = tip.getBoundingClientRect(); const top = Math.max(...scores.map(([, v]) => height(v)));
-  tip.style.left = `${Math.max(8, Math.min(innerWidth - t.width - 8, r.left + r.width / 2 - t.width / 2))}px`;
-  tip.style.top = `${Math.max(8, r.bottom - (r.height * top) / 100 - t.height - 12)}px`;
-}
-/** One line for each type. A line runs on over days without a rating, and only days with one get a mark. */
+/** A type as a series of the plot. It has the same shape everywhere, so that two lines of a similar color can still be told apart. */
+const seriesOf = (id, values = []) => ({ id, name: tagOf(id).name, color: tagOf(id).color, shape: Math.max(0, app.s.tags.findIndex((t) => t.id === id)), values });
+const RANGE = [0.5, 10.5]; // from 1 to 10, with a little room at both ends
+export const hideReportTip = hidePlotTip;
+/** One line for each type. */
 function chart(rep, avg, show, pick) {
-  const now = Date.now();
-  const n = rep.buckets.length;
-  const place = (id) => app.s.tags.findIndex((t) => t.id === id);
-  const types = [...rep.tags].sort((a, b) => place(a.tagId) - place(b.tagId));
-  // Equal scores on one day stand side by side, or the last line would hide the others.
-  const apart = { W: 0.09, M: 0.24, Y: 0.14 }[kind];
-  const spot = (t, i) => { const same = types.filter((o) => o.bars[i] !== null && Math.abs(o.bars[i] - t.bars[i]) < 0.15); return [((i + 0.5 + (same.indexOf(t) - (same.length - 1) / 2) * apart) / n) * 100, height(t.bars[i])]; };
-  const series = types.map((t) => {
-    const points = t.bars.map((v, i) => v !== null && spot(t, i)).filter(Boolean);
-    return { id: t.tagId, line: line(points, t.tagId), marks: h('div', {}, points.map(([x, y]) => { const m = mark(t.tagId); m.style.left = `${x}%`; m.style.bottom = `${y}%`; return m; })) };
+  const score = (v) => (kind === 'Y' ? fmtMean(v) : String(v));
+  return plot({
+    series: rep.tags.map((t) => seriesOf(t.tagId, t.bars)).sort((a, b) => a.shape - b.shape), buckets: rep.buckets, range: RANGE, ticks: [2, 4, 6, 8, 10], axis: 'Rating',
+    format: (v) => (v === avg ? fmtMean(v) : Number.isInteger(v) ? String(v) : score(v)), average: avg, only, pick, none: 'not rated',
+    head: (i) => `${rep.buckets[i].title}: ${fmtMean(rep.buckets[i].mean)}`, note: (i) => (kind === 'Y' ? '' : rep.buckets[i].days[0]?.note), open: (i) => show(kind === 'Y' ? 'M' : 'D', rep.buckets[i].start),
   });
-  /** Bring one line forward, or all of them when there is no type given. */
-  const light = (id) => { for (const s of series) for (const e of [s.line, s.marks]) { e.classList.toggle('faint', id !== undefined && s.id !== id); if (s.id === id) e.parentNode.append(e); } };
-  const near = (v) => avg !== null && v - avg > -0.3 && v - avg < 1.1; // the average is labelled above its line, the others below theirs
-  const box = [h('div', { class: `chart trend ${kind}` }, h('div', { class: 'plot' }, [2, 4, 6, 8, 10].map((v) => h('div', { class: 'tickline', style: { bottom: `${height(v)}%` } }, !near(v) && h('span', {}, v))),
-    avg !== null && h('div', { class: 'tickline avg', style: { bottom: `${height(avg)}%` } }, h('span', {}, fmtMean(avg))),
-    h('div', { class: 'lines' }, lines('', ...series.map((s) => s.line)), h('div', { class: 'marks' }, series.map((s) => s.marks))),
-    h('div', { class: 'bars' }, rep.buckets.map((b, i) => {
-      const scores = types.filter((t) => t.bars[i] !== null).map((t) => [t.tagId, t.bars[i]]);
-      const over = () => { if (scores.length) showTip(el, b, scores); };
-      const el = h('button', { 'aria-label': `${b.title}: ${scores.map(([id, v]) => `${tagOf(id).name} ${kind === 'Y' ? fmtMean(v) : v}`).join(', ') || 'not rated'}`, disabled: b.start > now, onmouseenter: over, onfocus: over, onmouseleave: hideReportTip, onblur: hideReportTip, onclick: () => show(kind === 'Y' ? 'M' : 'D', b.start) });
-      return el;
-    }))), h('div', { class: 'axis' }, rep.buckets.map((b) => h('span', { class: now >= b.start && now < b.end ? 'now-label' : '' }, b.label)))),
-  types.length > 0 && h('div', { class: 'legend', role: 'group', 'aria-label': 'Lines' }, types.map((t) => h('button', { class: only === t.tagId ? 'on' : '', 'aria-pressed': String(only === t.tagId), onclick: () => pick(t.tagId), onmouseenter: () => light(t.tagId), onmouseleave: () => light(only) }, mark(t.tagId), tagOf(t.tagId).name)), h('span', {}, h('i', { class: 'dash' }), 'Average'))];
-  light(only);
-  return box;
 }
 const change = (now, was) => {
   const v = now === null || was === null ? null : Math.round((now - was) * 10) / 10;
@@ -132,8 +94,8 @@ export function ratingReport(p, before, show, redraw) {
     chart(full, rep.mean, show, pick)),
     tags.length > 0 && h('h3', {}, 'By Type'),
     tags.map((t) => h('button', { class: `tag-line${only === t.tagId ? ' on' : ''}`, 'aria-pressed': String(only === t.tagId), title: only === t.tagId ? 'Show every type' : `Show only ${tagOf(t.tagId).name}`, onclick: () => pick(t.tagId) },
-      h('span', { class: 'grow' }, h('b', {}, mark(t.tagId), tagOf(t.tagId).name), h('small', {}, `${plural(t.days, 'day')} rated`)),
-      lines('mini-line', line(t.bars.map((v, i) => v !== null && [((i + 0.5) / t.bars.length) * 100, height(v)]).filter(Boolean), t.tagId)),
+      h('span', { class: 'grow' }, h('b', {}, mark(seriesOf(t.tagId)), tagOf(t.tagId).name), h('small', {}, `${plural(t.days, 'day')} rated`)),
+      spark(seriesOf(t.tagId, t.bars), RANGE),
       h('strong', {}, fmtMean(t.mean)), icon(only === t.tagId ? 'close' : 'right', 13))),
     !tags.length && h('p', { class: 'empty center' }, `Nothing is rated this ${unit} yet. Rate a day and it shows up here.`)),
     h('section', {}, best && best.mean > hardest.mean && [h('h3', {}, 'Best and Hardest'), h('div', { class: 'card notes' }, dayRow(best, show, 'Best Day'), dayRow(hardest, show, 'Hardest Day'))],

@@ -27,3 +27,8 @@
 .facts { padding-top: 16px; }
 .facts .badge { padding: 0; background: none; box-shadow: none; color: var(--mid); font-weight: 650; }
 .facts blockquote { font: 400 17.5px/1.55 'Theme clock', var(--font); letter-spacing: -.07em; word-spacing: .12em; }
+
+/* Line plots: two strokes of ink for the axes, and dots for the grid. */
+:root { --plot-font: 'Theme clock', var(--font); --plot-box: transparent; --plot-frame: rgba(var(--ink), .85); --plot-grid: rgba(var(--ink), .3); --plot-dash: 1 7; --plot-line: 2.3px; }
+.plot, .legend { font-weight: 400; font-size: 12.5px; letter-spacing: -.04em; }
+.plot .axes { stroke-width: 1.7; stroke-linecap: round; }

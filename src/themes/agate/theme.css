@@ -8,3 +8,7 @@
   gap: clamp(6px, 6px + (100vh - 600px) * .04, 14px);
   padding-top: clamp(4px, 4px + (100vh - 600px) * .045, 13px);
 }
+
+/* Line plots, with the lettering of the clock. */
+:root { --plot-font: 'Theme clock', var(--font); --plot-dash: 5 3; }
+.plot, .legend { font-weight: 400; font-size: 12.5px; }

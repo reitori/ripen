@@ -58,3 +58,8 @@ body:has(.overlay) #home-ui { opacity: 0; }
 /* Given-up sessions are pale on this paper, so their text turns dark. */
 .block.sad { color: var(--text); }
 .block.sad span, .block.sad p { color: color-mix(in srgb, var(--c) 45%, #33261a); }
+
+/* Line plots, set like a figure in an old handbook. */
+:root { --plot-font: 'Theme clock', Georgia, serif; --plot-frame: rgba(var(--ink), .8); --plot-grid: rgba(var(--ink), .13); --plot-line: 1.6px; }
+.plot, .legend { font-weight: 400; font-size: 13px; }
+.plot .axis-name { font: 400 15px 'Theme italic', Georgia, serif; }

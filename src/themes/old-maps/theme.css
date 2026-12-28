@@ -45,3 +45,10 @@ body:has(.overlay) #home-ui { opacity: 0; }
 /* Given-up sessions are pale on this paper, so their text turns dark. */
 .block.sad { color: var(--text); }
 .block.sad span, .block.sad p { color: color-mix(in srgb, var(--c) 45%, #33241a); }
+
+/* Line plots in the degree scale of a chart. */
+:root { --plot-font: 'Theme title', Georgia, serif; --plot-frame: rgba(var(--ink), .85); --plot-grid: rgba(var(--ink), .17); --plot-line: 1.7px; }
+.plot, .legend { font-weight: 400; font-size: 14px; }
+.plot .axis-name { font: 400 16px 'Theme italic', Georgia, serif; }
+.plot .face { stroke: var(--plot-frame); }
+.plot :is(.axes, .spines) { stroke-width: 3.5; stroke-dasharray: 18 18; }

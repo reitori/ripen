@@ -23,3 +23,7 @@
 .done-card .piece { width: clamp(96px, 38vh - 140px, 200px) !important; height: auto !important; margin: -8px 0; }
 .done-card p { margin-top: -6px; }
 @media (max-height: 680px) { .done-card { top: 38px; padding: 14px 24px; gap: 8px; } .done-card textarea { height: 54px; } }
+
+/* Line plots in a frame of gold. */
+:root { --plot-font: 'Theme clock', 'Hiragino Mincho ProN', Georgia, serif; --plot-frame: color-mix(in srgb, var(--accent) 80%, transparent); }
+.plot, .legend { font-weight: 500; font-size: 12px; }

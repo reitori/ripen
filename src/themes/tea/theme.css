@@ -67,3 +67,8 @@
 #plates { transition: opacity .8s; }
 #home:has(#live:not([hidden])) #plates { opacity: 0; }
 #home:has(#live:not([hidden])) .plate { pointer-events: none; visibility: hidden; transition: visibility 0s .8s; }
+
+/* Line plots, with the lettering of the menu. */
+:root { --plot-font: 'Theme clock', Georgia, serif; --plot-line: 1.7px; }
+.plot, .legend { font-weight: 400; font-size: 12px; }
+.plot .axis-name { font: 500 16px 'Theme italic', Georgia, serif; }

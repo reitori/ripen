@@ -121,6 +121,19 @@ It takes its look from the colors above, so a theme needs nothing extra for it:
 Check that `accent` and `accentDeep` stand out from `bg` and `card` (3 to 1 or
 more), and `onAccent` from `accentDeep` (4.5 to 1).
 
+## Line plots
+
+Plots take the theme's colors too: `text` for the axes, `ink` for the grid,
+`average` for the dashed line and the tag colors for the lines. A `theme.css`
+can restyle them with these variables, for example
+`:root { --plot-font: 'Theme clock', serif; --plot-dash: 1 5; }`:
+
+- `--plot-font`: the lettering around the plot and in its legend
+- `--plot-face`: inside the frame. `--plot-frame`: the two axes and their ticks.
+  `--plot-box`: the other two sides, or `transparent` for none
+- `--plot-grid` and `--plot-dash`: color and dashes of the grid
+- `--plot-line`: how thick the lines are
+
 ## Other settings
 
 - `mode`: `"dark"` or `"light"`
