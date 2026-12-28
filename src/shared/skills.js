@@ -36,6 +36,9 @@ export function skillPart(s) {
   return out;
 }
 
+/** The big goals in the order of the logbook, which is also their order in the skill tree. */
+export const bigGoals = (tasks) => tasks.filter((t) => t.goal && t.id !== 'goals').sort((a, b) => a.created - b.created);
+
 /** Whether `to` is somewhere below `from`. */
 export function leadsTo(t, from, to, seen = new Set()) {
   if (from === to) return true;
@@ -46,16 +49,16 @@ export function leadsTo(t, from, to, seen = new Set()) {
 
 /**
  * The tree as a map from id to skill, each with `needs`, `over` (the ones that need
- * it), `isGoal` and `standing`: 'done', 'learning', 'ready' when nothing is in the
+ * it), `isGoal`, `rank` (the place of the goal in the logbook) and `standing`: 'done', 'learning', 'ready' when nothing is in the
  * way any more, or 'later'. Lines to skills that are gone are left out, and so is a
  * line that would close a circle, as two Macs can make together. `linesOf` counts the
  * lines that a name takes on the screen.
  */
 export function treeOf(skills, tasks = [], linesOf = () => 1) {
-  const goals = new Map(tasks.filter((t) => t.goal).map((t) => [t.id, t]));
+  const goals = new Map(bigGoals(tasks).map((t, rank) => [t.id, { ...t, rank }]));
   const t = new Map(skills.map((s) => {
     const goal = goals.get(s.goal);
-    return [s.id, { ...s, ...(goal ? { name: goal.text, state: goal.done ? 'done' : 'todo' } : {}), isGoal: !!goal, needs: [], over: [] }];
+    return [s.id, { ...s, ...(goal ? { name: goal.text, state: goal.done ? 'done' : 'todo' } : {}), isGoal: !!goal, rank: goal?.rank ?? Infinity, needs: [], over: [] }];
   }));
   for (const s of skills) {
     for (const id of s.needs || []) {
@@ -93,9 +96,10 @@ export function rootOf(t, id) { let s = t.get(id); while (s?.over.length) s = t.
 /**
  * Where everything goes when the tree is in order: a goal on top, its branches side
  * by side below it, and what a branch takes in a list, moved in step by step. So it
- * stays narrow enough to read. The first tree stays
- * where it is and the others line up next to it. With `only`, just the tree under
- * that skill is put in order, where it stands.
+ * stays narrow enough to read. The trees stand side by side in the order that their
+ * goals have in the logbook, from where the leftmost one is now, and trees without a
+ * goal follow. With `only`, just the tree under that skill is put in order, where it
+ * stands.
  */
 export function tidy(t, only = null) {
   const at = new Map();
@@ -147,9 +151,11 @@ export function tidy(t, only = null) {
 
   const roots = [...t.values()].filter((s) => !s.over.length).sort((a, b) => a.x - b.x || a.y - b.y || a.created - b.created);
   const trees = roots.filter((s) => s.needs.length || s.isGoal); const loose = roots.filter((s) => !s.needs.length && !s.isGoal);
-  const first = trees[0] || loose[0];
+  const first = trees[0] || loose[0]; // the leftmost
   if (!first) return at;
   let x = first.x; const top = first.y - sizeOf(first).h / 2;
+  const rank = new Map(trees.map((s) => [s.id, Math.min(...[s.id, ...below(t, s.id)].map((id) => t.get(id).rank))]));
+  trees.sort((a, b) => (rank.get(a.id) === rank.get(b.id) ? 0 : rank.get(a.id) - rank.get(b.id)));
   trees.forEach((s, i) => { const { l, r } = measure(s.id); if (i) x += l; put(s.id, x, top + sizeOf(s).h / 2); x += r + APART; });
   // Skills without any line stand in columns after the trees.
   if (trees.length) x += BOX.w / 2;

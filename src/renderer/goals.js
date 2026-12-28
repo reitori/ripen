@@ -5,14 +5,14 @@ import { cmd, h, icon } from './ui.js';
 import { app } from './state.js';
 import { lines } from './lines.js';
 import { cheer } from './cheer.js';
-import { progressOf, treeOf } from '../shared/skills.js';
+import { bigGoals, progressOf, treeOf } from '../shared/skills.js';
 
 export const SURE = 'Are you sure you’re done with this?';
 export const planner = { open: null }; // leads to a goal in the skill tree, set by the page that holds both
 const rows = lines('Goal', { sure: SURE, finished: cheer, beside: plan });
 let tree; let box; let name; let count; let list; let add;
 
-export const goals = () => app.s.tasks.filter((t) => t.goal && t.id !== 'goals').sort((a, b) => a.created - b.created);
+export const goals = () => bigGoals(app.s.tasks);
 const heading = () => app.s.tasks.find((t) => t.id === 'goals')?.text || `${new Date().getFullYear()} Goals`;
 
 export const addGoal = (text) => cmd('saveTask', { text, goal: true, under: heading() });

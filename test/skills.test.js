@@ -55,6 +55,14 @@ test('skills: a box is as tall as its name, and the tree makes room', () => {
   const more = sizeOf(five.get('b')).h - 48; assert.equal(more, 50); assert.equal(tidy(five).get('c').y - tidy(one).get('c').y, more);
 });
 
+test('skills: Tidy Up puts the goals in the order of the logbook, and trees without one after them', () => {
+  const tasks = [{ id: 'goals', goal: true, text: '2027', created: 0 }, ...['one', 'two', 'three'].map((id, i) => ({ id, goal: true, text: id, created: 9 - i }))]; // three, two, one
+  const list = [skill('p', ['q'], { x: 40 }), skill('q', [], { x: 40, y: 90 }), skill('a', [], { goal: 'one', x: 300 }), skill('b', ['c'], { x: 700 }), skill('c', [], { goal: 'three', x: 700, y: 90 }), skill('d', [], { goal: 'two', x: 1100 })];
+  const at = tidy(treeOf(list, tasks)); const order = ['p', 'a', 'b', 'd'].sort((m, n) => at.get(m).x - at.get(n).x);
+  assert.deepEqual(order, ['b', 'd', 'a', 'p']); assert.equal(at.get('b').x, 40);
+  assert.ok(inOrder(treeOf(list.map((s) => ({ ...s, ...at.get(s.id) })), tasks)));
+});
+
 test('skills: only proper parts of a change are saved', () => {
   assert.deepEqual(skillPart({ id: 'a', name: '  Python ', state: 'lost', x: 1.4, y: NaN, needs: ['a', 'b', 'b', 3], extra: 1 }), { name: 'Python', x: 1, needs: ['b'] });
   assert.deepEqual(skillPart({ name: ' ' }), {});
