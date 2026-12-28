@@ -12,6 +12,7 @@ import { desktop } from './desktop.js';
 import { files } from './files.js';
 import { goalFiles } from './goal-files.js';
 import { habits } from './habits.js';
+import { iphone } from './iphone.js';
 import { plans } from './plans.js';
 import { records } from './records.js';
 import { choices } from './settings.js';
@@ -33,7 +34,7 @@ const others = {
 };
 
 export const commands = {};
-for (const part of [timer, choices, records, tasks, goalFiles, skills, habits, files, themes, plans, desktop, others]) {
+for (const part of [timer, choices, records, tasks, goalFiles, skills, habits, files, themes, plans, iphone, desktop, others]) {
   for (const [name, run] of Object.entries(part)) {
     if (name in commands) throw new Error(`Two commands are called ${name}`);
     commands[name] = run;

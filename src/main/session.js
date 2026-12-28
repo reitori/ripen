@@ -8,6 +8,7 @@ import { isFind } from '../shared/finds.js';
 import { fmtTime } from '../shared/stats.js';
 import { bus, canQuiet, changed, focusing, inState, isMac, my, send, settings } from './core.js';
 import { ANSWER_SEC, Engine, MIN_SAVE_SEC } from './engine.js';
+import { ringsHere, savedAt, watchHands } from './iphone.js';
 import { letLinksGo } from './links.js';
 import { currentTheme, rotate } from './looks.js';
 import { frontApp, returnTo } from './mac.js';
@@ -27,7 +28,7 @@ export function startEngine() {
       const live = my.store.data.sessions.filter((x) => !x.deleted);
       // Decided once. Keep Going saves the same session again, and that keeps what it has.
       if (!live.some((x) => x.id === s.id) && isFind(s, live)) s.rare = true;
-      my.store.upsertSession(s); queueSync();
+      my.store.upsertSession(s, savedAt()); queueSync();
     },
     onDrop({ taskId, sec }) {
       const task = my.store.data.tasks.find((t) => t.id === taskId && !t.deleted);
@@ -35,6 +36,7 @@ export function startEngine() {
     },
     onEvent: onEngine,
   });
+  watchHands(my.engine);
 }
 function onEngine(event, info) {
   quietNow();
@@ -42,14 +44,13 @@ function onEngine(event, info) {
   if (event === 'completed') {
     const rare = my.store.data.sessions.find((s) => s.id === my.engine.s.sessionId)?.rare;
     notify(currentTheme().words.doneTitle || 'Focus complete', `${rare ? 'You found something rare. ' : ''}Time for a ${info.kind} break.`);
-    send('bell', { kind: 'focus' });
-    if (settings().alarm) showMain();
+    if (ringsHere()) send('bell', { kind: 'focus' });
+    if (settings().alarm && ringsHere()) showMain();
     else if (isMac) app.dock?.bounce('informational');
   }
   if (event === 'breakEnded') {
     notify('Break is over', currentTheme().words.breakOver || `Ready for the next ${currentTheme().pieces.one}?`);
-    send('bell', { kind: 'break' });
-    if (settings().alarm) showMain();
+    if (ringsHere()) { send('bell', { kind: 'break' }); if (settings().alarm) showMain(); }
   }
   if (event === 'ask') askStill();
   if (event === 'unanswered') notify('Your session has stopped', `No answer for ${ANSWER_SEC / 60} minutes, so it ended at ${fmtTime(my.engine.s.completedAt, settings().hour24)}. Keep Going brings it back.`);

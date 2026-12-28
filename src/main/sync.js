@@ -10,7 +10,7 @@ export function driveSync() {
   try {
     const got = syncDrive(my.store);
     sync.icloud = null; sync.icloudAt = Date.now();
-    if (got) my.store.save();
+    if (got) { my.store.save(); my.phone?.queue(); } // what another Mac has changed is news for the phone too
   } catch (e) { sync.icloud = e.message; }
   share();
 }

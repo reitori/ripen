@@ -8,9 +8,9 @@ export const canQuiet = isMac || !!process.env.RIPEN_SHORTCUTS;
 export const canLinks = isMac || !!process.env.RIPEN_TOOLS;
 export const canWallpaper = canLinks;
 
-/** `main.js` puts the first five in at the start, and `windows.js` looks after the rest. */
+/** `main.js` puts the first six in at the start, and `windows.js` looks after the rest. */
 export const my = {
-  store: null, engine: null, google: null, quiet: null, wallpaper: null,
+  store: null, engine: null, google: null, phone: null, quiet: null, wallpaper: null,
   win: null, floatWin: null,
   desk: false, raised: 0, // whether the window is the desktop, and since when that is in front for now
   covered: false, // on a Mac: whether nobody can see any of the window

@@ -85,19 +85,20 @@ export class Phone {
     return got;
   }
 
-  start() { if (this.s) { this.tries = 0; this.listen(); this.sync(); } }
-  stop() { clearTimeout(this.redial); clearTimeout(this.soon); clearInterval(this.beat); const ws = this.ws; this.ws = null; if (ws) { ws.onclose = null; ws.onerror = null; ws.close(); } }
+  start() { this.rests = false; if (this.s) { this.tries = 0; this.listen(); this.sync(); } }
+  /** Let go of the line until `start`: the Mac goes to sleep, or Ripen quits. */
+  stop() { this.rests = true; clearTimeout(this.redial); clearTimeout(this.soon); clearInterval(this.beat); const ws = this.ws; this.ws = null; if (ws) { ws.onclose = null; ws.onerror = null; ws.close(); } }
   /** After the Mac has slept, the old line is dead without knowing it. */
   wake() { this.stop(); this.start(); }
   /** Something has changed on this Mac. Several changes in one moment go out together. */
-  queue() { if (this.s) { clearTimeout(this.soon); this.soon = setTimeout(() => this.sync(), 150); } }
+  queue() { if (this.s && !this.rests) { clearTimeout(this.soon); this.soon = setTimeout(() => { if (this.waiting().length) this.sync(); }, 150); } }
 
   waiting() { return this.records().filter(([kind, r]) => (this.s.sent[`${kind}|${r.id}`] ?? -1) < r.updatedAt); }
 
   /** Send what is new and fetch what is new, one round at a time. */
   sync() {
     if (this.busy) { this.more = true; return this.busy; }
-    this.busy = this.round().finally(() => { this.busy = null; if (this.more) { this.more = false; this.sync(); } });
+    this.busy = this.round().finally(() => { this.busy = null; if (this.more && !this.rests) { this.more = false; this.sync(); } });
     return this.busy;
   }
   async round() {
@@ -128,15 +129,15 @@ export class Phone {
     }
   }
   later() {
-    if (!this.s || this.line === 'code') return;
+    if (!this.s || this.rests || this.line === 'code') return;
     clearTimeout(this.redial);
     this.redial = setTimeout(() => { this.listen(); this.sync(); }, 1000 * WAIT[Math.min(this.tries, WAIT.length - 1)]); this.tries += 1;
   }
 
   async listen() {
-    if (this.ws || !this.s) return;
+    if (this.ws || !this.s || this.rests) return;
     const { s } = this; const keys = await this.ready();
-    if (this.ws || this.s !== s) return;
+    if (this.ws || this.s !== s || this.rests) return;
     const ws = new this.WebSocket(`${s.url.replace(/^http/, 'ws')}/api/live`, ['ripen', keys.token]); this.ws = ws;
     let heard = Date.now();
     ws.onopen = () => {

@@ -5,6 +5,7 @@ import path from 'node:path';
 import { commands } from './commands/index.js';
 import { bus, canQuiet, inState, isMac, my, settings, share, snapshot } from './core.js';
 import { Google } from './google.js';
+import { startPhone } from './iphone.js';
 import { pages } from './links.js';
 import { readThemes, rotate } from './looks.js';
 import { shortcuts } from './mac.js';
@@ -41,7 +42,7 @@ async function readGoogle(url, options) {
 app.on('second-instance', showMain);
 app.on('activate', showMain);
 app.on('did-become-active', cameForward);
-app.on('will-quit', () => { globalShortcut.unregisterAll(); pages.stop(); restNow(); my.wallpaper?.quit(); });
+app.on('will-quit', () => { globalShortcut.unregisterAll(); pages.stop(); restNow(); my.phone?.stop(); my.wallpaper?.quit(); });
 let ready = false; // to quit at once
 app.on('before-quit', (e) => {
   my.quitting = true;
@@ -62,6 +63,7 @@ app.whenReady().then(() => {
   my.google = new Google(dir, { get: readGoogle, open: (url) => shell.openExternal(url), changed: share });
   my.quiet = new Quiet({ call: shortcuts, on: my.store.data.quiet, keep: (on) => { my.store.data.quiet = on; my.store.save(); }, changed: share });
   startEngine();
+  startPhone(dir);
   setHotkey(); rotate(); evening();
   if (settings().login) try { setLogin(); } catch (e) { console.error(e); }
   my.wallpaper = new Wallpaper(path.join(dir, 'Wallpaper'), { free: () => my.desk && !my.covered && !!my.win?.isVisible(), tell: (now) => { if (my.win || my.quitting) tell({ wallpaper: now }); } });
@@ -78,8 +80,8 @@ app.whenReady().then(() => {
   powerMonitor.on('resume', () => { my.engine.tick(); schedule(); rotate(); evening(); share(); });
   // Whoever waits while the Mac shuts down stops it from doing so. Do Not Disturb then goes off at the next start.
   powerMonitor.on('shutdown', () => { ready = true; lastSync(); my.quiet.want(false); });
-  powerMonitor.on('suspend', () => gone(true));
-  powerMonitor.on('resume', () => gone(false));
+  powerMonitor.on('suspend', () => { gone(true); my.phone.stop(); });
+  powerMonitor.on('resume', () => { gone(false); my.phone.wake(); });
   powerMonitor.on('lock-screen', () => { gone(true); see(false); });
   powerMonitor.on('unlock-screen', () => { gone(false); see(!!my.win?.isVisible()); rotate(); evening(); });
   queueSync();
