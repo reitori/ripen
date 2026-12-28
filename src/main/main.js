@@ -23,7 +23,7 @@ if (process.env.RIPEN_DATA_DIR) app.setPath('userData', process.env.RIPEN_DATA_D
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 if (!app.requestSingleInstanceLock()) app.quit();
 
-inState(() => ({ settings: settings(), ...my.store.live(), google: my.google.state(), isMac, version: app.getVersion(), dataFile: my.store.file, welcome: !!my.store.data.welcome }));
+inState(() => ({ settings: settings(), google: my.google.state(), isMac, version: app.getVersion(), dataFile: my.store.file, welcome: !!my.store.data.welcome }));
 bus.on('unsaved', (e) => dialog.showErrorBox('Ripen could not save your data', `${e.message}\n\n${my.store.file}`));
 
 ipcMain.handle('get', () => snapshot());

@@ -2,6 +2,18 @@
 import { tagColor } from './theme.js';
 
 export const app = { s: null };
+
+/** Hear every new state. The saved lists only come along when one of them has changed. Otherwise the ones from before still count. */
+let lists = null;
+export async function follow(update) {
+  const whole = (s) => {
+    if (s.sessions && !(lists?.at > s.at)) { const { at, tags, sessions, ratings, tasks, skills, habits } = s; lists = { at, tags, sessions, ratings, tasks, skills, habits }; }
+    return lists && { ...s, ...lists };
+  };
+  const all = async () => update(whole(await window.ripen.get()));
+  window.ripen.on('state', (s) => { const now = whole(s); if (now?.at === s.at) update(now); else if (now) all(); });
+  await all();
+}
 const NONE = { id: null, name: 'Focus', color: '#6F7482' };
 const shown = (t) => ({ ...t, color: tagColor(t.color) });
 export const tagOf = (id) => shown(app.s.tags.find((t) => t.id === id) || NONE);

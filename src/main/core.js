@@ -37,11 +37,18 @@ export const training = () => focusing() && isWorkout(my.store.data.tags.find((t
 const parts = [];
 /** Add to the state that the windows get. Each part of the app gives its own piece of it. */
 export function inState(part) { parts.push(part); }
-export const snapshot = () => Object.assign({}, ...parts.map((part) => part()));
+/** The state, with or without the saved lists. `at` tells which lists belong to it. */
+export const snapshot = (lists = true) => Object.assign({ at: my.store.changes }, lists ? my.store.live() : {}, ...parts.map((part) => part()));
 export function send(channel, payload) {
   for (const w of [my.win, my.floatWin]) if (w && !w.isDestroyed()) w.webContents.send(channel, payload);
 }
-export const share = () => send('state', snapshot());
+/** Show the windows what is new. After some years the lists are long, so they only go along when one of them has changed (see renderer/state.js). */
+let shown = null;
+export function share() {
+  const at = my.store.changes;
+  send('state', snapshot(at !== shown));
+  shown = at;
+}
 
 /** Save, and show what is new. */
 let saveFailed = false;

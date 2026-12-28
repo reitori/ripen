@@ -1,5 +1,5 @@
 import { cmd, closeTop, overlayOpen, toast } from './ui.js';
-import { app, elapsedMs } from './state.js';
+import { app, elapsedMs, follow } from './state.js';
 import { clearLive, drawHome, preview, primaryAction, refreshChooser, saveDraft, tickHome } from './home.js';
 import { drawCalendar, openCalendar } from './calendar.js';
 import { refreshGoogle } from './plans.js';
@@ -126,14 +126,13 @@ function update(s) {
     stillSoon(plain);
   }).catch((e) => { console.error(e); toast(`Something went wrong: ${e.message}`, 'error'); });
 }
-window.ripen.on('state', update);
 onSystemChange(() => { if (app.s) update(app.s); });
 window.ripen.on('go', (to) => { if (to === 'tasks') { go('home'); tasksPopup(); return; } if (['rating', 'skills'].includes(to)) { pickTab(to === 'skills' ? 'skills' : 'log'); if (view === 'rating') draw(); } go(to === 'skills' ? 'rating' : to); });
 window.ripen.on('say', (text) => toast(text, 'long'));
 window.ripen.on('bell', () => { const { alarm, mute, reminderSound } = app.s.settings; if (!mute) ring(reminderSound); if (alarm) go('home'); });
 let lastBlock = 0;
 window.ripen.on('blocked', ({ name }) => { go('home'); if (Date.now() - lastBlock > 4000) toast(`${name} is blocked while you focus. Pause to use it.`); lastBlock = Date.now(); });
-update(await window.ripen.get());
+await follow(update);
 setInterval(() => { if (seen && view === 'calendar' && !overlayOpen()) draw(); }, 60000);
 let day = new Date().toDateString();
 setInterval(() => { if (!seen) return; const d = new Date().toDateString(); if (d !== day) { day = d; scene.sync(); draw(); offerRecap(); } }, 30000);

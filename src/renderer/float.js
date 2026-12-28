@@ -1,5 +1,5 @@
 import { cmd, h, icon } from './ui.js';
-import { app, clock, elapsedMs, tagOf } from './state.js';
+import { app, clock, elapsedMs, follow, tagOf } from './state.js';
 import { digits } from './digits.js';
 import { followTheme } from './follow-theme.js';
 import { onSystemChange } from './theme.js';
@@ -26,6 +26,5 @@ function tick() {
   if (['focus', 'break'].includes(e.phase) && !e.pausedAt) timer = setTimeout(tick, 1008 - (elapsedMs(e) % 1000));
 }
 const update = async (s) => { app.s = s; await followTheme(); last = ''; tick(); };
-window.ripen.on('state', update);
 onSystemChange(() => update(app.s));
-await update(await window.ripen.get());
+await follow(update);

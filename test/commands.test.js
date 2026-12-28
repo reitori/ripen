@@ -96,7 +96,7 @@ test('commands: ratings and notes of a day are kept once each and can be taken a
 });
 
 test('state: every part adds its piece, deleted records stay out, and tags keep theirs for old sessions', () => {
-  inState(() => ({ ...my.store.live(), a: 1 })); inState(() => ({ b: 2 }));
+  inState(() => ({ a: 1 })); inState(() => ({ b: 2 }));
   const id = tasks.saveTask({ text: 'One' }); tasks.deleteTasks([id]); records.deleteTag('music');
   const s = snapshot(); assert.deepEqual([s.a, s.b, s.tasks.length], [1, 2, 0]); assert.equal(s.tags.find((t) => t.id === 'music').deleted, true);
 });
