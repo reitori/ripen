@@ -128,7 +128,7 @@ function update(s) {
   }).catch((e) => { console.error(e); toast(`Something went wrong: ${e.message}`, 'error'); });
 }
 onSystemChange(() => { if (app.s) update(app.s); });
-window.ripen.on('go', (to) => { if (to === 'tasks') { go('home'); tasksPopup(); return; } if (['rating', 'skills'].includes(to)) { pickTab(to === 'skills' ? 'skills' : 'log'); if (view === 'rating') draw(); } go(to === 'skills' ? 'rating' : to); });
+window.ripen.on('go', (to) => { if (to === 'tasks') { go('home'); tasksPopup(); return; } const page = { rating: 'log', habits: 'habits', skills: 'skills' }[to]; if (page) { pickTab(page); if (view === 'rating') draw(); } go(page ? 'rating' : to); });
 window.ripen.on('say', (text) => toast(text, 'long'));
 window.ripen.on('bell', () => { const { alarm, mute, reminderSound } = app.s.settings; if (!mute) ring(reminderSound); if (alarm) go('home'); });
 let lastBlock = 0;
@@ -181,9 +181,10 @@ function letGo() {
 /** The glide after a swipe should not scroll the page that has just arrived. */
 let gliding;
 function free() { clearTimeout(gliding); stage.classList.remove('gliding'); }
+let over; // what the fingers move over
 const swipe = swipes({
   ways() {
-    if (view !== 'summary') return { home: { left: 'settings', right: 'calendar', down: 'summary', up: 'rating' }, calendar: { left: 'home' }, settings: { right: 'home' }, rating: { down: atEnd() && 'home', ...beside() } }[view];
+    if (view !== 'summary') return { home: { left: 'settings', right: 'calendar', down: 'summary', up: 'rating' }, calendar: { left: 'home' }, settings: { right: 'home' }, rating: { down: atEnd(over) && 'home', ...beside() } }[view];
     const atTop = !(document.querySelector('#summary .on .scroll')?.scrollTop > 24);
     return inDetail() ? { left: 'back', up: atTop && 'back' } : { up: atTop && 'home', ...beside() };
   },
@@ -196,6 +197,7 @@ window.addEventListener('wheel', (e) => {
   if (e.ctrlKey || overlayOpen()) return;
   const own = e.target.closest?.('textarea, .goal-list');
   if (own && own.scrollHeight > own.clientHeight) return;
+  over = e.target;
   swipe(e.timeStamp, e.deltaX, e.deltaY);
   clearTimeout(gliding);
   gliding = setTimeout(free, 120);

@@ -1,16 +1,14 @@
-// Habits: things to do every day. They are ticked off in the logbook, and the
-// Ratings tab of the summary shows how they went over a week, a month or a year.
-//
-// OPEN QUESTION: calendar, lines or both? Both are in, with a switch between them
-// (the setting `habitView`), and the calendar comes first. To keep only one, take the
-// other out of VIEWS and delete its function. The switch then goes by itself.
+// Habits: things to do every day. They have a page of their own above the timer,
+// next to the logbook: a month as a spreadsheet, with a row for each habit and a
+// column for each day, and below it a calendar or a line for each. The logbook
+// has a small row to tick off the day on show.
 import { cmd, h, icon, roundButton, segmented, sheet, toast } from './ui.js';
 import { app } from './state.js';
 import { tagColor } from './theme.js';
-import { mark as shape, plot } from './plot.js';
+import { hidePlotTip, mark as shape, plot } from './plot.js';
 import { sprout } from './cheer.js';
 import { TAG_COLORS } from '../shared/colors.js';
-import { addDays, dayName, dayStart, shortDate, weekStartOf } from '../shared/stats.js';
+import { addDays, dayName, dayStart, period, shiftPeriod, shortDate, weekStartOf } from '../shared/stats.js';
 import { dayKey, dayTime } from '../shared/ratings.js';
 import { MOST, bestRun, daysAWeek, habitsOf, runAt, tally } from '../shared/habits.js';
 
@@ -19,7 +17,12 @@ const longDay = (day) => `${dayName(dayTime(day))}, ${shortDate(dayTime(day))}`;
 const all = () => habitsOf(app.s.habits).map((a, i) => ({ ...a, place: i, color: tagColor(a.color), raw: a.color }));
 const mark = (a) => shape({ shape: a.place, color: a.color });
 const inARow = (n) => `${n} days in a row`;
-const flip = (a, day) => cmd('markHabit', { habit: a.id, day, kept: !a.days.has(day) });
+/** Tick a day off, or take that back. `at` is what was pressed. */
+async function flip(a, day, at) {
+  const spot = at.getBoundingClientRect(); const kept = !a.days.has(day); // the page is drawn anew
+  await cmd('markHabit', { habit: a.id, day, kept });
+  if (kept && day === dayKey(Date.now())) sprout(spot);
+}
 
 /** Pages are drawn anew after every change. This gives the keyboard back to the button that was just pressed. */
 function keepFocus() {
@@ -49,35 +52,27 @@ function habitSheet(old) {
 const pencil = (a) => h('button', { class: 'change', 'aria-label': `Edit ${a.name}`, title: 'Edit', onclick: () => habitSheet(a) }, icon('pencil', 13));
 
 // ---- In the logbook -----------------------------------------------------------
-/** The habits of one day, to tick off, in a row above the ratings. `see` leads to how they went. */
+/** The habits of one day, to tick off, in a row above the ratings. `see` leads to their own page. Nothing at all without a habit. */
 export function habitRow(day, see) {
   keepFocus();
   const list = all();
-  const tick = async (a, e) => {
-    const at = e.currentTarget.querySelector('i').getBoundingClientRect(); // the page is drawn anew
-    await flip(a, day);
-    if (!a.days.has(day)) sprout(at);
-  };
-  return h('div', { class: 'habit-row', role: 'group', 'aria-label': 'Habits' }, h('b', {}, 'Habits'),
+  return list.length > 0 && h('div', { class: 'habit-row', role: 'group', 'aria-label': 'Habits' }, h('b', {}, 'Habits'),
     list.map((a) => {
       const kept = a.days.has(day); const run = runAt(a, day);
-      return h('div', { class: `habit${kept ? ' kept' : ''}`, style: { '--c': a.color } },
-        h('button', { class: 'line', role: 'checkbox', 'aria-checked': String(kept), 'aria-label': a.name, title: `${a.name}${run > 1 ? `\n${inARow(run)}` : ''}`, 'data-habit': `day ${a.id}`, onclick: (e) => tick(a, e) },
-          h('i', {}, icon('check', 11)), h('span', {}, a.name), run > 1 && h('small', {}, `${run} days`)), pencil(a));
+      return h('button', { class: `habit${kept ? ' kept' : ''}`, style: { '--c': a.color }, role: 'checkbox', 'aria-checked': String(kept), 'aria-label': a.name, title: `${a.name}${run > 1 ? `\n${inARow(run)}` : ''}`, 'data-habit': `day ${a.id}`, onclick: (e) => flip(a, day, e.currentTarget.querySelector('i')) },
+        h('i', {}, icon('check', 11)), h('span', {}, a.name), run > 1 && h('small', {}, `${run} days`));
     }),
-    !list.length && h('p', { class: 'empty' }, 'Something you want to do every day, such as getting up before 7'),
-    h('button', { class: 'habit-add', 'aria-label': 'Add a habit', title: 'Add a habit', onclick: () => habitSheet() }, icon('plus', 13), !list.length && 'Add a Habit'),
-    list.length > 0 && h('button', { class: 'habit-see', onclick: see }, 'See Progress'));
+    h('button', { class: 'habit-see', onclick: see }, 'See All Days'));
 }
 
 // ---- As a calendar --------------------------------------------------------------
-/** One day of a habit. Days kept in a row are joined by a band. */
-function dayButton(a, t, text) {
+/** One day of a habit, in the calendar or as a cell of the table. Days kept in a row are joined by a band in the calendar. */
+function dayButton(a, t, inside, kind = 'day') {
   const day = dayKey(t); const now = Date.now(); const kept = a.days.has(day);
   const joins = (n) => kept && a.days.has(dayKey(addDays(t, n)));
   const is = t > now ? 'not here yet' : kept ? 'kept' : day < a.since ? 'before you started' : 'not kept';
-  return h('button', { class: ['day', kept && 'kept', joins(-1) && 'left', joins(1) && 'right', day === dayKey(now) && 'today', t <= now && day < a.since && 'early'].filter(Boolean).join(' '),
-    disabled: t > now, 'aria-pressed': String(kept), 'data-habit': `${day} ${a.id}`, 'aria-label': `${a.name}, ${longDay(day)}`, title: t > now ? null : `${longDay(day)}: ${is}`, onclick: () => flip(a, day) }, h('span', {}, text));
+  return h('button', { class: [kind, kept && 'kept', joins(-1) && 'left', joins(1) && 'right', day === dayKey(now) && 'today', t <= now && day < a.since && 'early', opensWeek(t) && 'monday'].filter(Boolean).join(' '),
+    disabled: t > now, 'aria-pressed': String(kept), 'data-habit': `${kind} ${day} ${a.id}`, 'aria-label': `${a.name}, ${longDay(day)}`, title: t > now ? null : `${longDay(day)}: ${is}`, onclick: (e) => flip(a, day, e.currentTarget) }, h('span', {}, inside));
 }
 function heading(a, p) {
   const { kept, of } = tally(a, p.start, p.end); const run = runAt(a, dayKey(Date.now())); const best = bestRun(a);
@@ -100,20 +95,14 @@ function year(a, p, show) {
     return h('button', { disabled: m.start > now, title: of ? `${m.title}: ${kept} of ${of} days` : m.title, onclick: () => show('M', m.start) }, h('small', {}, m.title.slice(0, 3)), h('span', {}, cells));
   }));
 }
-/** A week as a table with a row for each habit, a month and a year as a card for each. */
+/** A card for each habit. */
 function calendar(list, p, show) {
-  if (p.kind !== 'W') return h('div', { class: 'three' }, list.map((a) => h('div', { class: 'card', style: { '--c': a.color } }, heading(a, p), p.kind === 'M' ? month(a, p) : year(a, p, show))));
-  return h('div', { class: 'card habit-week' }, h('div', { class: 'habit-line head' }, h('span'), p.buckets.map((b) => h('small', { class: b.start === dayStart(Date.now()) ? 'now' : '' }, b.label)), h('span')),
-    list.map((a) => {
-      const { kept, of } = tally(a, p.start, p.end); const run = runAt(a, dayKey(Date.now()));
-      return h('div', { class: 'habit-line', style: { '--c': a.color } }, h('div', { class: 'habit-top' }, mark(a), h('span', {}, h('b', { title: a.name }, a.name), run > 1 && h('small', {}, inARow(run))), pencil(a)),
-        p.buckets.map((b) => dayButton(a, b.start, new Date(b.start).getDate())), h('strong', {}, String(kept), h('small', {}, `of ${of}`)));
-    }));
+  return h('div', { class: 'three' }, list.map((a) => h('div', { class: 'card', style: { '--c': a.color } }, heading(a, p), p.kind === 'M' ? month(a, p) : year(a, p, show))));
 }
 
 // ---- As lines -------------------------------------------------------------------
 let lit; // the habit whose line stands out
-/** One line for each habit, always in days a week, so that a week, a month and a year read the same. */
+/** One line for each habit, always in days a week, so that a month and a year read the same. */
 function lines(list, p, show, redraw) {
   const year = p.kind === 'Y';
   const values = list.map((a) => daysAWeek(a, p));
@@ -128,12 +117,53 @@ function lines(list, p, show, redraw) {
   }));
 }
 
-/** How the habits went in the period `p` from stats.js. `show(kind, time)` opens a day or a month. */
-export function habitReport(p, show, redraw) {
-  keepFocus();
+// ---- As a table --------------------------------------------------------------------
+const opensWeek = (t) => weekStartOf(t, app.s.settings.weekStart) === t;
+/** A month as a spreadsheet: a row for each habit, a column for each day, and the count at the end. In a year each column is a month. */
+function table(list, p, show) {
+  const now = Date.now(); const year = p.kind === 'Y';
+  const cell = (a, b) => {
+    if (!year) return dayButton(a, b.start, icon('check', 11), 'cell');
+    const { kept, of } = tally(a, b.start, b.end);
+    return h('button', { class: `cell tally${of ? '' : ' early'}`, disabled: b.start > now, title: of ? `${b.title}: ${kept} of ${of} days` : b.title, 'aria-label': `${a.name}, ${b.title}: ${kept} of ${of} days`, style: { '--part': `${of ? Math.round((kept / of) * 100) : 0}%` }, onclick: () => show('M', b.start) }, h('span', {}, of ? kept : ''));
+  };
+  return h('div', { class: 'ledger', style: { '--n': p.buckets.length, ...(year && { '--count': '86px' }) } },
+    h('div', { class: 'ledger-row head' }, h('span'), p.buckets.map((b, i) => h('small', { class: [now >= b.start && now < b.end && 'now', !year && opensWeek(b.start) && 'monday'].filter(Boolean).join(' ') }, year ? b.title.slice(0, 3) : [h('i', {}, dayName(b.start).slice(0, 1)), i + 1])), h('span', {}, 'Kept')),
+    list.map((a) => {
+      const { kept, of } = tally(a, p.start, p.end);
+      return h('div', { class: 'ledger-row', style: { '--c': a.color } }, h('div', { class: 'habit-top' }, mark(a), h('b', { title: a.name }, a.name), pencil(a)), p.buckets.map((b) => cell(a, b)), h('strong', {}, String(kept), h('small', {}, `of ${of}`)));
+    }));
+}
+
+// ---- The page ------------------------------------------------------------------------
+let kind = 'M'; let anchor = Date.now(); // the month or the year on show
+export function openHabits(t = Date.now()) { kind = 'M'; anchor = t; }
+
+/** What the page will look like, for somebody without a habit: last month, made up. */
+function example() {
+  const p = shiftPeriod('M', Date.now(), -1); const m = period('M', p);
+  const list = ['Up before 7', 'Read ten pages', 'No phone in bed'].map((name, k) => ({ id: `example ${k}`, name, place: k, color: tagColor(TAG_COLORS[k * 3]), since: dayKey(m.start), days: new Set(m.buckets.filter((_, i) => (i * 5 + k * 4) % (7 + k) > 1).map((b) => dayKey(b.start))) }));
+  return h('div', { class: 'card example', inert: true, 'aria-hidden': 'true' }, table(list, m, () => {}));
+}
+/** `redraw` draws the page again, and `openDay(time)` opens a day in the logbook. Gives the tools for the bar and the page itself. */
+export function habitsPage(redraw, openDay) {
+  keepFocus(); hidePlotTip();
   const list = all();
+  if (!list.length) {
+    return { tools: [], page: h('div', { class: 'habits' }, h('div', { class: 'habits-new' }, h('h2', {}, 'What do you want to do every day?'), h('p', { class: 'empty' }, 'Each habit gets a row, and each day a square. Click the square on every day that you keep it.'),
+      h('button', { class: 'btn primary', onclick: () => habitSheet() }, 'Add a Habit')), h('h3', {}, 'An Example'), example()) };
+  }
+  const p = period(kind, anchor); const now = Date.now(); const here = now >= p.start && now < p.end;
+  const show = (to, t) => { hidePlotTip(); if (to === 'D') { openDay(t); return; } kind = to; anchor = t; redraw(); };
+  const step = (n) => show(kind, shiftPeriod(kind, anchor, n));
   const [id, , view] = VIEWS.find(([v]) => v === app.s.settings.habitView) || VIEWS[0];
-  return h('section', { class: 'habits' }, h('div', { class: 'habit-head' }, h('h3', {}, 'Habits'),
-    list.length > 0 && VIEWS.length > 1 && segmented(VIEWS, id, (v) => cmd('settings', { habitView: v }), 'How to show habits'), roundButton('plus', 'Add a habit', () => habitSheet(), 'small')),
-  list.length ? view(list, p, show, redraw) : h('div', { class: 'card' }, h('p', { class: 'empty center' }, 'Add something you want to do every day, such as getting up before 7. You tick it off in the logbook, and see here how it goes.')));
+  return {
+    tools: [h('div', { class: 'mid' }, h('div', { class: 'stepper' }, h('button', { 'aria-label': 'Earlier', onclick: () => step(-1) }, icon('left', 13)),
+      h('button', { class: 'text', title: 'Go to today', onclick: () => show(kind, now) }, p.label), h('button', { 'aria-label': 'Later', disabled: p.end > now, onclick: () => step(1) }, icon('right', 13))),
+    segmented([['M', 'Month'], ['Y', 'Year']], kind, (k) => show(k, here ? now : anchor), 'Period'))],
+    page: h('div', { class: 'habits' },
+      h('div', { class: 'card' }, table(list, p, show), h('button', { class: 'habit-add', onclick: () => habitSheet() }, icon('plus', 13), 'Add a Habit')),
+      h('div', { class: 'habit-head' }, h('h3', {}, kind === 'M' ? 'The Month' : 'The Year'), segmented(VIEWS, id, (v) => cmd('settings', { habitView: v }), 'How to show habits')),
+      view(list, p, show, redraw)),
+  };
 }

@@ -91,7 +91,7 @@ export function appMenu() {
     { label: 'View', submenu: [
       { label: 'Timer', accelerator: 'CmdOrCtrl+1', click: go('home') }, { label: 'Calendar', accelerator: 'CmdOrCtrl+2', click: go('calendar') },
       { label: 'Summary', accelerator: 'CmdOrCtrl+3', click: go('summary') }, { label: 'Logbook', accelerator: 'CmdOrCtrl+4', click: go('rating') },
-      { label: 'Skill Tree', accelerator: 'CmdOrCtrl+5', click: go('skills') },
+      { label: 'Skill Tree', accelerator: 'CmdOrCtrl+5', click: go('skills') }, { label: 'Habits', accelerator: 'CmdOrCtrl+6', click: go('habits') },
       { label: 'Tasks', accelerator: 'CmdOrCtrl+T', click: go('tasks') }, { type: 'separator' },
       { label: 'Use Ripen as My Desktop', type: 'checkbox', checked: my.desk, click: () => commands.settings({ desktop: !my.desk }) }, ...(my.desk ? [] : [{ role: 'togglefullscreen' }])] },
     { role: 'windowMenu' },

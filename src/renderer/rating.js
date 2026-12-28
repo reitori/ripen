@@ -1,15 +1,14 @@
-// The logbook above the timer. It reads down to the day on show, where each kind
-// of session is rated from 1 to 10 and a note says why the day was good or not.
-// The days before it stand above, the oldest at the top, as in a book. So the
-// timer, just below, is always one swipe away from today.
+// The logbook above the timer. It starts with the day on show, where each kind of
+// session is rated from 1 to 10 and a note says why the day was good or not. The
+// days before it stand below, the newest first. The box with all of this has its own
+// scroller, and a swipe anywhere outside it leads back to the timer.
 import { cmd, h, icon, roundButton, toast } from './ui.js';
 import { app, elapsedMs, tagOf } from './state.js';
 import { listLook, pieceImg } from './pieces.js';
 import { backdrop, many } from './theme.js';
 import { deck, lay } from './deck.js';
 import { goalsBox, planner, saveGoals } from './goals.js';
-import { habitRow } from './habits.js';
-import { showHabits } from './summary.js';
+import { habitRow, habitsPage, openHabits } from './habits.js';
 import { draw as drawSkills, saveSkills, scrollSkills, showGoal, skillsAtEnd, skillsAtLeft, skillsPage } from './skills.js';
 import { addDays, dayName, dayStart, fmtDur, period, shiftPeriod, shortDate, weekStartOf } from '../shared/stats.js';
 import { byDay, dayKey, dayTime, dayToRate, fmtMean, toRate } from '../shared/ratings.js';
@@ -17,25 +16,25 @@ import { timeSpent } from '../shared/tasks.js';
 
 const SCALE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const PAGE = 30; // days that are read back at a time
-const PEEK = 58; // px of the day before that stay in sight above the day on show
-let tab = 'log'; // or 'skills', the skill tree, which shares the place above the timer
+let tab = 'log'; // or 'habits' or 'skills', the skill tree, which share the place above the timer
 let anchor = Date.now();
 let shown = PAGE;
 let draft = { day: null, text: '', saved: '' };
 let key = '';
 let place; // how far the logbook is scrolled, to come back to from the skill tree
 
-export function openRating() { anchor = dayToRate(app.s.sessions, app.s.ratings, Date.now()); shown = PAGE; key = ''; place = undefined; }
+export function openRating() { anchor = dayToRate(app.s.sessions, app.s.ratings, Date.now()); shown = PAGE; key = ''; place = undefined; openHabits(); }
 /** Open the logbook on the day of `t`, from another page. */
 export function openDay(t, go) { tab = 'log'; go('rating'); anchor = t; drawRating(go); }
-/** Choose which of the two pages is shown the next time this one is drawn. */
+/** Choose which of the three pages is shown the next time this one is drawn. */
 export function pickTab(id) { if (tab !== id) saveRating(); tab = id; }
 /** Keep everything that is being typed here. */
 export function saveRating() { saveDayNote(); saveGoals(); saveSkills(); }
-/** The logbook is above the timer, so its lower end leads back, and so does that of the skill tree. */
-export function atEnd() {
+/** The logbook is above the timer, so its lower end leads back, and so do those of the pages next to it. `over` is what is under the pointer: beside the box, any place does. */
+export function atEnd(over) {
   if (tab === 'skills') return skillsAtEnd();
   const s = document.querySelector('#rating .on .scroll');
+  if (over && !s?.contains(over)) return true;
   return !s || s.scrollHeight - s.clientHeight - s.scrollTop < 24;
 }
 export function scrollRating(by) { if (tab === 'skills') scrollSkills(by); else document.querySelector('#rating .on .scroll').scrollBy(0, by); }
@@ -78,7 +77,7 @@ function doneTasks(list) {
   return [h('h3', {}, 'Tasks Finished'), h('div', { class: 'card did' }, list.map((t) => h('div', {}, icon('check', 13), h('span', {}, t.text), sumOf(t) >= 60 && h('small', {}, fmtDur(sumOf(t), ' ')), h('button', { 'aria-label': 'Delete', title: 'Delete', onclick: () => forget(t.id) }, icon('close', 12)))))];
 }
 
-function dayPage(p, days, did, show, go) {
+function dayPage(p, days, did, show) {
   const day = dayKey(p.start);
   const today = dayStart(Date.now());
   const mine = days.get(day);
@@ -88,7 +87,7 @@ function dayPage(p, days, did, show, go) {
   const rated = mine?.scores.size || 0;
   const first = weekStartOf(p.start, app.s.settings.weekStart);
   const week = Array.from({ length: 7 }, (_, i) => addDays(first, i));
-  return h('div', { class: 'rate' }, habitRow(day, () => showHabits(go, p.start)),
+  return h('div', { class: 'rate' }, habitRow(day, () => { openHabits(p.start); turn('habits'); }),
     h('section', { class: 'ask' }, h('h2', {}, `How was your focus ${isToday ? 'today' : `on ${longDay(p.start)}`}?`),
       rows.length > 0 && h('p', { class: 'empty' }, '1 is scattered and 10 is your very best. Click a number again to clear it.'),
       rows.length ? rows.map((r) => {
@@ -119,37 +118,39 @@ function entry(d, sec, did, show) {
       did && h('span', { class: 'scores ticks' }, did.map((t) => h('span', {}, icon('check', 10), t.text)))),
     h('strong', {}, d.mean !== null && fmtMean(d.mean)));
 }
-/** Every day before `until` that has a rating, a note or a finished task, month by month. */
+/** Every day before `until` that has a rating, a note or a finished task, month by month, the newest first. */
 function before(days, did, until, show, more) {
-  const all = [...days.values()].filter((d) => d.start < until && (d.mean !== null || d.note || did.has(d.day))).sort((a, b) => a.start - b.start);
+  const all = [...days.values()].filter((d) => d.start < until && (d.mean !== null || d.note || did.has(d.day))).sort((a, b) => b.start - a.start);
   if (!all.length) return null;
-  const list = all.slice(-shown);
+  const list = all.slice(0, shown);
   const sec = new Map();
-  for (const s of app.s.sessions) if (s.start >= list[0].start && s.start < until) { const k = dayKey(s.start); sec.set(k, (sec.get(k) || 0) + s.focusSec); }
+  for (const s of app.s.sessions) if (s.start >= list.at(-1).start && s.start < until) { const k = dayKey(s.start); sec.set(k, (sec.get(k) || 0) + s.focusSec); }
   const months = [];
   for (const d of list) {
     const { start, label } = period('M', d.start);
     if (months.at(-1)?.start !== start) months.push({ start, label, days: [] });
     months.at(-1).days.push(d);
   }
-  return h('section', { class: 'log', 'aria-label': 'Earlier days' }, all.length > list.length && h('button', { class: 'wide', onclick: more }, 'Show Earlier Days'),
-    months.map((m) => [h('h3', {}, m.label), h('div', { class: 'card' }, m.days.map((d) => entry(d, sec.get(d.day), did.get(d.day), show)))]));
+  return h('section', { class: 'log', 'aria-label': 'Earlier days' },
+    months.map((m) => [h('h3', {}, m.label), h('div', { class: 'card' }, m.days.map((d) => entry(d, sec.get(d.day), did.get(d.day), show)))]),
+    all.length > list.length && h('button', { class: 'wide', onclick: more }, 'Show Earlier Days'));
 }
 
 // ---- The page -------------------------------------------------------------------
 let pages; let leave = () => {};
-const FILL = { log: drawLog, skills: drawTree };
+const FILL = { log: drawLog, habits: drawHabits, skills: drawTree };
+const ORDER = Object.keys(FILL);
 const turn = (id) => { pickTab(id); drawRating(leave); };
-/** The two pages beside each other, for swipes in app.js. The tree can be moved sideways itself, so it only gives way at its left edge. */
+/** The three pages beside each other, for swipes in app.js. The tree can be moved sideways itself, so it only gives way at its left edge. */
 export const ratingTabs = {
-  beside: () => (tab === 'log' ? { right: 'skills' } : { left: skillsAtLeft() && 'log' }),
+  beside: () => ({ left: (tab !== 'skills' || skillsAtLeft()) && ORDER[ORDER.indexOf(tab) - 1], right: ORDER[ORDER.indexOf(tab) + 1] }),
   follow: (id, px) => pages.follow(id, px), drop: () => pages?.drop(), turn,
 };
 export function drawRating(go) {
   const root = document.getElementById('rating');
   leave = go;
   planner.open = (id) => { turn('skills'); showGoal(id); };
-  pages ||= deck({ label: 'Above the timer', list: [['log', 'book', 'Logbook'], ['skills', 'tree', 'Skill Tree']], turn, fill: (id, pane) => FILL[id](pane) });
+  pages ||= deck({ label: 'Above the timer', list: [['log', 'book', 'Logbook'], ['habits', 'table', 'Habits'], ['skills', 'tree', 'Skill Tree']], turn, fill: (id, pane) => FILL[id](pane) });
   lay(root, [backdrop('rating'), pages.tabs], pages.box);
   pages.show(tab);
 }
@@ -158,6 +159,13 @@ function drawTree(pane) {
   const { box, tools } = skillsPage();
   lay(pane, [bar(tools)], box);
   drawSkills();
+}
+function drawHabits(pane) {
+  const top = pane.querySelector('.scroll')?.scrollTop || 0;
+  const { tools, page } = habitsPage(() => drawRating(leave), (t) => { anchor = t; turn('log'); });
+  const area = h('div', { class: 'scroll boxed' }, page);
+  lay(pane, [bar(tools)], area);
+  area.scrollTop = top;
 }
 function drawLog(pane) {
   const p = period('D', anchor);
@@ -177,14 +185,14 @@ function drawLog(pane) {
   const days = byDay(app.s.ratings);
   const did = tasksByDay();
   for (const day of did.keys()) if (!days.has(day)) days.set(day, { day, start: dayTime(day), scores: new Map(), note: '', mean: null });
-  const page = dayPage(p, days, did, show, leave);
-  const more = () => { const was = area.scrollHeight - area.scrollTop; shown += PAGE; redraw(); const next = pane.querySelector('.scroll'); next.scrollTop = next.scrollHeight - was; };
-  const area = h('div', { class: 'scroll', onscroll: () => { place = area.scrollTop; } }, before(days, did, p.start, show, more), page);
+  const page = dayPage(p, days, did, show);
+  const more = () => { shown += PAGE; redraw(); };
+  const area = h('div', { class: 'scroll boxed', onscroll: () => { place = area.scrollTop; } }, page, before(days, did, p.start, show, more));
   const above = [bar(h('div', { class: 'mid' }, h('div', { class: 'stepper' }, h('button', { 'aria-label': 'Earlier', onclick: () => step(-1) }, icon('left', 13)),
     h('button', { class: 'text', title: 'Go to today', onclick: () => show(now) }, `${longDay(p.start)}${isToday ? ', Today' : ''}`), h('button', { 'aria-label': 'Later', disabled: p.end > now, onclick: () => step(1) }, icon('right', 13)))),
     !isToday && h('div', { class: 'end' }, h('button', { class: 'filter', onclick: () => show(now) }, 'Back to Today')))];
   lay(pane, above, goalsBox(), [area]);
-  area.scrollTop = top ?? page.offsetTop - PEEK;
+  area.scrollTop = top ?? 0;
   if (note) { const t = document.getElementById('day-note'); t?.focus({ preventScroll: true }); t?.setSelectionRange(...note); }
   if (tag !== undefined) [...pane.querySelectorAll('.scale')].find((s) => s.dataset.tag === tag)?.querySelector('[tabindex="0"]').focus({ preventScroll: true });
 }
