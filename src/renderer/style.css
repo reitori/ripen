@@ -806,11 +806,12 @@ html:has(body.float) { background: none; }
 .time-now.length .icon { stroke-width: 2.3; opacity: .72; }
 .time-now.length:is(:hover, :focus-visible) { transform: translateX(-50%) translateY(-5px) scale(1.12); background: rgba(var(--ink),.07); backdrop-filter: blur(7px) saturate(1.35); box-shadow: inset 0 0 0 1px rgba(var(--ink),.17), inset 0 1px 0 rgba(255,255,255,.28), 0 6px 16px rgba(0,0,0,.16); color: var(--text); }
 .time-now.length:active { transform: translateX(-50%) translateY(-3px) scale(1.07); }
-.swapped .digits { animation: swap .55s cubic-bezier(.2,.8,.3,1) both; }
+/* On #clock and not on .digits, which is a new element every second and would play it again each time. */
+.swapped #clock { animation: swap .55s cubic-bezier(.2,.8,.3,1); }
 .swapped .time-now { animation: soft .7s .1s both; }
 @keyframes swap { from { transform: scale(.82); opacity: 0; } }
 @keyframes soft { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .swapped .digits, .swapped .time-now { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .swapped #clock, .swapped .time-now { animation: none; } }
 
 /* Looking around on a crowded home screen: the clock is away and one button leads back (roam.js). */
 #home-ui { transition: opacity .3s; }
