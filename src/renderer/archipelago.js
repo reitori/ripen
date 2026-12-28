@@ -13,6 +13,7 @@ import { sceneArt, theme } from './theme.js';
 import { sessionPanel } from './panel.js';
 import { radiusFor } from './pile.js';
 import { Roam } from './roam.js';
+import { clickSpent } from './ui.js';
 import { fmtDur, monthStart, shortDate, weekStartOf } from '../shared/stats.js';
 import { random } from './painters/stone-math.js';
 
@@ -41,7 +42,7 @@ export class Archipelago {
     this.roam = new Roam(canvas, { changed: () => this.wake(), at: (e) => this.at(e), target: () => this.days.length && this.box(this.days.at(-1)), limits: () => ({ near: Math.max(1.6, 1.15 / this.scale), most: Math.max(2, 2 / this.scale) }) });
     canvas.addEventListener('pointermove', (e) => this.point(e), { signal });
     canvas.addEventListener('dblclick', (e) => { const it = this.at(e); if (it) sessionPanel(it.id, e.clientX); }, { signal });
-    canvas.addEventListener('click', (e) => { const d = !this.roam.dragged && !this.at(e) && this.dayAt(e); if (d) this.roam.show(this.box(d)); }, { signal });
+    canvas.addEventListener('click', (e) => { const d = !this.roam.dragged && !clickSpent() && !this.at(e) && this.dayAt(e); if (d) this.roam.show(this.box(d)); }, { signal });
     this.art = sceneArt();
     this.resize();
   }

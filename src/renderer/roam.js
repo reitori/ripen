@@ -28,12 +28,13 @@
 //   go(x, y, z), show(box), back()   move the view, for example to a box { x0, y0, x1, y1 } that was clicked
 //   dragged    true during the click that ends a drag, which should then do nothing
 import { app } from './state.js';
-import { h, overlayOpen, roundButton } from './ui.js';
+import { clickSpent, h, overlayOpen, roundButton } from './ui.js';
 
 const GLIDE = 520; // ms from one view to the next
 const REST = 160; // ms without a move until the view counts as still
 const AWAY = 60000; // ms without a move until it goes back by itself
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const far = ([x, y], e) => Math.hypot(e.clientX - x, e.clientY - y) >= 4; // a drag, not a click
 
 export class Roam {
   constructor(canvas, { changed, at = () => null, grabs = () => false, target = () => null, limits = () => ({ near: 2, most: 3 }) }) {
@@ -48,8 +49,8 @@ export class Roam {
     const { signal } = this.stop;
     this.home.addEventListener('wheel', (e) => this.wheel(e), { signal, passive: false });
     canvas.addEventListener('dblclick', (e) => this.twice(e), { signal });
-    canvas.addEventListener('pointerdown', (e) => { this.dragged = false; if (this.on && e.button === 0 && !this.grabs(e)) { this.drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); } }, { signal });
-    canvas.addEventListener('pointermove', (e) => this.pull(e), { signal });
+    canvas.addEventListener('pointerdown', (e) => { this.dragged = false; this.from = [e.clientX, e.clientY]; if (this.on && e.button === 0 && !this.grabs(e)) { this.drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); } }, { signal });
+    canvas.addEventListener('pointermove', (e) => { if (e.buttons && this.from && far(this.from, e)) this.dragged = true; this.pull(e); }, { signal });
     for (const end of ['pointerup', 'pointercancel']) canvas.addEventListener(end, () => { this.drag = null; }, { signal });
     window.addEventListener('keydown', (e) => this.key(e), { signal, capture: true });
     this.sync();
@@ -154,12 +155,12 @@ export class Roam {
   pull(e) {
     if (!this.drag || this.glide) return;
     const dx = this.drag[0] - e.clientX; const dy = this.drag[1] - e.clientY;
-    if (!this.dragged && Math.hypot(dx, dy) < 4) return;
-    this.dragged = true; this.drag = [e.clientX, e.clientY];
+    if (!this.dragged) return;
+    this.drag = [e.clientX, e.clientY];
     this.shift(dx, dy);
   }
   twice(e) {
-    if (this.glide || this.at(e)) return;
+    if (this.glide || this.dragged || clickSpent() || this.at(e)) return;
     const { near, most } = this.limits();
     if (this.on && this.z >= most * 0.96) { this.back(); return; }
     this.go(...this.under(e), this.on ? Math.max(this.z * 1.6, near) : near);

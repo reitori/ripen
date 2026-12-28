@@ -114,13 +114,18 @@ export function overlay(title, build, { onClose, className = '' } = {}) {
   return me;
 }
 
+let spent = false; // the last press closed a panel
+window.addEventListener('pointerdown', () => { spent = false; }, true);
+/** Whether the click that is going on has already closed a panel, and should do nothing else to the picture behind it. */
+export const clickSpent = () => spent;
+
 /** A panel that slides in over one side and is as tall as its contents. The
     rest of the window stays in use, and a press anywhere in it closes the panel. */
 export function slideIn(title, build, { side = 'right', onClose, me = {} } = {}) {
   const back = document.activeElement;
   const body = h('div', { class: 'panel-body', 'data-scroll': '' });
   const box = h('div', { class: `panel ${side}`, role: 'dialog', 'aria-label': title, tabindex: '-1' }, roundButton('close', 'Close', () => me.close(), 'small'), body);
-  const outside = (e) => { if (open.at(-1) === me && !box.contains(e.target) && !e.target.closest('#toasts')) me.close(); };
+  const outside = (e) => { if (open.at(-1) === me && !box.contains(e.target) && !e.target.closest('#toasts')) { me.close(); spent = true; } };
   me.box = box;
   me.close = () => {
     const i = open.indexOf(me);
