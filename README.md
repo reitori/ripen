@@ -15,7 +15,8 @@ month is over.
 
 - **Nine themes**, each with its own pieces, background and alarm sound. You can make your own, too.
 - **Calendar, charts and a weekly recap** of where your time went. You can see your Google Calendar
-  next to your focus sessions, or one over the other. Read only, no sign-in.
+  next to your focus sessions, or one over the other. Read only: paste a calendar's address, or sign in
+  with a key of your own that Ripen helps you make.
 - **A logbook** with big goals, a score for each day, and habits to tick off.
 - **Tasks for today and goals for the week.** Start a session right from one, and see how much time went into it. Goals for a whole semester or year come in from a file.
 - **A skill tree** to plan how you get to a big goal: add the skills it takes, connect them, and mark each one as you learn it.

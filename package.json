@@ -1,7 +1,7 @@
 {
   "name": "ripen",
   "productName": "Ripen",
-  "version": "1.12.0",
+  "version": "1.12.1",
   "description": "A quiet focus timer for the Mac that grows something for every session you finish",
   "license": "MIT",
   "private": true,
