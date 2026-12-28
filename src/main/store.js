@@ -6,7 +6,7 @@ import { isSkill } from '../shared/skills.js';
 
 export const DEFAULT_SETTINGS = {
   theme: 'regular', appearance: 'dark', rotate: false, rotation: [], weekStart: 0, hour24: false, cycle: 4, shortBreak: 5, longBreak: 20,
-  reminder: true, reminderSound: 'theme', alarmVolume: 1, mute: false, alarm: false,
+  reminder: true, reminderSound: 'theme', alarmVolume: 0.5, mute: false, alarm: false,
   monthTomatoes: true, showAbandoned: true,
   noise: 'off', noiseVolume: 0.5,
   floatingTimer: false, tagSearch: false,
