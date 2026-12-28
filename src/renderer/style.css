@@ -343,6 +343,23 @@ input[type=range]::-webkit-slider-thumb { appearance: none; width: 20px; height:
 .plan-text { white-space: pre-line; overflow-wrap: anywhere; user-select: text; }
 .plan-from { display: flex; align-items: center; gap: 7px; margin-top: 11px; }
 .plan-row { display: flex; align-items: center; gap: 10px; text-align: left; }
+/* The ways to connect, and the guide to signing in. */
+.ways { margin-top: 15px; }
+.group.ways > .row { padding: 11px 15px; }
+.ways .row small { margin-top: 3px; line-height: 1.45; }
+.step-of { color: var(--mid); font-size: 11.5px; font-weight: 700; }
+.step-name { font-size: 21px; font-weight: 800; margin: 1px 0 9px; }
+.fill-in { display: grid; grid-template-columns: auto 1fr; margin: 14px 0; padding: 4px 16px; border-radius: 18px; background: var(--card); }
+.fill-in > * { padding: 8px 0; margin: 0; line-height: 1.4; }
+.fill-in > * + dt, .fill-in > * + dt + dd { border-top: 1px solid rgba(var(--ink),.07); }
+.fill-in dt { color: var(--mid); font-weight: 600; padding-right: 20px; }
+.fill-in dd { font-weight: 750; }
+.label + .fill-in { margin-top: 6px; }
+.prose + .label { margin-top: 15px; }
+.fill-in.help { grid-template-columns: 1fr; font-size: 12px; }
+.fill-in.help dt { color: var(--text); font-weight: 750; padding: 9px 0 0; }
+.fill-in.help dd { color: var(--soft); font-weight: 500; padding: 1px 0 9px; border: 0; }
+.key-file { width: 100%; margin-top: 15px; }
 
 /* Summary */
 .scroll { position: absolute; inset: 64px 0 0; overflow-y: auto; scrollbar-width: none; }

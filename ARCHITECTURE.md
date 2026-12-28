@@ -46,10 +46,11 @@ Plain JavaScript on Electron, no build step. Start it with `npm install && npm s
 - Themes: keep animations finite. A painter or background that redraws all the time costs battery all day when Ripen is the desktop.
 
 ## Google Calendar
-- Read only, through the secret address that Google has for each calendar ("Secret address in iCal format"). So there is no sign-in, no key in this code and nothing to register with Google. `main/google.js` keeps the addresses and the last plans in `Google Calendar` in the app's data folder, in files that only this person can read. They are in no backup, not in iCloud Drive and never sent to a window.
+- Read only, and there is no key in this code. A calendar comes in through the secret address that Google has for it ("Secret address in iCal format"), or from the account the person signed in to. `main/google.js` holds both kinds in one list. The addresses, the key, Google's token and the last plans are in `Google Calendar` in the app's data folder, in files that only this person can read. They are in no backup and not in iCloud Drive, and a window never gets them back.
+- `main/google-account.js` is the sign-in. Google wants every app that reads a calendar to be registered, and reviews it before strangers may use it. Instead, each person registers their own copy in Google's [Personal mode](https://support.google.com/cloud/answer/15549945): no review, no warning, and only their own account can sign in. `renderer/connect.js` is the guide to that. If Google changes its page, only the words in this guide have to follow. The sign-in itself is Google's usual way for desktop apps: the browser, an address on this Mac that waits for the answer, and PKCE.
 - `main/feed.js` reads the file and finds the plans between two moments. The format and the repeats come from ical.js (`main/vendor`, MPL 2.0). Times are kept as the clock shows them, with their zone, and turned into moments when somebody asks.
 - `renderer/plans.js` draws the plans and the switch, and `calendar.js` holds both calendars in each day (`.lay`). `data-main` says which one is in front and `data-over` whether the other shows through. The settings are `calendarMain` and `calendarOver`.
-- Ripen asks Google only while the calendar page is on screen, at most every five minutes. A test can bring its own server with `RIPEN_CALENDAR`.
+- Ripen asks Google only while the calendar page is on screen, at most every five minutes. A test can bring its own server with `RIPEN_CALENDAR`, which then stands in for all of Google.
 
 ## The time of day above the timer
 `.time-now` sits just above `#clock` in the home page and follows 24-Hour Time. A theme that puts art right above the timer has to leave about 20 px for it, as `field-guide/theme.css` does.

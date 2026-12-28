@@ -1,7 +1,8 @@
-// Google Calendar on the calendar page: the plans, the switch between them and the focus sessions, and the sheets that connect it.
+// Google Calendar on the calendar page: the plans, the switch between them and the focus sessions, and the list of calendars.
 import { cmd, h, icon, roundButton, segmented, sheet, toast, toggle } from './ui.js';
 import { app } from './state.js';
 import { tagColor } from './theme.js';
+import { connectSheet, signInSheet } from './connect.js';
 import { TAG_COLORS } from '../shared/colors.js';
 import { addDays, fmtTime, lanes, longDate, shortDate } from '../shared/stats.js';
 
@@ -79,35 +80,8 @@ export function layerBar({ main, over }, pick, note) {
 export const noPlans = () => h('div', { class: 'no-plans glass' }, icon('calendar', 26), h('b', {}, 'See your plans here'),
   h('p', { class: 'prose' }, 'Connect Google Calendar to look over your day, next to the sessions you finished.'), h('button', { class: 'btn primary', onclick: connectSheet }, 'Connect Google Calendar'));
 
-// ---- Connecting -----------------------------------------------------------
-export function connectSheet() {
-  let address = ''; let error = ''; let busy = false;
-  sheet('Connect Google Calendar', (me) => {
-    const box = h('input', { type: 'text', autofocus: true, placeholder: 'https://calendar.google.com/calendar/ical/…/basic.ics', 'aria-label': 'Secret address', value: address, autocomplete: 'off', spellcheck: 'false', disabled: busy, oninput: () => { address = box.value; }, onkeydown: (e) => { if (e.key === 'Enter') save(); } });
-    const save = async () => {
-      if (busy) return;
-      busy = true; error = ''; me.redraw();
-      const isFirst = !connected();
-      const r = await window.ripen.cmd('addGoogle', address);
-      busy = false;
-      if (r.error) { error = r.error; me.redraw(); return; }
-      if (isFirst) await cmd('settings', { calendarMain: 'plans', calendarOver: true });
-      me.close();
-      toast('Connected. Your plans are on the calendar page.');
-    };
-    return [h('p', { class: 'prose' }, 'Google has a secret address for each of your calendars. With it, Ripen can read your plans, and never change them.'),
-      h('ol', { class: 'steps' },
-        h('li', {}, 'Open the settings of Google Calendar in your browser. ', h('button', { class: 'btn', onclick: () => cmd('openGoogle') }, 'Open')),
-        h('li', {}, 'On the left, under ', h('b', {}, 'Settings for my calendars'), ', click your calendar.'),
-        h('li', {}, 'Scroll down to ', h('b', {}, 'Secret address in iCal format'), ' and copy it.'),
-        h('li', {}, 'Paste it here.')),
-      box, error && h('p', { class: 'error', role: 'alert' }, error),
-      h('p', { class: 'empty' }, 'Whoever has this address can read the calendar, so treat it like a password. Ripen keeps it on this Mac only. Accounts from work or school may not offer one.'),
-      h('footer', {}, h('button', { class: 'btn', onclick: () => me.close() }, 'Cancel'), h('button', { class: 'btn primary', disabled: busy, onclick: save }, busy ? 'Connecting…' : 'Connect'))];
-  }, { width: 470 });
-}
-
-const read = (c) => (c.error ? c.error : c.at ? `Updated at ${fmtTime(c.at, app.s.settings.hour24)}` : 'Not read yet');
+// ---- The connected calendars ----------------------------------------------
+const read = (c) => (c.at ? `Updated at ${fmtTime(c.at, app.s.settings.hour24)}` : 'Not read yet');
 let live = null;
 /** Keep the open list of calendars up to date. */
 export function refreshGoogle() { if (live) { if (connected()) live.redraw(); else live.close(); } }
@@ -115,9 +89,12 @@ export function refreshGoogle() { if (live) { if (connected()) live.redraw(); el
 export function googleSheet() {
   if (!connected()) { connectSheet(); return; }
   live = sheet('Google Calendar', (me) => {
-    const list = app.s.google.calendars;
-    return [h('div', { class: 'group' }, list.map((c) => h('div', { class: 'row' },
-      h('button', { class: 'grow plan-row', title: 'Change its name or color, or disconnect it', onclick: () => calendarSheet(c) }, h('i', { class: 'swatch', style: { background: tagColor(c.color) } }), h('span', {}, h('b', {}, c.name), h('small', { class: c.error ? 'bad' : '' }, read(c)))),
+    const { account, calendars } = app.s.google; const out = account.trouble === 'out';
+    const bad = (c) => (out && c.account ? null : c.error); // said once, with the account
+    return [account.on && h('div', { class: 'group account' }, h('div', { class: 'row' }, h('span', { class: 'grow' }, h('b', {}, account.email || 'Google'), h('small', { class: out ? 'bad' : '' }, out ? 'Signed out by Google' : 'Signed in with Google')),
+      out && h('button', { class: 'btn primary', onclick: () => { me.close(); signInSheet(); } }, 'Sign In Again'), h('button', { class: 'btn', onclick: () => cmd('signOutGoogle') }, 'Sign Out'))),
+    h('div', { class: 'group' }, calendars.map((c) => h('div', { class: 'row' },
+      h('button', { class: 'grow plan-row', title: 'Change its name or color', onclick: () => calendarSheet(c) }, h('i', { class: 'swatch', style: { background: tagColor(c.color) } }), h('span', {}, h('b', {}, c.name), h('small', { class: bad(c) ? 'bad' : '' }, bad(c) || read(c)))),
       toggle(c.on, `Show ${c.name}`, (on) => cmd('editGoogle', { id: c.id, on }))))),
     h('p', { class: 'empty' }, 'While the calendar page is open, Ripen looks for new plans every five minutes.'),
     h('footer', {}, h('button', { class: 'btn push', onclick: () => cmd('refreshGoogle') }, 'Look Now'), h('button', { class: 'btn', onclick: () => { me.close(); connectSheet(); } }, 'Add Another'), h('button', { class: 'btn primary', autofocus: true, onclick: () => me.close() }, 'Done'))];
@@ -130,6 +107,6 @@ function calendarSheet(c) {
     const done = async (command, arg) => { await cmd(command, arg); me.close(); };
     return [h('label', { class: 'field' }, h('span', {}, 'Name'), box),
       h('div', { class: 'field' }, h('span', {}, 'Color'), h('div', { class: 'colors', role: 'radiogroup', 'aria-label': 'Color' }, TAG_COLORS.map((x, i) => h('button', { class: x === color ? 'on' : '', role: 'radio', 'aria-checked': String(x === color), 'aria-label': `Color ${i + 1}`, style: { background: tagColor(x) }, onclick: () => { color = x; me.redraw(); } })))),
-      h('footer', {}, h('button', { class: 'btn quiet bad push', onclick: () => done('removeGoogle', c.id) }, 'Disconnect'), h('button', { class: 'btn', onclick: () => me.close() }, 'Cancel'), h('button', { class: 'btn primary', onclick: () => done('editGoogle', { id: c.id, name, color }) }, 'Save'))];
+      h('footer', {}, c.account ? null : h('button', { class: 'btn quiet bad push', onclick: () => done('removeGoogle', c.id) }, 'Disconnect'), h('button', { class: 'btn', onclick: () => me.close() }, 'Cancel'), h('button', { class: 'btn primary', onclick: () => done('editGoogle', { id: c.id, name, color }) }, 'Save'))];
   });
 }

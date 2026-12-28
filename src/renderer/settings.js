@@ -164,7 +164,7 @@ function syncInfo() {
   sheet('Sync', () => lines([
     ['iCloud', 'Ripen keeps a copy of your records and tags in the Ripen folder of your iCloud Drive. Another Mac with Ripen and the same Apple Account joins in when you turn this on there.'],
     ['Calendar', 'Completed sessions are added to a calendar called Ripen in the Calendar app. Changes you make in Ripen are carried over. Changes you make in Calendar are not. macOS asks for permission the first time.'],
-    ['Google Calendar', 'Ripen reads your plans through the secret address of your calendar and shows them on the calendar page. It never changes them. The address and the plans stay on this Mac, and are not in iCloud or in a backup.'],
+    ['Google Calendar', 'Ripen reads your plans and shows them on the calendar page. It never changes them. You sign in with a key of your own that you make at Google, or paste the secret address of a calendar. The key, the addresses and the plans stay on this Mac, and are not in iCloud or in a backup.'],
   ]), { width: 460 });
 }
 function blockSheet() {
