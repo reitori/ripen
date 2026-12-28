@@ -14,7 +14,7 @@ import { Wallpaper } from './wallpaper.js';
 import { NAME as QUIET_SHORTCUT, Quiet } from './quiet.js';
 import { readSessions, writeSessions } from '../shared/csv.js';
 import { fmtClock, fmtTime } from '../shared/stats.js';
-import { dayKey, isDay, isScore, ratingId } from '../shared/ratings.js';
+import { dayKey, isDay, isScore, isWorkout, ratingId } from '../shared/ratings.js';
 import { skillPart } from '../shared/skills.js';
 import { TAG_COLORS } from '../shared/colors.js';
 import { NOISES } from '../shared/noises.js';
@@ -216,15 +216,17 @@ async function addQuietShortcut() {
 
 // ---- App blocking: bring Ripen forward when a blocked app is opened -----
 const focusing = () => engine.s.phase === 'focus' && !engine.s.pausedAt;
+/** During a workout nobody is asked whether they are on track, because a video to follow along is the point of it. */
+const training = () => focusing() && isWorkout(store.data.tags.find((t) => t.id === engine.s.tagId));
 let hears = false; let rest = 0; let asked = 0;
 /** Runs every two seconds, and at once with `moved` when macOS says that another app came to the front. Once it has said so, asking for the app is only a safety net and happens every ten seconds. */
 async function watchApps(moved = false) {
   if (moved) { hears = true; rest = 0; }
   const s = settings();
   wake();
-  const links = canLinks && (shut() || (focusing() && s.linkMode !== 'off'));
+  const links = canLinks && (shut() || (focusing() && s.linkMode !== 'off' && !training()));
+  if (!links && pages.app) { letLinksGo(); send('state', snapshot()); } // the morning is over, or the session is of another kind now
   if (!links && !(focusing() && isMac && s.blockMode !== 'off')) {
-    if (pages.app && !focusing()) { letLinksGo(); send('state', snapshot()); } // the morning is over
     rest = 0;
     return;
   }
@@ -292,9 +294,13 @@ function hush(app) {
   pages.error = error; send('state', snapshot());
 }
 /** In the morning, what was for work in a session doesn't count, and outside a session YouTube and Reddit are closed as a whole. */
-const decide = (page, s = settings()) => (shut()
-  ? judge(page, s.linkMode === 'off' ? { ...s, linkMode: 'some' } : s, new Set(), { read: readTitle, shut: !focusing() })
-  : judge(page, s, keptNow(), { read: readTitle }));
+function decide(page, s = settings()) {
+  if (!shut()) return judge(page, s, keptNow(), { read: readTitle });
+  // OPEN QUESTION: a workout during the morning block. YouTube stays open for it, and everything else is closed as always.
+  // Should the block close YouTube too (then take this line out), or should a workout switch the whole block off?
+  if (training() && /(^|\.)youtube\.com$/.test(readLink(page.url)?.host ?? '')) return null;
+  return judge(page, s.linkMode === 'off' ? { ...s, linkMode: 'some' } : s, new Set(), { read: readTitle, shut: !focusing() });
+}
 /** What an answer counts for, in words. */
 function reach(found, page) {
   if (found.key === readLink(page.url).key) return 'this page';

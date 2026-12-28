@@ -3,7 +3,7 @@
 import { h, icon, svg } from './ui.js';
 import { app, tagOf } from './state.js';
 import { dayStart, dayName, fmtHour, shortDate } from '../shared/stats.js';
-import { NEEDS, PATTERN_DAYS, fmtMean, patterns, report } from '../shared/ratings.js';
+import { NEEDS, PATTERN_DAYS, fmtMean, isWorkout, patterns, report } from '../shared/ratings.js';
 
 let kind = 'W';
 let only; // one tag, or undefined for all of them
@@ -80,7 +80,7 @@ function compare(title, says, bars, best) {
 }
 function patternCards() {
   const { sessions, ratings, tags, settings } = app.s;
-  const training = new Set(tags.filter((t) => t.id === 'workout' || /^work ?out$/i.test(t.name)).map((t) => t.id));
+  const training = new Set(tags.filter(isWorkout).map((t) => t.id));
   const found = patterns(ratings, sessions, Date.now(), (id) => training.has(id));
   const top = (bars) => bars.reduce((a, b) => (b.mean > a.mean ? b : a));
   const range = (bars) => top(bars).mean - Math.min(...bars.map((b) => b.mean));

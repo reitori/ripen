@@ -76,6 +76,9 @@ export const PATTERN_DAYS = 90; // how far back they look
 export const NEEDS = { days: 10, part: 5, hours: 3, workout: 4 }; // rated days before any of them shows, and in each bar
 const PARTS = [['Early', 5, 9], ['Morning', 9, 12], ['Afternoon', 12, 17], ['Evening', 17, 22], ['Night', 22, 5]];
 
+/** The session type that comes with Ripen, or one of the person's own with that name. */
+export const isWorkout = (tag) => tag?.id === 'workout' || /^work ?out$/i.test(tag?.name ?? '');
+
 /**
  * Three comparisons over the last 90 days. Each is null until there is enough to
  * compare, and a bar with too few days is left out. Every bar is a mean of days.
@@ -84,7 +87,7 @@ const PARTS = [['Early', 5, 9], ['Morning', 9, 12], ['Afternoon', 12, 17], ['Eve
  * - hours: the day's score by hours of finished focus.
  * - workout: the day's score with and without a workout. The workout's own rating is left out.
  */
-export function patterns(ratings, sessions, now, isWorkout = (id) => id === 'workout') {
+export function patterns(ratings, sessions, now, training = (id) => id === 'workout') {
   const until = dayStart(now);
   const from = dayStart(new Date(until).setDate(new Date(until).getDate() - PATTERN_DAYS + 1));
   const days = [...byDay(ratings).values()].filter((d) => d.mean !== null && d.start >= from && d.start <= until);
@@ -115,8 +118,8 @@ export function patterns(ratings, sessions, now, isWorkout = (id) => id === 'wor
     return { from: i * step, to: i < 4 ? (i + 1) * step : null, days: mine.length, mean: mean(mine.map((d) => d.mean)) };
   }), NEEDS.hours);
 
-  const rest = (d) => mean([...d.scores].filter(([id]) => !isWorkout(id)).map(([, n]) => n));
-  const trained = (d) => d.sessions.some((s) => isWorkout(s.tagId) && s.status === 'done');
+  const rest = (d) => mean([...d.scores].filter(([id]) => !training(id)).map(([, n]) => n));
+  const trained = (d) => d.sessions.some((s) => training(s.tagId) && s.status === 'done');
   const [w, o] = [true, false].map((yes) => list.filter((d) => trained(d) === yes).map(rest).filter((n) => n !== null));
   const workout = bars([{ with: true, days: w.length, mean: mean(w) }, { with: false, days: o.length, mean: mean(o) }], NEEDS.workout);
   return { days: days.length, workouts: w.length, time, hours, workout };

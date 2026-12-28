@@ -5,7 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { Store, isData } from '../src/main/store.js';
 import { syncDrive } from '../src/main/mac.js';
-import { byDay, dayKey, dayTime, dayToRate, fmtMean, isDay, patterns, ratingId, report, toRate } from '../src/shared/ratings.js';
+import { byDay, dayKey, dayTime, dayToRate, fmtMean, isDay, isWorkout, patterns, ratingId, report, toRate } from '../src/shared/ratings.js';
 import { period } from '../src/shared/stats.js';
 
 const at = (y, m, d, h = 12) => new Date(y, m - 1, d, h).getTime();
@@ -118,4 +118,9 @@ test('workout: its own rating is left out, and so are days with nothing else', (
 });
 test('patterns look back 90 days, today included', () => {
   const [list, sessions] = past(100, () => [[9, 'a', 60, 7]]); assert.equal(patterns(list, sessions, NOW).days, 90);
+});
+
+test('a workout is the type that comes with Ripen, or one with that name', () => {
+  for (const tag of [{ id: 'workout', name: 'Gym' }, { id: 'x', name: 'Work out' }, { id: 'x', name: 'WORKOUT' }]) assert.equal(isWorkout(tag), true);
+  for (const tag of [undefined, { id: 'work', name: 'Work' }, { id: 'x', name: 'Workout plan' }, { id: 'x' }]) assert.equal(isWorkout(tag), false);
 });
