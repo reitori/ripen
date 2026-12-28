@@ -14,7 +14,7 @@ import { evening } from './notices.js';
 import { Quiet } from './quiet.js';
 import { quietNow, schedule, startEngine } from './session.js';
 import { Store } from './store.js';
-import { driveSync, queueSync } from './sync.js';
+import { driveSync, lastSync, queueSync } from './sync.js';
 import { Wallpaper } from './wallpaper.js';
 import { watchApps } from './watch.js';
 import { cameForward, createMain, matchWallpaper, refit, see, setHotkey, setLogin, showMain, spaces, tell, tryingDesk, updateFloat, wallpaperSoon } from './windows.js';
@@ -42,14 +42,16 @@ app.on('second-instance', showMain);
 app.on('activate', showMain);
 app.on('did-become-active', cameForward);
 app.on('will-quit', () => { globalShortcut.unregisterAll(); pages.stop(); restNow(); my.wallpaper?.quit(); });
-let calmed = false;
+let ready = false; // to quit at once
 app.on('before-quit', (e) => {
   my.quitting = true;
   if (my.store?.data.tryingDesk) tryingDesk(false);
-  if (calmed || !my.quiet?.on) return;
+  if (ready || !my.engine) return;
+  ready = true;
+  const calendar = lastSync();
+  if (!calendar && !my.quiet.active) return;
   e.preventDefault(); // turn Do Not Disturb off first
-  calmed = true;
-  Promise.race([my.quiet.want(false), new Promise((done) => { setTimeout(done, 5000); })]).then(() => app.quit());
+  Promise.race([Promise.all([my.quiet.want(false), calendar]), new Promise((done) => { setTimeout(done, 5000); })]).then(() => app.quit());
 });
 app.on('window-all-closed', () => { if (!isMac) app.quit(); });
 app.whenReady().then(() => {
@@ -74,6 +76,8 @@ app.whenReady().then(() => {
   systemPreferences.subscribeWorkspaceNotification?.('NSWorkspaceDidActivateApplicationNotification', () => { if (my.desk) spaces.other(); watchApps(true); });
   setInterval(driveSync, 5 * 60000);
   powerMonitor.on('resume', () => { my.engine.tick(); schedule(); rotate(); evening(); share(); });
+  // Whoever waits while the Mac shuts down stops it from doing so. Do Not Disturb then goes off at the next start.
+  powerMonitor.on('shutdown', () => { ready = true; lastSync(); my.quiet.want(false); });
   powerMonitor.on('suspend', () => gone(true));
   powerMonitor.on('resume', () => gone(false));
   powerMonitor.on('lock-screen', () => { gone(true); see(false); });

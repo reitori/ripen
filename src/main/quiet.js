@@ -28,6 +28,9 @@ export class Quiet {
     return !!this.kind;
   }
 
+  /** Whether it is on, or about to be. */
+  get active() { return this.wanted || !!this.on; }
+
   async ask(word) {
     if (this.kind !== 'by hand') return (await this.call(['run', this.kind], `${word}\n`)).trim();
     if (word !== 'status') await this.call(['run', BY_HAND[word === 'on' ? 0 : 1]]);
