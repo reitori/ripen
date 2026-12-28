@@ -418,7 +418,7 @@ function keys(e) {
   const stop = () => { e.preventDefault(); e.stopPropagation(); };
   if (editing) {
     const { id } = editing;
-    if (e.key === 'Escape') { stop(); endEdit(false); } else if (e.key === 'Enter' || e.key === 'Tab') { stop(); endEdit(); if (!t.has(id)) return; if (e.key === 'Tab') add({ over: id }); else select({ id }); }
+    if (e.key === 'Escape') { stop(); endEdit(false); if (t.has(id)) select({ id }); } else if (e.key === 'Enter' || e.key === 'Tab') { stop(); endEdit(); if (!t.has(id)) return; if (e.key === 'Tab') add({ over: id }); else select({ id }); }
     return;
   }
   const own = e.target.closest?.('.skill')?.dataset.id;
