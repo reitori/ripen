@@ -1,0 +1,56 @@
+// What the parts of the main process share: the saved data, the timer, the windows, and the state that the windows draw.
+// Nothing in here needs Electron, so the commands on the data can be tested without it.
+import { EventEmitter } from 'node:events';
+import { isWorkout } from '../shared/ratings.js';
+
+export const isMac = process.platform === 'darwin';
+export const canQuiet = isMac || !!process.env.RIPEN_SHORTCUTS;
+export const canLinks = isMac || !!process.env.RIPEN_TOOLS;
+export const canWallpaper = canLinks;
+
+/** `main.js` puts the first five in at the start, and `windows.js` looks after the rest. */
+export const my = {
+  store: null, engine: null, google: null, quiet: null, wallpaper: null,
+  win: null, floatWin: null,
+  desk: false, raised: 0, // whether the window is the desktop, and since when that is in front for now
+  covered: false, // on a Mac: whether nobody can see any of the window
+  quitting: false,
+};
+
+/**
+ * What happened, for whoever wants to know:
+ * - `changed` with { data }, after a change was saved and shown. `data` says that it is one for the other Macs too.
+ * - `tick`, on each second while the clock runs.
+ * - `desk`, when Ripen has become the desktop or a window again.
+ * - `unsaved` with the error, when the data could not be saved.
+ */
+export const bus = new EventEmitter();
+
+export const settings = () => my.store.data.settings;
+export const liveTags = () => my.store.data.tags.filter((t) => !t.deleted);
+export const tagName = (id) => my.store.data.tags.find((t) => t.id === id)?.name || 'Focus';
+export const focusing = () => my.engine.s.phase === 'focus' && !my.engine.s.pausedAt;
+/** During a workout nobody is asked whether they are on track, because a video to follow along is the point of it. */
+export const training = () => focusing() && isWorkout(my.store.data.tags.find((t) => t.id === my.engine.s.tagId));
+
+// ---- State shared with the windows -------------------------------------
+const parts = [];
+/** Add to the state that the windows get. Each part of the app gives its own piece of it. */
+export function inState(part) { parts.push(part); }
+export const snapshot = () => Object.assign({}, ...parts.map((part) => part()));
+export function send(channel, payload) {
+  for (const w of [my.win, my.floatWin]) if (w && !w.isDestroyed()) w.webContents.send(channel, payload);
+}
+export const share = () => send('state', snapshot());
+
+/** Save, and show what is new. */
+let saveFailed = false;
+export function changed({ data = false } = {}) {
+  my.store.data.engine = my.engine.s;
+  try { my.store.save(); saveFailed = false; } catch (e) {
+    if (!saveFailed) bus.emit('unsaved', e);
+    saveFailed = true;
+  }
+  share();
+  bus.emit('changed', { data });
+}

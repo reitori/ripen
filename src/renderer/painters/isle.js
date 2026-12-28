@@ -2,7 +2,7 @@
 // the coast is closed and the land is hand-colored. Given up: the coast stops
 // where the session stopped, and the rest was never charted. While you focus,
 // the island lies around the clock and a ship sails along the coast it draws.
-import { chartOf, coastOf, landOf, placesOf, riversOf, turnOf, SPAN } from './isle-shape.js';
+import { chartOf, coastOf, landOf, placesOf, riversOf, SPAN } from './isle-shape.js';
 import { DRAW, river } from './isle-ink.js';
 import { ISLES } from './isles.js';
 import { sceneArt } from '../theme.js';

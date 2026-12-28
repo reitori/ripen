@@ -128,7 +128,7 @@ export class Store {
   }
 
   /** Put a record into one of the lists. With `first`, what a new one starts with, the rest of an old one stays. Without it, the record takes its place. */
-  put(name, r, now, first) {
+  put(name, r, now = Date.now(), first = null) {
     const list = this.data[name];
     const i = list.findIndex((x) => x.id === r.id);
     const old = list[i];
@@ -138,7 +138,7 @@ export class Store {
   }
 
   /** Leave a mark, so another Mac or an older copy cannot bring it back. Returns what was there. */
-  drop(name, id, now) {
+  drop(name, id, now = Date.now()) {
     const i = this.data[name].findIndex((x) => x.id === id && !x.deleted);
     if (i < 0) return null;
     const old = this.data[name][i];
