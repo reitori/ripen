@@ -3,7 +3,12 @@ import { fmtClock, fmtTime } from '../shared/stats.js';
 
 /** The rounded clock. Every digit gets the same width, so nothing jitters. */
 export function digits({ sec, plus }, extra = '') {
-  return row(`${plus ? '+' : ''}${fmtClock(sec)}`, extra, { role: 'timer' });
+  const text = fmtClock(sec);
+  const el = row(text, `${extra}${text.length > 5 ? ' long' : ''}${plus ? ' over' : ''}`, { role: 'timer' }); // long from 100 minutes on
+  // The plus of extra time is small and in the font of the buttons, because some clock fonts have a huge one. Together they take up
+  // no more room than the clock does without it, so nothing that a theme draws around the clock is touched.
+  if (plus) { el.setAttribute('aria-label', `+${text}`); el.prepend(h('span', { class: 'plus', 'aria-hidden': 'true' }, '+')); }
+  return el;
 }
 /** The time of day in the same large digits, with a small AM or PM beside them. */
 export function bigTime(t, h24) {
@@ -12,5 +17,5 @@ export function bigTime(t, h24) {
 }
 function row(text, extra, more) {
   return h('div', { class: `digits ${extra}`, 'aria-label': text, ...more },
-    [...text].map((ch) => h('span', { class: ch === ':' ? 'colon' : ch === '+' ? 'plus' : '', 'aria-hidden': 'true' }, ch)));
+    [...text].map((ch) => h('span', { class: ch === ':' ? 'colon' : '', 'aria-hidden': 'true' }, ch)));
 }
