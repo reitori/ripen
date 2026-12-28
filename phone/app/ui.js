@@ -41,15 +41,17 @@ export function filler(ul) {
 }
 
 let shown = null;
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** A sheet from the lower edge. `fill(close)` gives what is in it. Returns a function that fills it again. */
 export function sheet(title, fill) {
   shown?.();
-  const box = h('dialog', { class: 'sheet', 'aria-label': title });
+  const box = h('dialog', { class: 'sheet', 'aria-label': title, tabindex: '-1' });
+  const slide = (...transform) => still() || box.firstChild.animate({ transform }, { duration: 240, easing: 'cubic-bezier(.22, .8, .25, 1)', fill: 'forwards' });
   const close = () => {
     if (shown === close) shown = null;
-    box.classList.remove('up');
+    box.classList.remove('up'); slide('none', 'translateY(100%)');
     const gone = () => { box.close(); box.remove(); visualViewport?.removeEventListener('resize', keys); };
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) gone(); else setTimeout(gone, 240);
+    if (still()) gone(); else setTimeout(gone, 240);
   };
   const draw = () => box.replaceChildren(h('div', { class: 'inside' }, h('header', {}, h('h2', {}, title), h('button', { class: 'round', 'aria-label': 'Close', onclick: close }, icon('close', 18))), fill(close)));
   box.addEventListener('click', (e) => { if (e.target === box) close(); });
@@ -57,9 +59,12 @@ export function sheet(title, fill) {
   // The keyboard covers the lower edge, so the sheet moves up with it.
   const keys = () => box.style.setProperty('--keys', `${Math.max(0, Math.round(innerHeight - visualViewport.height - visualViewport.offsetTop))}px`);
   visualViewport?.addEventListener('resize', keys);
-  draw(); document.body.append(box); box.showModal(); shown = close;
-  requestAnimationFrame(() => box.classList.add('up'));
-  return () => { if (box.isConnected) draw(); };
+  // `showModal` focuses the first button it finds and scrolls to it. The sheet is still below the screen then, so an
+  // iPhone showed it too high up and let it sink. So it opens empty, and the focus is set without scrolling, before it slides.
+  document.body.append(box); box.showModal(); shown = close; draw();
+  (box.querySelector('[autofocus]') || box).focus({ preventScroll: true });
+  slide('translateY(100%)', 'none'); requestAnimationFrame(() => { if (shown === close) box.classList.add('up'); });
+  return () => { if (shown === close) draw(); };
 }
 export const confirm = (title, text, yes, run, no = 'Keep Going') => sheet(title, (close) => [
   h('p', {}, text),
