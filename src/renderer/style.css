@@ -398,7 +398,7 @@ div.qr { display: grid; place-items: center; background: none; box-shadow: inset
 .find small span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .find .dot { width: 7px; height: 7px; }
 .chart { position: relative; height: 164px; margin: 16px 0 0; }
-.chart .plot { position: absolute; inset: 6px 0 22px; }
+.chart .bar-area { position: absolute; inset: 6px 0 22px; }
 .tickline { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(var(--ink),.12); }
 .tickline span { position: absolute; right: 0; top: 2px; font-size: 8.5px; color: var(--dim); font-weight: 700; }
 .tickline.avg { border-color: var(--average); z-index: 1; }
@@ -459,7 +459,7 @@ div.qr { display: grid; place-items: center; background: none; box-shadow: inset
 .card.table { width: auto; border: 0; margin: 0; padding: 12px 18px; }
 
 /* Two big tabs lead the pages above and below the timer. */
-.tabs { flex: none; position: relative; z-index: 3; -webkit-app-region: no-drag; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 14px 0; }
+.tabs { flex: none; position: relative; z-index: 3; -webkit-app-region: no-drag; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 14px 14px 0; }
 .tabs button { height: 54px; border-radius: 20px; display: flex; align-items: center; justify-content: center; gap: 9px; background: var(--control); color: var(--mid); font-size: 16px; font-weight: 800; }
 .tabs button:hover { background: var(--control-hover); color: var(--text); }
 .tabs .on, .tabs .on:hover { background: var(--control-on); color: var(--text); box-shadow: inset 0 0 0 1.5px rgba(var(--ink),.22); }
@@ -592,30 +592,30 @@ div.qr { display: grid; place-items: center; background: none; box-shadow: inset
 /* Habits: ticked off in the logbook, and looked back on in the Ratings tab. */
 .habit-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: -6px; }
 .habit-row > b { margin: 0 5px 0 7px; font-size: 12.5px; font-weight: 800; }
-.habit-row > .empty { padding: 0; font-size: 12.5px; }
 .habit, .habit-add { position: relative; display: flex; align-items: center; height: 36px; max-width: 100%; border-radius: 18px; background: var(--card); font-size: 12.5px; font-weight: 700; }
 .habit:hover, .habit-add:hover { background: var(--card-hover); }
-.habit .line { display: flex; align-items: center; gap: 8px; height: 100%; min-width: 0; padding: 0 14px 0 8px; border-radius: inherit; }
+.habit { gap: 8px; min-width: 0; padding: 0 14px 0 8px; }
 .habit i { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--dim); color: transparent; }
-.habit .line:hover i { box-shadow: inset 0 0 0 2px var(--c); }
+.habit:hover i { box-shadow: inset 0 0 0 2px var(--c); }
 .habit.kept { background: color-mix(in srgb, var(--c) 32%, var(--card)); }
-.habit.kept i, .habit.kept .line:hover i { background: var(--c); color: var(--block-text); box-shadow: none; }
+.habit.kept i, .habit.kept:hover i { background: var(--c); color: var(--block-text); box-shadow: none; }
 .habit span { max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .habit small { flex: none; color: var(--mid); font-size: 11px; font-weight: 700; }
 .habit.kept small { color: var(--soft); }
-.habit .change { position: absolute; right: 5px; background: var(--control-on); color: var(--text); border-radius: 50%; }
 .habit-add { gap: 7px; padding: 0 12px; color: var(--mid); }
 .habit-add:hover { color: var(--text); }
 .habit-see { margin-left: auto; height: 32px; padding: 0 10px; border-radius: 16px; color: var(--mid); font-size: 12px; font-weight: 700; }
 .habit-see:hover { background: rgba(var(--ink),.08); color: var(--text); }
 .change { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 9px; color: var(--mid); opacity: 0; }
 .change:hover { color: var(--text); background: rgba(var(--ink),.1); }
-.habit:hover .change, .habits .card:hover > .habit-top .change, .habit-line:hover .change, .change:focus-visible { opacity: 1; }
+.habits .card:hover > .habit-top .change, .ledger-row:hover .change, .change:focus-visible { opacity: 1; }
 .habit-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .habit-top b { font-weight: 800; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .habit-top .change { margin-right: -32px; background: var(--card); }
-.habits .card:hover > .habit-top .change, .habit-line:hover .change, .habit-top .change:focus-visible { margin-right: -6px; }
-.rate .habits { grid-column: 1 / -1; scroll-margin-top: 12px; }
+.habits .card:hover > .habit-top .change, .ledger-row:hover .change, .habit-top .change:focus-visible { margin-right: -6px; }
+.habits { padding: 14px 0 40px; }
+.habits > h3 { margin: 0 7px 8px; }
+.habits > .habit-head { margin: 24px 0 8px; }
 .habit-head { display: flex; align-items: center; gap: 9px; }
 .habit-head h3, .habit-head h3:first-child { margin: 0 auto 0 7px; }
 .habit-head .segmented { height: 28px; }
@@ -623,6 +623,7 @@ div.qr { display: grid; place-items: center; background: none; box-shadow: inset
 .habits strong { flex: none; margin-left: auto; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .habits strong small { margin-left: 4px; color: var(--mid); font-size: 11px; font-weight: 700; }
 .habits .three { align-items: start; margin-top: 0; }
+.habits .three .card { margin: 0; }
 .three p.runs { color: var(--mid); font-size: 11.5px; font-weight: 650; margin: 2px 0 11px; min-height: 0; }
 .month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 3px; margin: 0 -6px; }
 .month > small { text-align: center; color: var(--dim); font-size: 10px; font-weight: 700; padding-bottom: 3px; }
@@ -649,15 +650,33 @@ div.qr { display: grid; place-items: center; background: none; box-shadow: inset
 .year .kept { background: var(--c); }
 .year .off { background: rgba(var(--ink),.045); }
 .year .none { background: none; }
-.habit-week { padding-block: 13px; }
-.habit-week .habit-line { display: grid; grid-template-columns: minmax(130px, 1fr) repeat(7, minmax(34px, 62px)) 62px; align-items: center; min-height: 44px; }
-.habit-week .habit-line + .habit-line + .habit-line { border-top: 1px solid rgba(var(--ink),.08); }
-.habit-week .head { min-height: 22px; }
-.habit-week .head small { text-align: center; color: var(--dim); font-size: 10.5px; font-weight: 700; }
-.habit-week .head .now { color: var(--text); }
-.habit-week .habit-top > span { min-width: 0; display: grid; }
-.habit-week .habit-top small { color: var(--mid); font-size: 11px; font-weight: 650; }
-.habit-week strong { justify-self: end; }
+.habits > .card > .habit-add { margin: 12px 0 0 -4px; background: none; }
+/* The month as a spreadsheet: names on the left, a square for each day, the count at the end. */
+.ledger { --side: clamp(130px, 21%, 230px); --edge: rgba(var(--ink),.12); font-variant-numeric: tabular-nums; }
+.ledger-row { display: grid; grid-template-columns: var(--side) repeat(var(--n), minmax(0, 1fr)) var(--count, 66px); align-items: stretch; min-height: 34px; border-bottom: 1px solid var(--edge); }
+.ledger-row > .habit-top { padding-right: 10px; font-size: 12.5px; }
+.ledger-row > strong { align-self: center; padding-left: 8px; text-align: right; }
+.habits .ledger-row > strong { font-size: 15px; }
+.ledger .head { min-height: 38px; }
+.ledger .head > * { align-self: end; padding-bottom: 6px; color: var(--mid); font-size: 10.5px; font-weight: 700; text-align: center; }
+.ledger .head > :last-child { text-align: right; }
+.ledger .head i { display: block; color: var(--dim); font-size: 9px; font-style: normal; }
+.ledger .head .now, .ledger .head .now i { color: var(--accent); }
+.cell { position: relative; padding: 2px; border-left: 1px solid var(--edge); color: transparent; }
+.cell.monday { border-left-color: rgba(var(--ink),.34); }
+.cell:nth-last-child(2) { border-right: 1px solid var(--edge); }
+.cell.today { background: rgba(var(--ink),.08); }
+.cell span { display: grid; place-items: center; height: 100%; border-radius: 5px; }
+.cell:hover:not(:disabled) span { background: rgba(var(--ink),.14); color: var(--mid); }
+.cell.kept span, .cell.kept:hover:not(:disabled) span { background: var(--c); color: var(--block-text); }
+.cell.kept:hover:not(:disabled) span { filter: brightness(1.12); }
+.cell:disabled { opacity: 1; }
+.cell.tally span, .cell.tally:hover:not(:disabled) span { background: color-mix(in srgb, var(--c) calc(var(--part) * .75), transparent); color: var(--text); font-size: 12px; font-weight: 700; }
+.cell.tally:hover:not(:disabled) span { box-shadow: inset 0 0 0 1.5px var(--c); }
+.habits-new { display: grid; justify-items: center; gap: 9px; padding: 26px 0 30px; text-align: center; }
+.habits-new h2 { font-size: 21px; font-weight: 800; }
+.habits-new .btn { margin-top: 9px; }
+.habits .example { opacity: .62; }
 @media (max-width: 860px) { .rate { grid-template-columns: minmax(0, 1fr); } }
 
 /* Settings */
@@ -862,6 +881,17 @@ body:has(.panel.tasks:not(.leaving)) .edge.sw { visibility: hidden; }
 .pane .scroll { position: relative; inset: auto; flex: 1; min-height: 0; }
 #rating .tabs { margin-top: 32px; } /* below the window's buttons */
 #rating .bar { height: 41px; padding-top: 8px; }
+/* The box with the days is as wide as the goals, and its scroller stands right beside it. Everything around it belongs to the swipe back to the timer. */
+.pane .boxed { width: calc(min(1080px, 100% - 28px) + 14px); margin-left: calc((100% - min(1080px, 100% - 28px)) / 2); scrollbar-width: auto; scrollbar-gutter: stable; }
+.boxed :is(.log, .rate) { width: auto; }
+.boxed .rate { margin-bottom: 0; }
+.boxed .log { margin: 24px 0 40px; }
+.boxed .log .wide { margin-top: 14px; }
+.boxed::-webkit-scrollbar { width: 14px; }
+.boxed::-webkit-scrollbar-track, .boxed::-webkit-scrollbar-thumb { border: solid transparent; border-width: 0 3px 0 4px; border-radius: 8px; background: rgba(var(--ink),.08) content-box; }
+.boxed::-webkit-scrollbar-track { margin: 16px 0 12px; }
+.boxed::-webkit-scrollbar-thumb { background-color: rgba(var(--ink),.34); min-height: 44px; }
+.boxed::-webkit-scrollbar-thumb:hover { background-color: rgba(var(--ink),.5); }
 @media (max-height: 700px) { .tabs button { height: 44px; border-radius: 17px; font-size: 15px; } }
 .goals { position: relative; z-index: 2; flex: none; width: min(1080px, 100% - 28px); margin: 12px auto 12px; padding: 15px 18px 13px; background: color-mix(in srgb, var(--accent-deep) 40%, var(--sheet)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent-deep) 75%, var(--text) 25%), 0 10px 30px rgba(0,0,0,.16); }
 [data-mode=light] .goals { background: color-mix(in srgb, var(--accent-deep) 17%, var(--sheet)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent-deep) 60%, transparent), 0 8px 24px rgba(0,0,0,.1); }

@@ -1,7 +1,7 @@
-// Two big tabs and the pages below them, side by side. The logbook and the skill
-// tree lie next to each other this way, and so do the two halves of the summary.
+// Big tabs and the pages below them, side by side. The logbook, the habits and the
+// skill tree lie next to each other this way, and so do the two halves of the summary.
 //
-// Only the page that is shown has anything in it. The other one is filled when a
+// Only the page that is shown has anything in it. Another one is filled when a
 // swipe begins to bring it in, and emptied again once it is out of sight.
 //
 // `list` holds [id, icon, text] for each tab, from left to right. `fill(id, pane)`
@@ -38,7 +38,7 @@ export function deck({ label, list, fill, turn }) {
     });
     if (still) { sweep(); box.getBoundingClientRect(); box.classList.remove('still'); }
   }
-  /** Both pages go to where they belong. */
+  /** Every page goes to where it belongs. */
   function release() {
     clearTimeout(resting); next = null;
     for (const p of panes) { p.classList.remove('held'); p.style.transform = ''; }

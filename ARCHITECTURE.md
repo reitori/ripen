@@ -15,13 +15,13 @@ Plain JavaScript on Electron, no build step. Start it with `npm install && npm s
 
 ## Daily ratings
 - `store.data.ratings` holds two kinds of record, merged by id like sessions and tags (backup, iCloud Drive): a score for a tag on a day, `{ id: '2026-12-25|deep-work', day, tagId, score }`, and a day's note, `{ id: '2026-12-25', day, note }`. The day is local time, written out, so a rating stays on its day when the Mac changes time zone.
-- The page above the timer (`rating.js`) is the logbook: the day on show at its lower end, earlier days above it. The averages, line plots and patterns are the Ratings tab of the summary (`report.js`). `plot.js` draws the line plots, in the manner of matplotlib. It knows nothing about ratings, so other rows of numbers can use it.
+- The page above the timer (`rating.js`) is the logbook: the day on show first, earlier days below it, the newest first. They scroll in a box of their own (`.boxed`), and `atEnd(over)` in `app.js` lets a swipe anywhere beside that box lead home. The averages, line plots and patterns are the Ratings tab of the summary (`report.js`). `plot.js` draws the line plots, in the manner of matplotlib. It knows nothing about ratings, so other rows of numbers can use it.
 - `src/shared/ratings.js` does the sums. A day is the mean of its ratings. A week, a month and a year are each the mean of their days, never of weeks or months, and days without a rating are left out.
 
 ## Habits
 - `store.data.habits` holds two kinds of record, like the ratings: a habit, `{ id, name, color, created }`, and a day on which it was kept, `{ id: '2026-12-25|<habit>', day, habit }`. Deleting a habit leaves its days in the list, so Undo brings them back.
 - `src/shared/habits.js` counts. An open today is never a missed day. The lines are always in days a week, from 0 to 7.
-- `src/renderer/habits.js` draws the row above the ratings in the logbook (`habitRow`) and the Habits part of the Ratings tab (`habitReport`), as a calendar or as lines (the setting `habitView`).
+- `src/renderer/habits.js` draws the Habits page above the timer (`habitsPage`): a table with a row for each habit and a column for each day, or for each month of a year, and below it a calendar or lines (the setting `habitView`). It also draws the row to tick off a day in the logbook (`habitRow`), which is only there once there is a habit.
 
 ## The skill tree
 - `skills.js` is the second page above the timer. `rating.js` holds both and the switch between them (`tab`), so for `app.js` they are one page, `rating`. A swipe to the left scrolls the tree first and leads to the logbook only from the tree's left edge (`skillsAtLeft`).
