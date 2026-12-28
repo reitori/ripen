@@ -451,10 +451,12 @@ function raise() {
   inFront(win);
   const state = () => ({ placed: report.placed, covered, focused: win.isFocused(), active: app.isActive?.() });
   const first = state();
+  // If it isn't where the person is, they are in the full screen of another app. As an ordinary window it makes macOS leave that.
+  setTimeout(() => { if (raised === since && win && !win.isDestroyed() && look()?.shown === false) { inFront(win, { leave: true }); app.focus({ steal: true }); } }, 220);
   setTimeout(() => {
     if (raised !== since || !win || win.isDestroyed()) return;
     const then = state();
-    if (covered) { win.hide(); inFront(win); } // shown anew, it comes to where the person is
+    if (covered) { win.hide(); inFront(win, { leave: !look()?.shown }); } // shown anew, it comes to where the person is
     if (covered || !win.isFocused()) app.focus({ steal: true });
     setTimeout(() => { if (win && !win.isDestroyed()) tell({ forward: [first, then, { ...state(), stillUp: raised === since }] }); }, 700);
   }, 450);
