@@ -3,6 +3,8 @@
     python3 alarm-sounds.py <folder with the originals> <folder to write to>
 
 It only trims, layers, fades, retunes and sets the loudness. Needs ffmpeg and numpy.
+Ripen plays each file once, and an alarm has to sound like once too: one stroke, one call
+or one short phrase, without a second round after a pause.
 """
 import re, subprocess, sys
 from pathlib import Path
@@ -73,22 +75,18 @@ def save(name, x, loud=-15.0, peak=-1.5):
     print(f'{name}: {len(x) / SR:.1f} s, loudest moment {m} LUFS, {s} on laptop speakers, peak {p} dB, {f.stat().st_size // 1024} KB')
 
 
-# Regular: a counter bell, tapped twice, like a kitchen calling "order up".
-bell = load('149270.wav')
-save('regular', lay(4.2, (0, 0.8, cut(bell, None, 4, fade_out=2)), (0.34, 1, cut(bell, None, 3.8, fade_out=2))))
+# Regular: a counter bell, tapped once, like a kitchen calling "order up".
+save('regular', cut(load('149270.wav'), None, 3.8, fade_out=2))
 
 # Zen: one soft stroke on a large gong, left to ring.
-save('zen', cut(load('gong_mf.wav'), None, 15, fade_in=0.012, fade_out=7), loud=-13.5)
+save('zen', cut(load('gong_mf.wav'), None, 9, fade_in=0.012, fade_out=6), loud=-13.5)
 
 # Agate: a struck crystal glass, then the same glass retuned as three smaller ones.
 notes = [(0, 1, -0.3, 0.9), (0.26, 5 / 4, 0.25, 0.75), (0.52, 3 / 2, -0.1, 0.7), (0.9, 2, 0.35, 0.6)]
 save('agate', lay(6.5, *[(at, g, pan(cut(load('206150.wav', t), None, 5.5 / t, fade_out=2.5 / t), p)) for at, t, p, g in notes]))
 
-# Field Guide: three calls of one blackbird, with the pauses a bird leaves.
-calls = [('189542.wav', 0, 2.2, 0), ('189543.wav', 0, 2.0, 2.9), ('189551.wav', 0, 1.75, 5.6)]
-parts = [cut(load(n), a, l, fade_in=0.01, fade_out=0.09) for n, a, l, _ in calls]
-parts = [(at, 10 ** (-(measure(x)[0] + 15) / 20), x) for x, (_, _, _, at) in zip(parts, calls)]
-save('mushroom', air(lay(7.5, *parts), 1.1, 0.16))
+# Field Guide: one call of a blackbird.
+save('mushroom', air(cut(load('189542.wav'), 0, 2.2, fade_in=0.01, fade_out=0.09), 1.1, 0.16))
 
 # Kintsugi: three pieces of a tea bowl click into place, each a little higher, then the whole bowl rings.
 # The clicks are retuned to go with the ring (778 Hz): D, G and B above it.
@@ -97,12 +95,11 @@ parts = []
 for name, tune, at, side, gain in pieces:
     x = cut(load(name, tune), None, 0.6, fade_in=0.002, fade_out=0.25)
     parts.append((at, gain * 0.32 / abs(x).max(), pan(x, side)))
-ring = cut(load('417117.wav'), None, 9, fade_in=0.004, fade_out=4.5)
-save('kintsugi', air(lay(10.6, *parts, (1.5, 1, ring)), 0.9, 0.12))
+ring = cut(load('417117.wav'), None, 6.5, fade_in=0.004, fade_out=4.5)
+save('kintsugi', air(lay(8, *parts, (1.5, 1, ring)), 0.9, 0.12))
 
-# Old Maps: four bells, struck in pairs, on a ship's bell retuned a little deeper.
-one = lambda gain, tune: gain * cut(load('353233.wav', tune), None, 5, fade_out=3)
-save('old-maps', air(lay(6.4, (0, 1, one(0.86, 0.8)), (0.42, 1, one(1, 0.801)), (1.62, 1, one(0.84, 0.8)), (2.04, 1, one(0.96, 0.799))), 1.3, 0.16))
+# Old Maps: one stroke on a ship's bell, retuned a little deeper.
+save('old-maps', air(cut(load('353233.wav', 0.8), None, 5, fade_out=3), 1.3, 0.16))
 
 # Night Sky: one glockenspiel bar, struck once and retuned as five, like stars coming out, with bar chimes far behind.
 def star(ratio, length, fade): return cut(load('373364.wav', ratio), None, length, fade_out=fade)
@@ -114,22 +111,21 @@ night = lay(7, (0, 1.0, pan(star(LOW, 5, 3), -0.35)), (0.42, 0.9, pan(star(C, 5,
 night = air(night, 1.6, 0.35)[:int(7.4 * SR)]
 save('night-sky', cut(night, 0, 7.4, fade_out=1.6))
 
-# Tea: a china cup rings, tea is poured into a cup until it is full, and two cups ring to say it is ready.
+# Tea: a cup is filled, and two china cups touch to say that it is ready.
 def ding(at, tune, length):
     return cut(load('325252.wav', tune), at / tune, length, fade_out=length * 0.6)
 def quiet(x, loud):
     return x * 10 ** ((loud - measure(x)[0]) / 20)
-pour = cut(load('347385.wav'), 5.08, 3.7, fade_in=0.1, fade_out=0.35)
+pour = cut(load('347385.wav'), 7.1, 1.7, fade_in=0.25, fade_out=0.3)
 low = np.fft.rfft(pour, axis=0); f = np.fft.rfftfreq(len(pour), 1 / SR)
 pour = np.fft.irfft(low * (1 / (1 + (130 / np.maximum(f, 1)) ** 6))[:, None], len(pour), axis=0)  # takes out the rumble of the table
-one, two = quiet(ding(1.36, 1, 2.4), -15), quiet(ding(6.22, 4 / 3, 1.75), -16)
-save('tea', air(lay(7.4,
-    (0, 0.9, pan(one, -0.25)),
-    (0.45, 1, quiet(pour, -19.5)),
-    (4.45, 0.8, pan(one, -0.25)),
-    (4.73, 0.9, pan(two, 0.3)),
-    (5.1, 1, pan(one, -0.25))), 0.5, 0.05))
+save('tea', air(lay(4.3,
+    (0, 1, quiet(pour, -19.5)),
+    (1.6, 0.9, pan(quiet(ding(6.22, 4 / 3, 1.75), -16), 0.3)),
+    (1.85, 1, pan(quiet(ding(1.36, 1, 2.4), -15), -0.25))), 0.5, 0.05))
 
+# OPEN QUESTION: Slow Horns is left with its two calls ("womp, womp"). For a single call,
+# keep only the second one: (0, 4.4, drum), (0.03, 1.05, womp(fuller, 0.3, 0.35, 2.2, 90, 560)) in `web` below.
 # Web: two slow calls of low horns over a soft drum. Each call opens and closes like a mouth, "womp", and the second is fuller.
 def low(x, hz, order=2):
     """Lets everything above hz fade out."""

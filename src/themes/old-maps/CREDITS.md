@@ -16,7 +16,7 @@ All of these are out of copyright. Each was cut out of its print and given a thi
 IM Fell English and IM Fell DW Pica by Igino Marini, and Libre Caslon Text by The Libre Caslon Text Project Authors. All three are under the SIL Open Font License 1.1, see LICENSE-fonts.txt.
 
 ## Sound
-A ship's bell, four strokes in two pairs: "Ship Bell Single Ring" by Sojan, Freesound 353233, Creative Commons Zero (CC0). Downloaded as it appears in FSD50K, https://huggingface.co/datasets/Fhrozen/FSD50k.
+One stroke on a ship's bell: "Ship Bell Single Ring" by Sojan, Freesound 353233, Creative Commons Zero (CC0). Downloaded as it appears in FSD50K, https://huggingface.co/datasets/Fhrozen/FSD50k.
 
 ## Facts
 Read on December 26, 2026. The texts are written for Ripen.
