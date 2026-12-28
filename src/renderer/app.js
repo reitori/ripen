@@ -2,6 +2,7 @@ import { cmd, closeTop, overlayOpen, toast } from './ui.js';
 import { app, elapsedMs } from './state.js';
 import { clearLive, drawHome, preview, primaryAction, refreshChooser, saveDraft, tickHome } from './home.js';
 import { drawCalendar, openCalendar } from './calendar.js';
+import { refreshGoogle } from './plans.js';
 import { closeDetail, drawSummary, inDetail, openSummary, summaryTabs } from './summary.js';
 import { atEnd, drawRating, openRating, pickTab, ratingTabs, saveRating, scrollRating } from './rating.js';
 import { askQuiet, drawSettings, openSettings } from './settings.js';
@@ -93,6 +94,7 @@ function drawAll() {
   refreshChooser();
   refreshPanel();
   refreshTasks();
+  refreshGoogle();
   scene.sync();
   drawPlates();
 }

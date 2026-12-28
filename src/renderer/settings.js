@@ -7,6 +7,7 @@ import { themeSheet } from './theme-picker.js';
 import { rotationLabel, scheduleSheet } from './schedule.js';
 import { linkMode, linkSheet } from './links.js';
 import { startTour } from './tour.js';
+import { googleSheet } from './plans.js';
 
 let quote = null;
 export function openSettings() { quote = quotes()[Math.floor(Math.random() * quotes().length)]; }
@@ -31,6 +32,7 @@ const HOTKEYS = [['Control+Alt+Command+R', '⌃⌥⌘R'], ['Alt+Control+R', '⌃
 export const keysOf = (hotkey) => hotkey.split('+').map((k) => ({ Alt: 'Option' }[k] || k)).join(', ').replace(/, (?=[^,]*$)/, ' and ');
 const EVENING = Array.from({ length: 14 }, (_, i) => 17 * 60 + i * 30); // from 5 PM to 11:30 PM
 const mins = (list) => list.map((m) => [m, `${m}min`]);
+const plansOn = () => { const { length } = app.s.google.calendars; return length ? (length === 1 ? 'Connected' : `${length} calendars`) : 'Off'; };
 const synced = (at) => (at ? `Synced at ${fmtTime(at, app.s.settings.hour24)}` : 'Not synced yet');
 
 export function drawSettings(go) {
@@ -61,7 +63,8 @@ export function drawSettings(go) {
     h('h3', {}, 'Sync ', h('button', { class: 'info', 'aria-label': 'About sync', onclick: syncInfo }, 'i')),
     h('div', { class: 'group' },
       flip('Sync with iCloud', !st.icloud ? 'Off' : sync.icloud || synced(sync.icloudAt), st.icloud, (v) => set({ icloud: v }), st.icloud && sync.icloud),
-      flip('Add Sessions to Calendar', !st.calendarSync ? 'Finished sessions appear in Apple Calendar' : sync.calendar || synced(sync.calendarAt), st.calendarSync, (v) => set({ calendarSync: v }), st.calendarSync && sync.calendar)),
+      flip('Add Sessions to Calendar', !st.calendarSync ? 'Finished sessions appear in Apple Calendar' : sync.calendar || synced(sync.calendarAt), st.calendarSync, (v) => set({ calendarSync: v }), st.calendarSync && sync.calendar),
+      link('Google Calendar', 'See your plans on the calendar page, next to your sessions. Ripen only reads them.', plansOn(), googleSheet)),
     h('h3', {}, 'Focus Mode'),
     h('div', { class: 'group' }, link('Block Distracting Apps', app.s.blockError ? `This could not run: ${app.s.blockError}` : isMac ? 'Ripen steps in when you open one of them during a session.' : 'Works on a Mac only.', blocked, blockSheet),
       app.s.canLinks && link('Pause Distracting Links', app.s.linkError || 'Experimental. Ripen asks if a page is for work.', linkMode(), linkSheet),
@@ -101,6 +104,7 @@ function helpSheet() {
     ['Where can I write down tasks?', 'Press the button in the bottom left corner of the home screen, or Command T. Click the circle when a task is done, and click its text to change it. Clear takes finished tasks off the list. They stay in your logbook, on the day you finished them.'],
     ['Where do I keep my big goals?', 'At the top of the logbook, above the timer. They stay in sight while you scroll through the days. Click the heading to rename it, such as 2027 Goals.'],
     ['How do I use the skill tree?', 'It is next to the logbook, above the timer, or press Command 5. Put a big goal at the top and add the skills it takes with the plus below it. Drag from a plus to another skill to connect the two. Click the circle on a skill when you start learning it, and again when you are done. An outline marks the skills that are ready to learn. Tidy Up lines everything up in the order of your big goals, and Center brings it all back into view.'],
+    ['Can I see my Google Calendar?', 'Yes. Open the calendar and choose Plans at the bottom. The first time, Ripen shows you how to connect. The button next to it shows both at once, with the one you chose in front.'],
     ['Can I delete a session?', 'Yes. Double-click it and press Delete, or click it in the calendar. Undo brings it back for ten seconds.'],
     ['How do I rate my day?', 'Go up from the timer to the logbook. Give each kind of session a score from 1 to 10, and write why the day was good or not if you like. Scroll up to read earlier days.'],
     ['Where are the charts of my ratings?', 'In the summary, under the Ratings tab. A week, a month or a year is the average of its days, and days without a rating are left out.'],
@@ -158,6 +162,7 @@ function syncInfo() {
   sheet('Sync', () => lines([
     ['iCloud', 'Ripen keeps a copy of your records and tags in the Ripen folder of your iCloud Drive. Another Mac with Ripen and the same Apple Account joins in when you turn this on there.'],
     ['Calendar', 'Completed sessions are added to a calendar called Ripen in the Calendar app. Changes you make in Ripen are carried over. Changes you make in Calendar are not. macOS asks for permission the first time.'],
+    ['Google Calendar', 'Ripen reads your plans through the secret address of your calendar and shows them on the calendar page. It never changes them. The address and the plans stay on this Mac, and are not in iCloud or in a backup.'],
   ]), { width: 460 });
 }
 function blockSheet() {

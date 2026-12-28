@@ -298,6 +298,49 @@ input[type=range]::-webkit-slider-thumb { appearance: none; width: 20px; height:
 .nowline { position: absolute; left: 0; right: 0; height: 2px; margin-top: -1px; background: var(--accent); border-radius: 1px; pointer-events: none; z-index: 1; }
 .nowline::before { content: ''; position: absolute; left: -3px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: inherit; }
 
+/* The two calendars on that page: the focus sessions and the plans from Google. One is in front, and with data-over the other one shows through behind it. */
+.grid-scroll { padding-top: calc(54px + var(--whole, 0px)); padding-bottom: 58px; }
+.lay { position: absolute; inset: 0; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .28s, right .28s, visibility .28s; }
+.cal[data-main=focus] .lay.focus, .cal[data-main=plans] .lay.plans { opacity: 1; visibility: visible; z-index: 1; }
+.lay .block { pointer-events: auto; }
+/* OPEN QUESTION: how clear should the calendar behind be? 0 is gone and 1 is as strong as the one in front. */
+.cal[data-over] { --behind: .45; --peek: 20px; }
+.cal[data-over] .lay { opacity: var(--behind); visibility: visible; }
+.cal[data-over][data-main=focus] .lay.focus, .cal[data-over][data-main=plans] .lay.plans { opacity: 1; }
+.cal[data-over][data-main=focus] .both .lay.focus, .cal[data-over][data-main=plans] .both .lay.plans { right: var(--peek); }
+/* With room for it, the words of the one behind stand where the front one ends. */
+.cal[data-over][data-view=two] { --peek: 34%; }
+.cal[data-over][data-view=day] { --peek: 30%; }
+.cal[data-over]:not([data-view=week])[data-main=focus] .both .lay.plans .solo, .cal[data-over]:not([data-view=week])[data-main=plans] .both .lay.focus .solo { padding-left: calc(100% - var(--peek) + 12px); }
+.plan { --tint: color-mix(in srgb, var(--c) 30%, transparent); background: linear-gradient(var(--tint), var(--tint)), var(--bg); color: var(--text); box-shadow: inset 3px 0 0 var(--c), inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent); }
+.block.plan { padding-left: 10px; }
+.block.plan b { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines); hyphens: auto; text-overflow: clip; }
+.block.plan:not(.solo) { padding-right: 3px; }
+.block.plan span { color: color-mix(in srgb, var(--text) 72%, transparent); font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.block.plan.tight b { white-space: nowrap; display: block; text-overflow: ellipsis; max-width: 100%; }
+.block.plan.tight span { flex: 0 1 auto; min-width: 0; }
+.whole-days { grid-column: 1 / -1; display: grid; gap: 3px 7px; margin: -4px 0 0; transition: opacity .28s; }
+.cal[data-main=focus] .whole-days { display: none; }
+.cal[data-over][data-main=focus] .whole-days { display: grid; opacity: var(--behind); }
+.days .whole-days button { height: 20px; border-radius: 6px; padding: 0 7px 0 9px; display: block; min-width: 0; text-align: left; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.days .whole-days .plan, .days .whole-days .plan:hover { background: linear-gradient(var(--tint), var(--tint)), var(--bg); color: var(--text); }
+.days .whole-days .plan:hover { filter: brightness(1.09); }
+.days .whole-days .more { background: none; color: var(--mid); }
+.layer-bar { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 3; display: grid; justify-items: center; gap: 7px; }
+.layer-bar > div { display: flex; gap: 5px; padding: 4px; border-radius: 21px; }
+.layer-bar .segmented button { min-width: 66px; }
+.plan-note { padding: 5px 13px; border-radius: 14px; font-size: 11px; font-weight: 650; color: var(--soft); }
+.no-plans { position: absolute; left: 50%; top: 47%; transform: translate(-50%, -50%); z-index: 3; width: 330px; padding: 26px 26px 24px; border-radius: 26px; display: grid; justify-items: center; gap: 8px; text-align: center; }
+.no-plans b { font-size: 16px; font-weight: 800; }
+.no-plans .btn { margin-top: 9px; }
+.steps { margin: 13px 0 14px; padding-left: 20px; color: var(--soft); font-weight: 500; line-height: 1.5; }
+.steps li { margin-top: 7px; padding-left: 3px; }
+.steps b { color: var(--text); font-weight: 700; }
+.steps .btn { height: 26px; padding: 0 13px; margin-left: 4px; font-size: 11.5px; }
+.plan-text { white-space: pre-line; overflow-wrap: anywhere; user-select: text; }
+.plan-from { display: flex; align-items: center; gap: 7px; margin-top: 11px; }
+.plan-row { display: flex; align-items: center; gap: 10px; text-align: left; }
+
 /* Summary */
 .scroll { position: absolute; inset: 64px 0 0; overflow-y: auto; scrollbar-width: none; }
 .sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; padding: 16px 14px 40px; align-items: start; }
