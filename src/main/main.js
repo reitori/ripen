@@ -15,6 +15,8 @@ import { NAME as QUIET_SHORTCUT, Quiet } from './quiet.js';
 import { Google } from './google.js';
 import { readSessions, writeSessions } from '../shared/csv.js';
 import { fmtClock, fmtTime } from '../shared/stats.js';
+import { compare, readGoals, template, writeGoals } from '../shared/goal-files.js';
+import { isWeekly, timeSpent } from '../shared/tasks.js';
 import { dayKey, isDay, isScore, isWorkout, ratingId } from '../shared/ratings.js';
 import { skillPart } from '../shared/skills.js';
 import { MOST as HABIT_NAME, markId } from '../shared/habits.js';
@@ -652,6 +654,20 @@ const removed = new Map(); // what was deleted since the app started, for Undo
 const removedTasks = new Map();
 const removedSkills = new Map();
 const removedHabits = new Map();
+let picked = null; // the goal file that was read and waits for the person's word
+const steps = []; // what changes to many goals at once were like before, for Undo
+/** Do something to many tasks as one step. Returns the number that brings back what was there. */
+function inOneStep(work) {
+  const before = new Map(store.data.tasks.map((t) => [t.id, t]));
+  work();
+  steps.push(store.data.tasks.filter((t) => before.get(t.id) !== t).map((t) => before.get(t.id) || { id: t.id, deleted: true }));
+  changed({ data: true });
+  return steps.length - 1;
+}
+/** The goals of a file that are still on the list, or with null those that were written in Ripen. */
+const goalsIn = (file) => store.data.tasks.filter((t) => !t.deleted && isWeekly(t) && !t.away && (t.from || null) === (file || null));
+/** Take goals away with their file. What was finished stays in the logbook. */
+const dropGoals = (list) => { for (const t of list) if (t.done) store.upsertTask({ id: t.id, from: null, away: true }); else store.deleteTask(t.id); };
 const commands = {
   start({ tagId, minutes, mode, taskId } = {}) {
     if (taskId) { commands.startTask(taskId); return; }
@@ -750,6 +766,45 @@ const commands = {
   },
   restoreTasks(ids) {
     for (const id of ids) if (removedTasks.has(id)) { store.upsertTask(removedTasks.get(id)); removedTasks.delete(id); }
+    changed({ data: true });
+  },
+  saveTemplate: () => save('Ripen weekly goals.json', template(Date.now(), settings().weekStart)),
+  /** Read a goal file that the person chooses, and say what is in it. Nothing changes before `takeGoals`. */
+  async openGoals(into) {
+    picked = null;
+    const file = await openFile(['json', 'csv', 'txt']);
+    if (!file) return null;
+    if (fs.statSync(file).size > 5e6) throw new Error('This file is too large to be a list of weekly goals.');
+    picked = readGoals(fs.readFileSync(file, 'utf8'), path.basename(file, path.extname(file)));
+    const { stay, gone } = compare(into ? goalsIn(into) : [], picked.goals);
+    const weeks = picked.goals.map((g) => g.week).sort();
+    return { name: picked.name, goals: picked.goals.length, skipped: picked.skipped, from: weeks[0], to: weeks.at(-1), stay: stay.length, gone: gone.length };
+  },
+  /** Add the goals that were read as a new file called `name`, or put them in the place of those of the file `into`. */
+  takeGoals({ name, into }) {
+    if (!picked) throw new Error('Choose the file again.');
+    const { goals } = picked; const now = Date.now();
+    if (into && !store.data.tasks.some((t) => t.id === into && t.file && !t.deleted)) throw new Error('That file is no longer there.');
+    picked = null;
+    return inOneStep(() => {
+      const from = into || randomUUID();
+      if (!into) store.upsertTask({ id: from, file: true, text: clean(name, 60) || 'Weekly goals' }, now);
+      const { stay, add, gone } = compare(into ? goalsIn(into) : [], goals);
+      dropGoals(gone);
+      const at = new Map(goals.map((g, i) => [g, now + i])); // the order in the file
+      for (const [g, t] of stay) store.upsertTask({ id: t.id, text: g.text, week: g.week, created: at.get(g), done: t.done || g.done });
+      for (const g of add) store.upsertTask({ id: randomUUID(), text: g.text, week: g.week, from, created: at.get(g), done: g.done, ...(g.minutes ? { extraSec: Math.round(g.minutes * 60) } : {}) }, now);
+    });
+  },
+  exportGoals(file) {
+    const name = store.data.tasks.find((t) => t.id === file && !t.deleted)?.text || 'My weekly goals';
+    const sum = timeSpent(store.data.sessions, engine.s, engine.elapsedMs() / 1000);
+    return save(`${name.replace(/[/:\\]/g, '-')}.json`, writeGoals(name, goalsIn(file), (t) => sum(t) / 60, settings().weekStart));
+  },
+  deleteGoals: (file) => inOneStep(() => { dropGoals(goalsIn(file)); if (file) store.deleteTask(file); }),
+  undoStep(n) {
+    for (const t of steps[n] || []) { store.deleteTask(t.id); if (!t.deleted) store.upsertTask(t); }
+    steps[n] = null;
     changed({ data: true });
   },
   /** Add skills to the tree or change some of them, all in one step (see shared/skills.js). */

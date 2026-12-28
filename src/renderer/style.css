@@ -797,7 +797,15 @@ html:has(body.float) { background: none; }
 .week-bar button:hover { background: rgba(var(--ink),.08); color: var(--text); }
 .week-bar :is(span, .text) { padding: 0 5px; font-variant-numeric: tabular-nums; }
 .week-bar .text { text-decoration: underline dotted; text-underline-offset: 3px; font-weight: 700; }
+.week-bar .folder { margin-left: auto; color: var(--mid); }
 .tasks .empty { padding: 0 9px; }
+.tasks .empty button { color: var(--soft); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.task-list h3 { margin: 0; padding: 9px 9px 3px; font-size: 11.5px; color: var(--mid); }
+.task-list h3:first-child { padding-top: 0; }
+.goal-files .row { gap: 10px; }
+.goal-files .row input { height: 26px; margin: -3px 0 0 -7px; padding: 0 6px; background: none; border-color: transparent; font-weight: 700; }
+.goal-files .row input:is(:hover, :focus) { background: rgba(var(--ink),.07); }
+.goal-files .group { margin: 12px 0 0; }
 .task-list { overflow-y: auto; scrollbar-width: none; min-height: 0; }
 .task { display: flex; align-items: flex-start; gap: 3px; border-radius: 11px; padding: 1px 3px 1px 5px; }
 .task:is(:hover, :has(:focus-visible)) { background: rgba(var(--ink),.07); }

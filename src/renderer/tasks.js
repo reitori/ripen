@@ -5,6 +5,7 @@ import { cmd, confirmSheet, h, icon, segmented, slideIn, toast } from './ui.js';
 import { app, elapsedMs } from './state.js';
 import { lines } from './lines.js';
 import { askGiveUp } from './home.js';
+import { files, goalFiles } from './goal-files.js';
 import { sprout } from './cheer.js';
 import { goalsOf, isDaily, timeSpent, weekKey } from '../shared/tasks.js';
 import { addDays, fmtDur, shortDate, weekStartOf } from '../shared/stats.js';
@@ -123,9 +124,23 @@ function drawTop() {
     tab === 'week' && h('div', { class: 'week-bar' },
       h('button', { 'aria-label': 'The week before', title: 'The week before', onclick: () => step(-1) }, icon('left', 13)),
       now ? h('span', {}, label) : h('button', { class: 'text', title: 'Go to this week', onclick: () => { week = null; refreshTasks(); } }, label),
-      h('button', { 'aria-label': 'The week after', title: 'The week after', onclick: () => step(1) }, icon('right', 13))),
+      h('button', { 'aria-label': 'The week after', title: 'The week after', onclick: () => step(1) }, icon('right', 13)),
+      h('button', { class: 'folder', 'aria-label': 'Goal files', title: 'Goal files: import, export, replace or delete', onclick: goalFiles }, icon('folder', 17))),
   ].filter(Boolean));
   if (at) [...top.querySelectorAll('button')].find((b) => (b.ariaLabel || b.textContent) === at)?.focus({ preventScroll: true });
+}
+
+/** Goals from more than one file stand under the label of theirs. */
+const labels = new Map(); // kept, so that nothing jumps in an update
+function byFile(goals) {
+  const all = [...files(), { id: null, text: 'Written in Ripen' }]; const home = (t) => (all.some((f) => f.id === t.from) ? t.from : null);
+  const used = all.filter((f) => goals.some((t) => home(t) === f.id));
+  if (used.length < 2) return goals;
+  return used.flatMap((f) => {
+    if (!labels.has(f.id)) labels.set(f.id, h('h3', {}));
+    const label = labels.get(f.id); if (label.textContent !== f.text) label.textContent = f.text;
+    return [label, ...goals.filter((t) => home(t) === f.id)];
+  });
 }
 
 export function refreshTasks() {
@@ -133,8 +148,8 @@ export function refreshTasks() {
   drawTop(); addUp();
   if (tab === 'week') {
     const all = goalsOf(app.s.tasks, weekStart(), app.s.settings.weekStart);
-    rows.fill(list, all);
-    none.textContent = 'No goals for this week yet.';
+    rows.fill(list, byFile(all));
+    if (!all.length && !none.hasChildNodes()) none.append('No goals for this week yet. Write one here, or ', h('button', { onclick: goalFiles }, 'import a file'), ' with many weeks at once.');
   } else {
     const done = finished();
     count.textContent = `${done.length} done`;

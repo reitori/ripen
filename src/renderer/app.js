@@ -15,6 +15,7 @@ import { drawPlates, watchPlates } from './plates.js';
 import { refreshPanel, savePanel } from './panel.js';
 import { offerRecap } from './recap.js';
 import { hopTasks, refreshTasks, saveTasks, tasksPopup, tickTasks, wantHop } from './tasks.js';
+import { refreshFiles } from './goal-files.js';
 import { askLink } from './links.js';
 import { offerTour } from './tour.js';
 import { swipes } from './swipe.js';
@@ -95,6 +96,7 @@ function drawAll() {
   refreshPanel();
   refreshTasks();
   refreshGoogle();
+  refreshFiles();
   scene.sync();
   drawPlates();
 }
