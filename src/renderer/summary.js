@@ -7,8 +7,8 @@ import { recapSheet, recapTitle } from './recap.js';
 import { hideReportTip, openReport, ratingReport } from './report.js';
 import { deck, lay } from './deck.js';
 import { openDay } from './rating.js';
-import { Many, backdrop } from './theme.js';
-import { change, fmtDate, fmtDur, fmtLong, fmtTime, period, shiftPeriod, summarize, weekNumber } from '../shared/stats.js';
+import { Many, backdrop, many, one } from './theme.js';
+import { change, dayStart, fmtDate, fmtDur, fmtLong, fmtTime, period, shiftPeriod, summarize, weekNumber } from '../shared/stats.js';
 
 let anchor = Date.now();
 let filter = null; // null shows every tag
@@ -38,7 +38,7 @@ const stat = (label, value, d) => h('div', {}, h('div', { class: 'label' }, labe
 
 /** Few pieces are drawn large, many are drawn small. */
 const grids = new Map(); // the last grid of each kind, reused while nothing changed
-function pieceGrid(sessions, width, { full = false } = {}) {
+function pieceGrid(sessions, width, { full = false, name = full } = {}) {
   const n = sessions.length;
   const size = (n <= 35 ? 38 : n <= 100 ? 27 : n <= 220 ? 19.5 : 15) * (full ? 1.45 : 1);
   const per = Math.max(1, Math.floor(width / size));
@@ -51,20 +51,20 @@ function pieceGrid(sessions, width, { full = false } = {}) {
   const cell = width / per;
   const dpr = devicePixelRatio || 1;
   const stamp = `${drawings}|${width}|${dpr}|${order.map((s) => `${s.id}${s.status}${s.focusSec}/${s.plannedSec}${s.rare || ''}`).join()}`;
-  if (grids.get(full)?.stamp === stamp) return grids.get(full).cv;
+  if (grids.get(name)?.stamp === stamp) return grids.get(name).cv;
   const cv = h('canvas', { class: 'piece-grid', role: 'img', 'aria-label': `${done} completed, ${total - done} given up` });
   // Canvases have a size limit, so very long histories stop at 400 rows.
   const drawn = Math.min(show, 400);
   cv.width = width * dpr; cv.height = drawn * cell * 1.04 * dpr;
   cv.style.height = `${drawn * cell * 1.04}px`;
   const c = cv.getContext('2d');
-  grids.set(full, { stamp, cv });
+  grids.set(name, { stamp, cv });
   // Detailed artwork takes a while for a whole year, so it is drawn a few
   // milliseconds at a time and the window never freezes.
   const list = order.slice(0, drawn * per);
   let i = 0;
   const some = () => {
-    if (grids.get(full)?.cv !== cv) return;
+    if (grids.get(name)?.cv !== cv) return;
     for (const until = performance.now() + 12; i < list.length && performance.now() < until; i++) {
       c.setTransform(1, 0, 0, 1, ((i % per) + 0.5) * cell * dpr, (Math.floor(i / per) + 0.53) * cell * 1.04 * dpr);
       drawPiece(c, list[i].status, listLook(list[i]), cell * 0.43 * dpr);
@@ -84,6 +84,20 @@ function pieceGrid(sessions, width, { full = false } = {}) {
   });
   cv.addEventListener('dblclick', (e) => { const s = at(e); if (s) sessionPanel(s.id, e.clientX); });
   return cv;
+}
+
+/** What was collected today, large and by name. On a very long day they get as small as in the other grids. */
+// OPEN QUESTION: this stands at the top of the Focus tab, above Your Sessions, whatever period is picked. Is that the right place?
+function collected(sessions, width) {
+  const now = Date.now();
+  const list = sessions.filter((s) => s.status === 'done' && s.start >= dayStart(now) && s.start <= now).sort((a, b) => a.start - b.start);
+  const find = (s) => {
+    const look = lookOf(s); const name = nameOf(look); const tag = tagOf(s.tagId);
+    return h('button', { class: 'find', title: `${[name?.[1], fmtTime(s.start, app.s.settings.hour24), fmtDur(s.focusSec, ' ')].filter(Boolean).join(', ')}${look.rare ? `\n${rareLabel(look)}` : ''}\nDouble-click for more`, ondblclick: (e) => sessionPanel(s.id, e.clientX), onkeydown: (e) => { if (e.key === 'Enter') sessionPanel(s.id); } },
+      pieceImg('done', 60, look), name && h('b', {}, name[0]), h('small', {}, h('i', { class: 'dot', style: { background: tag.color } }), h('span', {}, tag.name)));
+  };
+  return h('section', {}, h('h3', { class: 'with' }, 'Collected Today', list.length > 0 && h('small', {}, `${list.length} ${list.length === 1 ? one() : many()}`)),
+    h('div', { class: 'card' }, !list.length ? h('p', { class: 'empty' }, `Today’s first ${one()} will show up here.`) : list.length > 12 ? pieceGrid(list, width, { name: 'today' }) : h('div', { class: 'finds' }, list.map(find))));
 }
 
 function niceStep(max) {
@@ -227,6 +241,7 @@ function fill(id, pane) {
     const row = (text, sub, act) => h('button', { class: 'row', onclick: act }, h('span', { class: 'grow' }, h('b', {}, text), h('small', {}, sub)), icon('right', 14));
     body = h('div', { class: 'sum' },
       h('div', {},
+        collected(all, Math.max(120, Math.floor(inner))),
         h('section', {}, h('h3', {}, 'Since You Started'), h('div', { class: 'card stats' }, stat('Sessions', [pieceImg('done', 21), String(done.length)]), stat('Focused For', time(done.reduce((n, s) => n + s.focusSec, 0))))),
         h('section', {}, h('h3', {}, 'Your Sessions'), h('div', { class: 'card' }, h('div', { class: 'stats' }, countStats()), sum.sessions.length ? pieceGrid(sum.sessions, Math.max(120, Math.floor(inner))) : none()),
           sum.sessions.length > 0 && wide('See All', () => show('pomodoros')), kind === 'W' && sum.sessions.length > 0 && wide('Weekly Recap', () => recapSheet(p.start)))),
