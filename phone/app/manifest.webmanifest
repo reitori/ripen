@@ -1,7 +1,7 @@
 {
   "name": "Ripen",
   "short_name": "Ripen",
-  "description": "Start a session and tick off today's tasks.",
+  "description": "Start a session, and tick off today's tasks and habits.",
   "id": "/",
   "scope": "/",
   "display": "standalone",

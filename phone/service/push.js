@@ -1,5 +1,5 @@
 // Sends a notification to a web app: RFC 8291 (the message is locked for one phone) and RFC 8292 (who is sending).
-import { fromBase64, toBase64 } from '../../src/shared/phone-link.js';
+import { fromBase64, toBase64 } from '../../src/shared/base64.js';
 
 const text = new TextEncoder();
 const join = (...parts) => { const out = new Uint8Array(parts.reduce((n, p) => n + p.byteLength, 0)); let at = 0; for (const p of parts) { out.set(new Uint8Array(p), at); at += p.byteLength; } return out; };

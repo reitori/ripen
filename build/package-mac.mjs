@@ -31,7 +31,7 @@ for (const arch of process.argv[2]?.split(',') || ['arm64', 'x64']) {
     appVersion: pkg.version, buildVersion: pkg.version, icon: path.join(root, 'build/icon.icns'), appCategoryType: 'public.app-category.productivity',
     electronVersion: pkg.devDependencies.electron, electronZipDir: process.env.ELECTRON_ZIPS, asar: { unpack: '**/*.node' }, // macOS loads these from disk
     prune: true, darwinDarkModeSupport: true,
-    ignore: [/^\/(test|build|dist|docs|node_modules)($|\/)/, /^\/\./, /^\/(README\.md|ARCHITECTURE\.md|package-lock\.json)$/],
+    ignore: [/^\/(test|build|dist|docs|node_modules)($|\/)/, /^\/phone\/(test|dist|node_modules|\.wrangler)($|\/)/, /^\/\./, /^\/(README\.md|ARCHITECTURE\.md|package-lock\.json)$/],
     extendInfo: { NSAppleEventsUsageDescription: 'Ripen adds finished focus sessions to Calendar, and asks your browser which page is open, if you turn these on.', NSHumanReadableCopyright: '' },
   });
   const app = path.join(dir, 'Ripen.app');

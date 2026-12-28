@@ -2,7 +2,7 @@
 // locked, so the service sends a notification at the right moment. An alarm sounds once: when the notification is on
 // its way, the page itself stays silent.
 import { db, save } from './db.js';
-import { fromBase64 } from './ripen/phone-link.js';
+import { fromBase64 } from './ripen/base64.js';
 import { call } from './talk.js';
 
 export const can = 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window;

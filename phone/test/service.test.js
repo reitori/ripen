@@ -3,7 +3,8 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { fromBase64, keysOf, newCode, open, seal, toBase64 } from '../../src/shared/phone-link.js';
+import { fromBase64, toBase64 } from '../../src/shared/base64.js';
+import { keysOf, newCode, open, seal } from '../../src/shared/phone-link.js';
 
 const SERVICE = process.env.SERVICE || 'http://localhost:8787'; const PUSH = 'http://127.0.0.1:9797';
 const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });

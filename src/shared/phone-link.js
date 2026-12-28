@@ -5,15 +5,13 @@
 //
 // A record is anything with `id` and `updatedAt`, as everywhere in Ripen: the newest copy wins, and a deleted one
 // leaves a mark. The kinds are `tag`, `task`, `habit` (and the days it was kept), `session`, `settings` and `running`.
+import { fromBase64, toBase64 } from './base64.js';
 import { dayKey } from './ratings.js';
 import { addDays } from './stats.js';
 
 const LETTERS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // no I, L, O or U, which are easy to misread
 const LENGTH = 25; // 125 bits, far too many to guess
 const text = new TextEncoder();
-
-export const toBase64 = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
-export const fromBase64 = (s) => Uint8Array.from(atob(s.replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0));
 
 export const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(LENGTH)), (n) => LETTERS[n % 32]).join('');
 /** In groups of five, so that it can be read aloud and typed. */
