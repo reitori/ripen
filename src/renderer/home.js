@@ -88,7 +88,7 @@ export function drawHome(go) {
   ui.replaceChildren(...[
     run && !e.extending && quote.fresh && h('p', { class: 'quote' }, quote.text),
     e.phase === 'done' ? doneCard(e) : [
-      h('div', { class: `clock-area${swapped ? ' swapped' : ''}` }, e.phase === 'idle' ? h('button', { class: 'time-now length', id: 'length', title: 'Choose your time', onclick: () => { timeSheet(); } }) : h('time', { class: 'time-now', id: 'now' }), h('button', { id: 'clock', disabled: false, 'aria-label': 'Time', title: e.phase === 'idle' ? 'Choose your time' : null, onclick: () => { timeSheet(); } })),
+      h('div', { class: `clock-area${swapped ? ' swapped' : ''}` }, e.phase === 'idle' ? h('button', { class: 'time-now length', id: 'length', title: 'Choose your time', onclick: () => { timeSheet(); } }, icon('alarm', 12), h('span')) : h('time', { class: 'time-now', id: 'now' }), h('button', { id: 'clock', disabled: false, 'aria-label': 'Time', title: e.phase === 'idle' ? 'Choose your time' : null, onclick: () => { timeSheet(); } })),
       h('div', { class: 'under' },
         e.phase === 'idle' && !st.focusTimeSet && h('button', { class: 'bubble', onclick: timeSheet }, 'Choose Your Time'),
         e.phase === 'idle' && st.focusTimeSet && h('button', { class: 'tag-label', title: 'Choose a tag', onclick: tagOverlay }, tagOf(st.lastTagId).name, icon('right', 14)),
@@ -139,7 +139,7 @@ export function tickHome() {
     if (key === shown) return;
     shown = key;
     at.replaceChildren(bigTime(Date.now(), hour24));
-    document.getElementById('length').textContent = lastMode === 'stopwatch' ? 'Stopwatch' : fmtClock(lastMinutes * 60);
+    document.querySelector('#length span').textContent = lastMode === 'stopwatch' ? 'Stopwatch' : fmtClock(lastMinutes * 60);
     return;
   }
   const now = document.getElementById('now');

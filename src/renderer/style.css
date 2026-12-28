@@ -604,8 +604,11 @@ html:has(body.float) { background: none; }
 /* ---- The time of day in the large digits, while nothing runs ---- */
 .time-of-day { position: relative; }
 .time-of-day small { position: absolute; left: calc(100% - 4px); bottom: 1.15em; font: 700 clamp(13px, 1.5vw, 26px)/1 var(--font); letter-spacing: .04em; color: var(--clock); opacity: .5; }
-.time-now.length { left: 50%; right: auto; transform: translateX(-50%); padding: 7px 12px; margin-bottom: -7px; border-radius: 12px; font-size: 13px; color: var(--soft); pointer-events: auto; }
-.time-now.length:hover { background: rgba(var(--ink),.09); color: var(--text); }
+/* The length of the next session is a button. A tiny alarm clock says so, and under the mouse it comes up a little, like a drop of glass. */
+.time-now.length { z-index: 1; left: 50%; right: auto; transform: translateX(-50%); display: flex; align-items: center; gap: 4px; padding: 6px 11px 6px 9px; margin-bottom: -6px; border-radius: 13px; font-size: 13px; color: var(--soft); pointer-events: auto; transition: transform .22s cubic-bezier(.2,1.4,.4,1), background .18s, box-shadow .18s, color .18s; }
+.time-now.length .icon { stroke-width: 2.3; opacity: .72; }
+.time-now.length:is(:hover, :focus-visible) { transform: translateX(-50%) translateY(-5px) scale(1.12); background: rgba(var(--ink),.07); backdrop-filter: blur(7px) saturate(1.35); box-shadow: inset 0 0 0 1px rgba(var(--ink),.17), inset 0 1px 0 rgba(255,255,255,.28), 0 6px 16px rgba(0,0,0,.16); color: var(--text); }
+.time-now.length:active { transform: translateX(-50%) translateY(-3px) scale(1.07); }
 .swapped .digits { animation: swap .55s cubic-bezier(.2,.8,.3,1) both; }
 .swapped .time-now { animation: soft .7s .1s both; }
 @keyframes swap { from { transform: scale(.82); opacity: 0; } }
