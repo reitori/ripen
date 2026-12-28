@@ -7,7 +7,7 @@
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
-import { closes, isIts, readDays, readOpen } from '../shared/challenge.js';
+import { EARLY_WAIT, canQuit, closes, endOf, isIts, readDays, readOpen } from '../shared/challenge.js';
 import { videoOf } from '../shared/links.js';
 import { addDays } from '../shared/stats.js';
 import { tool } from './mac.js';
@@ -34,17 +34,18 @@ const AGAIN = 5000; const LATER = 30000; // when to look at a page again that wa
 export class Challenge {
   /**
    * `store` holds the data. `pages` is the one in links.js, and `about(page, app, video)` asks the browser for a video's
-   * channel and category. `changed()` saves and tells the windows, `over(run)` hears about a challenge that is done, and
-   * `training()` says whether a workout session is running.
+   * channel and category. `changed()` saves and tells the windows, `over(run, early)` hears about a challenge that has
+   * ended, and `training()` says whether a workout session is running.
    */
   constructor({ store, pages, about, changed, over, training }) {
     Object.assign(this, { store, pages, about, changed, over, training, recent: [], problem: null, busy: false });
     const old = store.data.challenge;
     // `run` is the challenge that is on, `past` the ones before, and `open` what stays open besides lectures.
+    // `run.quits` is there once the person has asked to end it early: the time when the wait is over.
     this.data = store.data.challenge = { run: old?.run || null, past: old?.past || [], open: old?.open || [] };
   }
 
-  get on() { return !!this.data.run && Date.now() < this.data.run.until; }
+  get on() { return !!this.data.run && Date.now() < endOf(this.data.run); }
 
   /** For the windows. The titles in `recent` are only kept until Ripen quits. */
   state() { return { ...this.data, recent: this.recent, problem: this.problem }; }
@@ -52,9 +53,9 @@ export class Challenge {
   /** Notice that the time is up. Runs every two seconds, because a Mac that sleeps doesn't keep timers. */
   tick() {
     const { run } = this.data;
-    if (!run || Date.now() < run.until) return;
-    this.finish(run.until);
-    this.over(run);
+    if (!run || Date.now() < endOf(run)) return;
+    this.finish(endOf(run));
+    this.over(run, endOf(run) < run.until);
   }
 
   finish(at) {
@@ -124,7 +125,15 @@ export class Challenge {
       this.data.run = { start, until: addDays(start, n), days: n, closed: 0 };
       this.changed();
     },
-    endChallenge: () => { if (this.data.run) this.finish(Date.now()); },
+    /** End it early, which takes a wait. Asking again doesn't change the time. */
+    endChallenge: () => {
+      const { run } = this.data;
+      if (!this.on || !canQuit(run, Date.now())) return;
+      run.quits = Date.now() + EARLY_WAIT;
+      this.changed();
+    },
+    /** Take that back. Asking later starts a whole new wait. */
+    keepChallenge: () => { if (!this.on) return; delete this.data.run.quits; this.changed(); },
     /** Leave a video, a channel, a playlist or a community open. */
     // OPEN QUESTION: this also works while a challenge runs, because a real lecture could be closed by mistake. Should the list be locked instead once it has started?
     leaveOpen: (text) => {

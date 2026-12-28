@@ -3,19 +3,19 @@
 // what is a lecture. The row and the sheet are the only places where it shows.
 import { cmd, confirmSheet, h, icon, segmented, sheet, toast, toggle } from './ui.js';
 import { app } from './state.js';
-import { FIRST_LENGTH, LENGTHS, MAX_DAYS, MIN_DAYS, readDays, readOpen, timeLeft } from '../shared/challenge.js';
+import { EARLY_WAIT, FIRST_LENGTH, LENGTHS, MAX_DAYS, MIN_DAYS, canQuit, endOf, readDays, readOpen, timeLeft } from '../shared/challenge.js';
 import { addDays, dayName, fmtTime, shortDate } from '../shared/stats.js';
 
 const when = (t) => `${dayName(t)}, ${shortDate(t)}, ${fmtTime(t, app.s.settings.hour24)}`;
 const days = (n) => (n === 1 ? '1 day' : `${n} days`);
-const running = () => { const { run } = app.s.challenge; return run && run.until > Date.now() ? run : null; };
+const running = () => { const { run } = app.s.challenge; return run && endOf(run) > Date.now() ? run : null; };
 
 /** The title, the line under it and the value of the row in Settings. */
 export function challengeRow() {
   const run = running(); const { problem } = app.s.challenge;
   return [run ? 'Your Challenge' : 'Start a Challenge',
-    run ? app.s.linkError || problem || `No YouTube and no Reddit until ${when(run.until)}, except lectures.` : 'Days or weeks without YouTube and Reddit. Lectures stay open.',
-    run ? `${timeLeft(run.until, Date.now())} left` : null];
+    run ? app.s.linkError || problem || (run.quits ? `Ends early on ${when(endOf(run))}. You can still keep it going.` : `No YouTube and no Reddit until ${when(run.until)}, except lectures.`) : 'Days or weeks without YouTube and Reddit. Lectures stay open.',
+    run ? `${timeLeft(endOf(run), Date.now())} left` : null];
 }
 
 const RULES = 'Ripen closes every video on YouTube and all of Reddit, all day long, with or without a session. Lectures and courses stay open on any subject, with MIT OpenCourseWare first of all.';
@@ -54,7 +54,7 @@ export function challengeSheet() {
     } }, 'Start Challenge');
     tell(n);
     return [
-      h('p', { class: 'prose' }, RULES), h('p', { class: 'prose' }, 'It only closes the tab. Ripen stays where it is.'),
+      h('p', { class: 'prose' }, RULES), h('p', { class: 'prose' }, 'It only closes the tab. Ripen stays where it is. Ending a challenge early takes a wait of 24 hours.'),
       h('div', { class: 'field' }, h('span', {}, 'How Long'), h('div', { class: 'challenge-length' }, segmented(LENGTHS, pick.typed ? null : pick.days, (v) => { Object.assign(pick, { days: v, typed: '' }); me.redraw(); }, 'How long'), own), end),
       atLogin(me), openList(me, draft),
       h('footer', {}, h('button', { class: 'btn', onclick: () => me.close() }, 'Not Now'), go),
@@ -64,9 +64,10 @@ export function challengeSheet() {
     const { recent, problem } = app.s.challenge; const { linkError } = app.s;
     const done = Math.min(1, (Date.now() - run.start) / (run.until - run.start));
     return [
-      h('div', { class: 'challenge-left' }, h('b', {}, `${timeLeft(run.until, Date.now())} left`), h('i', { style: { '--p': String(Math.max(0.015, done)) } }),
-        h('small', {}, `Until ${when(run.until)}.${run.closed ? ` ${run.closed === 1 ? 'One page' : `${run.closed} pages`} closed so far.` : ''}`)),
+      h('div', { class: 'challenge-left' }, h('b', {}, `${timeLeft(endOf(run), Date.now())} left`), h('i', { style: { '--p': String(Math.max(0.015, done)) } }),
+        h('small', {}, `${run.quits ? 'Ends early on' : 'Until'} ${when(endOf(run))}.${run.closed ? ` ${run.closed === 1 ? 'One page' : `${run.closed} pages`} closed so far.` : ''}`)),
       (linkError || problem) && h('p', { class: 'empty bad' }, linkError || problem),
+      run.quits && h('p', { class: 'prose' }, `You asked to end this challenge early. Everything stays closed until then. If you keep it going, it runs until ${when(run.until)}.`),
       h('p', { class: 'prose' }, RULES),
       atLogin(me),
       recent.length > 0 && h('div', { class: 'field' }, h('span', {}, 'Just Closed'), h('div', { class: 'group' }, recent.map((r) => h('div', { class: 'row' },
@@ -74,11 +75,15 @@ export function challengeSheet() {
         r.why === 'video' && r.opens && h('button', { class: 'btn', title: `Opens it again and leaves ${r.channel || 'this video'} open`, onclick: async () => { await cmd('openAgain', r.id); me.redraw(); } }, 'It’s a Lecture')))),
       h('p', { class: 'empty' }, 'It’s a Lecture opens the video again. From then on its channel stays open, or just the video when the browser doesn’t say which channel it is. This list is never saved.')),
       openList(me, draft),
-      h('footer', {}, h('button', { class: 'btn quiet push', onclick: () => giveUp(me, run) }, 'End Early'), h('button', { class: 'btn primary', onclick: () => me.close() }, 'Keep Going')),
+      run.quits
+        ? h('footer', {}, h('button', { class: 'btn', onclick: () => me.close() }, 'Close'), h('button', { class: 'btn primary', onclick: async () => { await cmd('keepChallenge'); me.redraw(); if (running()) toast(`Your challenge goes on until ${when(run.until)}.`); } }, 'Keep It Going'))
+        : h('footer', {}, canQuit(run, Date.now()) && h('button', { class: 'btn quiet push', onclick: () => giveUp(me, run) }, 'End Early'), h('button', { class: 'btn primary', onclick: () => me.close() }, 'Keep Going')),
     ];
   };
   sheet('Challenge', (me) => { const run = running(); return run ? during(me, run) : before(me); }, { width: 480 });
 }
-// OPEN QUESTION: one question is all that stands in the way of ending early. Should it be harder, such as a day's wait, or not possible at all?
-const giveUp = (me, run) => confirmSheet('End your challenge?', `You are ${timeLeft(run.until, Date.now())} away from finishing ${days(run.days)}. YouTube and Reddit open again right away.`, 'End It',
-  async () => { await cmd('endChallenge'); me.close(); }, { cancel: 'Keep Going' });
+const giveUp = (me, run) => confirmSheet('End your challenge early?', `You are ${timeLeft(run.until, Date.now())} away from finishing ${days(run.days)}. Ending it takes a wait of 24 hours, until ${when(Date.now() + EARLY_WAIT)}. YouTube and Reddit stay closed until then, and you can change your mind.`, 'Start the Wait',
+  async () => {
+    await cmd('endChallenge'); me.redraw();
+    document.querySelector('.sheet-body').scrollTop = 0; // where it says how long the wait is
+  }, { cancel: 'Keep Going' });

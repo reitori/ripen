@@ -16,6 +16,15 @@ export function readDays(text) {
   const n = Number(String(text ?? '').trim() || NaN);
   return Number.isInteger(n) && n >= MIN_DAYS && n <= MAX_DAYS ? n : null;
 }
+
+/** Asking to end early only starts a wait. The challenge goes on meanwhile, and the person can still take it back. */
+// OPEN QUESTION: is a day the right wait? It should be long enough for a weak moment to pass.
+export const EARLY_WAIT = 24 * 3600e3;
+/** When a challenge stops: at its end, or when the wait is over (`quits`), whichever comes first. */
+export const endOf = (run) => Math.min(run.until, run.quits ?? Infinity);
+/** In its last day a challenge is over before a wait would be. */
+export const canQuit = (run, now) => !run.quits && run.until - now > EARLY_WAIT;
+
 const count = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 /** "13 days", "5 hours" or "12 minutes" until `until`, rounded up. */
 export function timeLeft(until, now) {

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { closes, isIts, isLecture, readDays, readOpen, timeLeft } from '../src/shared/challenge.js';
+import { Challenge } from '../src/main/challenge.js';
 import { readTitle as read } from '../src/main/titles.js';
 
 const video = (title, more) => ({ url: 'https://www.youtube.com/watch?v=abc', title: `${title} - YouTube`, ...more });
@@ -70,4 +71,29 @@ test('lengths and the time that is left', () => {
   assert.deepEqual(['14', ' 3 ', 365, 0, 366, '1.5', '', 'two', null, -2].map(readDays), [14, 3, 365, null, null, null, null, null, null, null]);
   const min = 60000; const day = 24 * 60 * min;
   assert.deepEqual([14 * day, 14 * day - 5 * min, day + min, day, 90 * min, 30 * min, 1000].map((ms) => timeLeft(ms, 0)), ['14 days', '14 days', '2 days', '24 hours', '2 hours', '30 minutes', '1 minute']);
+});
+
+test('ending early takes a day, and can be taken back', (t) => {
+  const hour = 3600e3; const ended = [];
+  t.mock.timers.enable({ apis: ['Date'], now: new Date(2027, 0, 4, 9).getTime() });
+  const store = { data: {} };
+  const it = new Challenge({ store, changed: () => {}, over: (run, early) => ended.push([run.days, early]) });
+  const { startChallenge: start, endChallenge: end, keepChallenge: keep } = it.commands;
+  const pass = (hours) => { t.mock.timers.tick(hours * hour); it.tick(); };
+
+  start({ days: 14 }); end();
+  pass(23); assert.ok(it.on);
+  end(); pass(0.5); assert.ok(it.on, 'asking again changes nothing');
+  keep(); pass(24); assert.ok(it.on, 'taken back');
+  end(); pass(23.5); assert.ok(it.on, 'a whole new wait');
+  pass(0.5); assert.ok(!it.on); assert.deepEqual(ended, [[14, true]]);
+  assert.equal(store.data.challenge.run, null); assert.equal(store.data.challenge.past.length, 1);
+
+  // In the last day there is nothing to wait for, and the end is a real one
+  start({ days: 1 }); end(); assert.equal(store.data.challenge.run.quits, undefined);
+  pass(24); assert.deepEqual(ended[1], [1, false]);
+  // Kept across a restart, also one that lasts longer than the wait
+  start({ days: 14 }); end();
+  const next = new Challenge({ store: { data: JSON.parse(JSON.stringify(store.data)) }, changed: () => {}, over: (run, early) => ended.push([run.days, early]) });
+  t.mock.timers.tick(30 * hour); assert.ok(!next.on); next.tick(); assert.deepEqual(ended[2], [14, true]);
 });

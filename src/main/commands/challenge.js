@@ -8,10 +8,11 @@ import { showMain } from '../windows.js';
 export function startChallenges() {
   my.challenge = new Challenge({
     store: my.store, pages, about: askAbout, changed, training,
-    over: (run) => notify('Challenge complete', `${run.days === 1 ? 'One day' : `${run.days} days`} without YouTube and Reddit, except to learn.`, showMain, true),
+    over: (run, early) => (early ? notify('Challenge ended early', 'YouTube and Reddit are open again.', showMain, true)
+      : notify('Challenge complete', `${run.days === 1 ? 'One day' : `${run.days} days`} without YouTube and Reddit, except to learn.`, showMain, true)),
   });
 }
 const ask = (name) => (arg) => my.challenge.commands[name](arg);
-export const challenge = Object.fromEntries(['startChallenge', 'endChallenge', 'leaveOpen', 'closeAgain', 'openAgain'].map((name) => [name, ask(name)]));
+export const challenge = Object.fromEntries(['startChallenge', 'endChallenge', 'keepChallenge', 'leaveOpen', 'closeAgain', 'openAgain'].map((name) => [name, ask(name)]));
 
 inState(() => ({ challenge: my.challenge.state() }));
