@@ -38,7 +38,10 @@ export function watchHands(engine) {
 }
 /** The time to save a session with. One that ended by itself carries the time of the last thing that a person did. */
 export const savedAt = () => (connected() ? acting || last().at || Date.now() : Date.now());
-/** An alarm sounds once, on the device where the session was started. If that phone can't ring, this Mac does. */
+/**
+ * An alarm sounds once, on the device where the session was started. If that phone can't ring, this Mac does.
+ * OPEN QUESTION: is that right, or should the Mac always ring too? Then this is always true.
+ */
 export const ringsHere = () => !(connected() && last().device === 'phone' && (last().bell === 'clock' || my.phone.phones > 0));
 
 // ---- What the phone gets --------------------------------------------------
@@ -84,7 +87,9 @@ function adopt({ id, updatedAt, device, bell, ...state }) {
   const lost = cutOff(Engine, my.engine.s, { ...state, updatedAt });
   if (lost) takeSession({ ...lost, updatedAt: was.at });
   my.store.data.shared = { ...was, at: updatedAt, device, bell };
-  my.engine.set(state); // from here on it is as if it had been started on this Mac: Do Not Disturb, blocked apps and links
+  // From here on it is as if it had been started on this Mac.
+  // OPEN QUESTION: that includes Do Not Disturb and blocked apps and links. Or should those only follow sessions that are started on the Mac?
+  my.engine.set(state);
   my.engine.tick(); // it may be over by now
 }
 

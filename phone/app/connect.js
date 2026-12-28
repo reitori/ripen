@@ -42,5 +42,5 @@ export function connect(done) {
   const paste = h('button', { class: 'big quiet', onclick: async () => { try { field.value = await navigator.clipboard.readText(); if (readCode(field.value)) go(); } catch { field.focus(); } } }, 'Paste');
   if (given && given !== db.refused) { field.value = showCode(given); queueMicrotask(() => go(given)); }
   return h('div', { class: 'steps' }, picture, h('h1', {}, 'Connect to your Mac'),
-    h('p', {}, 'In Ripen on your Mac, open Settings and choose Connect iPhone. Enter the code that it shows.'), field, says, button, paste);
+    h('p', {}, 'In Ripen on your Mac, open Settings and choose iPhone. Enter the code that it shows.'), field, says, button, paste);
 }

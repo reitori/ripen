@@ -52,6 +52,15 @@ Plain JavaScript on Electron, no build step. Start it with `npm install && npm s
 - `renderer/plans.js` draws the plans and the switch, and `calendar.js` holds both calendars in each day (`.lay`). `data-main` says which one is in front and `data-over` whether the other shows through. The settings are `calendarMain` and `calendarOver`.
 - Ripen asks Google only while the calendar page is on screen, at most every five minutes. A test can bring its own server with `RIPEN_CALENDAR`, which then stands in for all of Google.
 
+## The iPhone
+- The phone has a small web app of its own, not a build of this one: `phone/app/` is what it shows, `phone/service/` is a Cloudflare Worker with one Durable Object that passes changes on. Both belong to the person, in their own free Cloudflare account. `phone/files.mjs` puts the app together from `phone/app/` and the parts it shares with the Mac app (the engine, habits, the Regular theme).
+- `main/online.js` puts it online with the person's key, with the same calls that Cloudflare's `wrangler deploy` makes, so nobody needs Terminal. When a new Ripen brings a new phone app, `Phone.refresh` puts that online too.
+- A code of 25 characters connects the devices (`shared/phone-link.js`). From it come a token, which lets a device in, and keys that never leave the devices. The service sees scrambled ids, the times of changes and when to ring, nothing else. Address, code and Cloudflare key are in `phone.json` in the app's data folder, readable by this person only, and never in a backup, in iCloud or in the state that the windows get.
+- Records go over as they are (`id`, `updatedAt`, the newest wins). `main/iphone.js` decides which: tags, tasks of the day, habits with 400 days, a few settings and the timer. Weekly goals, ratings and old sessions stay on the Mac.
+- Both devices run the same `Engine` on the same state. Only what a person does makes a new state (`watchHands`), with that moment as its time. What follows by itself, each device works out alone and saves with the time of the last thing that a person did, so both save the same record, and it never wins over something a person did on the other device.
+- An alarm sounds once, where the session was started. A web app can't ring while the phone is locked, so the service sends a notification at the right moment.
+- Tests: `test/iphone.test.js`, `test/phone*.test.js`, `test/online.test.js`, and `phone/test/` against `wrangler dev`. `RIPEN_CLOUDFLARE` and `RIPEN_PHONE` give the app a pretend Cloudflare and a local service.
+
 ## The time of day above the timer
 `.time-now` sits just above `#clock` in the home page and follows 24-Hour Time. A theme that puts art right above the timer has to leave about 20 px for it, as `field-guide/theme.css` does.
 

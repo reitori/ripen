@@ -206,7 +206,7 @@ function settings() {
   again = sheet('Settings', (close) => {
     const p = bell.permission();
     return [
-      item('Notifications', { on: 'When a session or a break is over that you started here', ask: 'Off', no: 'Turned off. Open the iPhone’s Settings > Notifications > Ripen.', never: 'Add Ripen to the Home Screen first' }[p],
+      item('Notifications', { on: 'When a session or a break is over that you started here. For Do Not Disturb, allow Ripen in Settings > Focus.', ask: 'Off', no: 'Turned off. Open the iPhone’s Settings > Notifications > Ripen.', never: 'Add Ripen to the Home Screen first' }[p],
         p === 'ask' && h('button', { class: 'small', onclick: turnOn }, 'Turn On'), p === 'on' && h('button', { class: 'small', onclick: () => bell.signUp(true).then(bell.test).then(() => toast('A test is on its way'), () => toast('That did not work. Try again in a moment.')) }, 'Test')),
       item('Ring in Silent Mode', 'With a timer of the iPhone’s Clock', toggle(db.clock, 'Ring in Silent Mode', (on) => { if (on) { clockSheet(); return; } db.clock = false; save(); again(); })),
       item('Your Mac', since(), h('button', { class: 'small', onclick: () => { sync().then(() => again()); } }, 'Sync')),

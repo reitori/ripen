@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { phoneApp, service } from '../../phone/files.mjs';
 
-const API = 'https://api.cloudflare.com/client/v4';
+export const API = 'https://api.cloudflare.com/client/v4';
 /** The page where a person makes a key for Ripen, with everything filled in. */
 export const KEY_PAGE = `https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=${encodeURIComponent(JSON.stringify([{ key: 'workers_scripts', type: 'edit' }, { key: 'account_settings', type: 'read' }]))}&accountId=*&zoneId=all&name=Ripen`;
 export const SIGN_UP = 'https://dash.cloudflare.com/sign-up';
