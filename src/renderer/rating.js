@@ -3,7 +3,7 @@
 // The days before it stand above, the oldest at the top, as in a book. So the
 // timer, just below, is always one swipe away from today.
 import { cmd, h, icon, roundButton, toast } from './ui.js';
-import { app, tagOf } from './state.js';
+import { app, elapsedMs, tagOf } from './state.js';
 import { listLook, pieceImg } from './pieces.js';
 import { backdrop, many } from './theme.js';
 import { deck, lay } from './deck.js';
@@ -13,6 +13,7 @@ import { showHabits } from './summary.js';
 import { draw as drawSkills, saveSkills, scrollSkills, showGoal, skillsAtEnd, skillsAtLeft, skillsPage } from './skills.js';
 import { addDays, dayName, dayStart, fmtDur, period, shiftPeriod, shortDate, weekStartOf } from '../shared/stats.js';
 import { byDay, dayKey, dayTime, dayToRate, fmtMean, toRate } from '../shared/ratings.js';
+import { timeSpent } from '../shared/tasks.js';
 
 const SCALE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const PAGE = 30; // days that are read back at a time
@@ -72,7 +73,10 @@ function tasksByDay() {
   return days;
 }
 async function forget(id) { if (await cmd('deleteTasks', [id])) toast('Task deleted', '', () => cmd('restoreTasks', [id])); }
-const doneTasks = (list) => [h('h3', {}, 'Tasks Finished'), h('div', { class: 'card did' }, list.map((t) => h('div', {}, icon('check', 13), h('span', {}, t.text), h('button', { 'aria-label': 'Delete', title: 'Delete', onclick: () => forget(t.id) }, icon('close', 12)))))];
+function doneTasks(list) {
+  const sumOf = timeSpent(app.s.sessions, app.s.engine, elapsedMs() / 1000);
+  return [h('h3', {}, 'Tasks Finished'), h('div', { class: 'card did' }, list.map((t) => h('div', {}, icon('check', 13), h('span', {}, t.text), sumOf(t) >= 60 && h('small', {}, fmtDur(sumOf(t), ' ')), h('button', { 'aria-label': 'Delete', title: 'Delete', onclick: () => forget(t.id) }, icon('close', 12)))))];
+}
 
 function dayPage(p, days, did, show, go) {
   const day = dayKey(p.start);

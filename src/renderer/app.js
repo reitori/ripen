@@ -14,7 +14,7 @@ import { SCENES } from './scenes.js';
 import { drawPlates, watchPlates } from './plates.js';
 import { refreshPanel, savePanel } from './panel.js';
 import { offerRecap } from './recap.js';
-import { hopTasks, refreshTasks, saveTasks, tasksPopup, wantHop } from './tasks.js';
+import { hopTasks, refreshTasks, saveTasks, tasksPopup, tickTasks, wantHop } from './tasks.js';
 import { askLink } from './links.js';
 import { offerTour } from './tour.js';
 import { swipes } from './swipe.js';
@@ -58,7 +58,7 @@ function schedule() {
   const waits = [60000 - (now % 60000)];
   if (['focus', 'break'].includes(e.phase) && !e.pausedAt) waits.push(1000 - (elapsedMs(e) % 1000));
   if (e.phase === 'done') waits.push(60000 - ((now - e.completedAt) % 60000));
-  beat = setTimeout(() => { tickHome(); schedule(); }, Math.min(...waits) + 8);
+  beat = setTimeout(() => { tickHome(); tickTasks(); schedule(); }, Math.min(...waits) + 8);
 }
 window.ripen.on('seen', (yes) => {
   if (yes === seen) return;

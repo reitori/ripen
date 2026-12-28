@@ -142,11 +142,11 @@ export function slideIn(title, build, { side = 'right', onClose, me = {} } = {})
 }
 
 /** A small menu next to the control that opened it. */
-export function menu(anchor, items, { selected, multi = false, pick }) {
+export function menu(anchor, items, { selected = () => false, multi = false, pick, className = '', role = multi ? 'menuitemcheckbox' : 'menuitemradio' }) {
   const me = {};
-  const list = h('div', { class: 'menu glass', role: 'menu' });
+  const list = h('div', { class: `menu glass ${className}`, role: 'menu' });
   const draw = () => list.replaceChildren(...items().map((it) => h('button', {
-    role: multi ? 'menuitemcheckbox' : 'menuitemradio', 'aria-checked': String(selected(it.id)), class: selected(it.id) ? 'on' : '',
+    role, 'aria-checked': role === 'menuitem' ? null : String(selected(it.id)), class: selected(it.id) ? 'on' : '',
     onclick: () => { pick(it.id); if (multi) draw(); else me.close(); },
   }, h('span', { class: 'tick' }, selected(it.id) ? icon('check', 13) : ''), it.color && h('i', { class: 'swatch', style: { background: it.color } }), it.label)));
   const shade = h('div', { class: 'shade clear', onpointerdown: (e) => { if (e.target === shade) me.close(); } }, list);
@@ -166,6 +166,12 @@ export function menu(anchor, items, { selected, multi = false, pick }) {
   const on = list.querySelector('.on') || list.firstElementChild;
   on?.focus({ preventScroll: true });
   on?.scrollIntoView({ block: 'center' });
+}
+
+/** What can be done with something: a menu of `[icon, label, run]`, which runs one of them once it has closed. */
+export function actions(anchor, list) {
+  const all = list.filter(Boolean);
+  menu(anchor, () => all.map(([name, label], id) => ({ id, label: [icon(name, 15), label] })), { role: 'menuitem', className: 'actions', pick: (id) => queueMicrotask(all[id][2]) });
 }
 
 export function confirmSheet(title, text, action, run, { danger = true, cancel = 'Cancel' } = {}) {

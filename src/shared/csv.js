@@ -78,10 +78,10 @@ const quote = (v) => {
 };
 const iso = (t) => { const d = new Date(t); const p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; };
 
-export function writeSessions(sessions, tagName) {
-  const lines = [['Start', 'End', 'Minutes', 'Tag', 'Status', 'Note']];
+export function writeSessions(sessions, tagName, taskName = () => '') {
+  const lines = [['Start', 'End', 'Minutes', 'Tag', 'Status', 'Note', 'Task']];
   for (const s of [...sessions].sort((a, b) => a.start - b.start)) {
-    lines.push([iso(s.start), iso(s.end), Math.round(s.focusSec / 6) / 10, tagName(s.tagId), s.status === 'done' ? 'completed' : 'abandoned', s.note]);
+    lines.push([iso(s.start), iso(s.end), Math.round(s.focusSec / 6) / 10, tagName(s.tagId), s.status === 'done' ? 'completed' : 'abandoned', s.note, s.taskId && taskName(s.taskId)]);
   }
   return `${lines.map((l) => l.map(quote).join(',')).join('\r\n')}\r\n`;
 }

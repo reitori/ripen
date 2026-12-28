@@ -1,22 +1,54 @@
 // The tasks of the day and the goals of the week: a small popup over its button
 // in the corner of the home screen, for those who want it. The logbook keeps
 // what was finished, day by day.
-import { cmd, h, icon, segmented, slideIn, toast } from './ui.js';
-import { app } from './state.js';
+import { cmd, confirmSheet, h, icon, segmented, slideIn, toast } from './ui.js';
+import { app, elapsedMs } from './state.js';
 import { lines } from './lines.js';
+import { askGiveUp } from './home.js';
 import { sprout } from './cheer.js';
-import { goalsOf, isDaily, weekKey } from '../shared/tasks.js';
-import { addDays, shortDate, weekStartOf } from '../shared/stats.js';
+import { goalsOf, isDaily, timeSpent, weekKey } from '../shared/tasks.js';
+import { addDays, fmtDur, shortDate, weekStartOf } from '../shared/stats.js';
 
 let me = null; // the open popup
 let tab = 'day'; // or 'week'
 let week = null; // any moment in the week on show, or null for this week
 let top; let list; let none; let add; let bar; let count;
-const rows = lines(() => (tab === 'week' ? 'Goal' : 'Task'), { finished: (_task, at) => sprout(at) });
+const rows = lines(() => (tab === 'week' ? 'Goal' : 'Task'), { finished: (_task, at) => sprout(at), beside: spent, more: choices });
 
 const waiting = () => app.s.tasks.filter((t) => isDaily(t) && !t.done).sort((a, b) => a.created - b.created);
 const finished = () => app.s.tasks.filter((t) => isDaily(t) && t.done && !t.away).sort((a, b) => b.done - a.done);
 const weekStart = (t = week ?? Date.now()) => weekStartOf(t, app.s.settings.weekStart);
+
+// ---- Sessions on a task ----
+const working = (task) => app.s.engine.phase === 'focus' && app.s.engine.taskId === task.id;
+let sumOf = () => 0; // how long each task took so far
+const addUp = () => { sumOf = timeSpent(app.s.sessions, app.s.engine, elapsedMs() / 1000); };
+/** How long the person has spent on it, at the end of its line. */
+function spent(task, place) {
+  const sec = sumOf(task); const now = working(task);
+  const text = sec >= 60 || now ? fmtDur(sec - (sec % 60), ' ') : '';
+  if (place.textContent !== text) place.textContent = text;
+  place.classList.toggle('on', now);
+  place.title = now ? 'You are working on this now' : text && `${text} spent on this so far`;
+}
+/** Each second while the clock runs. */
+export function tickTasks() {
+  if (!me || !app.s.engine.taskId || app.s.engine.phase !== 'focus') return;
+  addUp(); rows.touch(app.s.engine.taskId);
+}
+function choices(task) {
+  if (working(task)) return [['stop', 'Finish Session', askGiveUp]];
+  const from = tab === 'week' && !task.done && weekStart() < weekStart(Date.now());
+  return [['play', 'Start Session', () => begin(task)], from && ['right', 'Move to This Week', () => cmd('saveTask', { id: task.id, week: weekKey(Date.now(), app.s.settings.weekStart) })]];
+}
+/** Start a stopwatch for it. If another session is running, ask first. */
+function begin(task) {
+  const start = () => { me?.close(); return cmd('start', { taskId: task.id }); };
+  const { phase, mode, extending } = app.s.engine;
+  if (phase !== 'focus') { start(); return; }
+  const early = !extending && elapsedMs() / 1000 < app.s.minSaveSec;
+  confirmSheet('Switch to this task?', `Your session ends here${early ? '. It is under five minutes, so it is not saved' : mode === 'stopwatch' || extending ? ' and is saved' : ' and is kept as given up'}. Then a stopwatch starts for “${task.text}”.`, 'Switch', start, { danger: false, cancel: 'Keep Going' });
+}
 
 // ---- Asking for attention ----
 const HOPS = 3600; // ms it takes
@@ -98,7 +130,7 @@ function drawTop() {
 
 export function refreshTasks() {
   if (!me) return;
-  drawTop();
+  drawTop(); addUp();
   if (tab === 'week') {
     const all = goalsOf(app.s.tasks, weekStart(), app.s.settings.weekStart);
     rows.fill(list, all);

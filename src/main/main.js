@@ -653,7 +653,8 @@ const removedTasks = new Map();
 const removedSkills = new Map();
 const removedHabits = new Map();
 const commands = {
-  start({ tagId, minutes, mode } = {}) {
+  start({ tagId, minutes, mode, taskId } = {}) {
+    if (taskId) { commands.startTask(taskId); return; }
     const s = settings();
     const id = tagId ?? s.lastTagId;
     const tag = liveTags().find((t) => t.id === id) || liveTags().find((t) => !t.archived);
@@ -661,6 +662,16 @@ const commands = {
     const how = mode ?? s.lastMode;
     Object.assign(s, { lastTagId: tag?.id ?? null, lastMode: how, ...(how === 'countdown' ? { lastMinutes: m } : {}) });
     engine.start({ tagId: tag?.id ?? null, minutes: m, mode: how });
+  },
+  /** Start a stopwatch for a task or a weekly goal. A session that is running ends first, and is kept as if the person had stopped it. */
+  startTask(id) {
+    const task = store.data.tasks.find((t) => t.id === id && !t.deleted);
+    if (!task) throw new Error('That task is no longer there.');
+    if (engine.s.phase === 'focus') engine.finish();
+    // OPEN QUESTION: a session needs a tag, so this takes the tag of the task's last session, or else the one chosen on the home screen. Should a task have a tag of its own?
+    const last = store.data.sessions.filter((s) => s.taskId === id && !s.deleted).sort((a, b) => b.start - a.start)[0];
+    const tag = liveTags().find((t) => t.id === last?.tagId && !t.archived) || liveTags().find((t) => t.id === settings().lastTagId) || liveTags().find((t) => !t.archived);
+    engine.start({ tagId: tag?.id ?? null, mode: 'stopwatch', taskId: id });
   },
   pause: () => engine.pause(), resume: () => engine.resume(), giveUp: () => engine.giveUp(), finish: () => engine.finish(),
   /** Where the mouse is in the window. macOS doesn't tell a window behind another app that the mouse moves over it. */
@@ -843,7 +854,7 @@ const commands = {
     fs.writeFileSync(file, png(data));
     new electron.ShareMenu({ filePaths: [file] }).popup(win ? { window: win } : {});
   },
-  exportCSV: () => save(`Ripen ${stamp()}.csv`, writeSessions(store.data.sessions.filter((s) => !s.deleted), tagName)),
+  exportCSV: () => save(`Ripen ${stamp()}.csv`, writeSessions(store.data.sessions.filter((s) => !s.deleted), tagName, (id) => store.data.tasks.find((t) => t.id === id)?.text)),
   backup: () => save(`Ripen backup ${stamp()}.json`, JSON.stringify({ version: 1, tags: store.data.tags, sessions: store.data.sessions, ratings: store.data.ratings, tasks: store.data.tasks, skills: store.data.skills, habits: store.data.habits }, null, 1)),
   async restore() {
     const text = await pickFile(['json']);
@@ -1030,6 +1041,10 @@ app.whenReady().then(() => {
       // Decided once. Keep Going saves the same session again, and that keeps what it has.
       if (!live.some((x) => x.id === s.id) && isFind(s, live)) s.rare = true;
       store.upsertSession(s); queueSync();
+    },
+    onDrop({ taskId, sec }) {
+      const task = store.data.tasks.find((t) => t.id === taskId && !t.deleted);
+      if (task) store.upsertTask({ id: taskId, extraSec: (task.extraSec || 0) + sec });
     },
     onEvent: onEngine,
   });

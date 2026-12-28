@@ -29,11 +29,11 @@ export function primaryAction() {
   return cmd(e.pausedAt ? 'resume' : 'pause');
 }
 
-function askGiveUp() {
+export function askGiveUp() {
   const e = app.s.engine;
   const early = elapsedMs() / 1000 < app.s.minSaveSec;
   if (e.mode === 'stopwatch' || e.extending) {
-    if (early && !e.extending) confirmSheet('Stop now?', 'Sessions under five minutes are not saved.', 'Stop', () => cmd('giveUp'), { cancel: 'Keep Going' });
+    if (early && !e.extending) confirmSheet('Stop now?', `Sessions under five minutes are not saved.${e.taskId ? ' The time still counts for your task.' : ''}`, 'Stop', () => cmd('giveUp'), { cancel: 'Keep Going' });
     else cmd('finish');
     return;
   }
@@ -52,7 +52,7 @@ function dots() {
 
 function tagPill(id, extra) {
   const t = tagOf(id);
-  return h('span', { class: 'pill' }, h('i', { class: 'swatch', style: { background: t.color } }), t.name, extra && h('small', {}, extra));
+  return h('span', { class: 'pill' }, h('i', { class: 'swatch', style: { background: t.color } }), t.name, extra && h('small', { title: extra }, extra));
 }
 
 function doneCard(e) {
@@ -92,7 +92,7 @@ export function drawHome(go) {
       h('div', { class: 'under' },
         e.phase === 'idle' && !st.focusTimeSet && h('button', { class: 'bubble', onclick: timeSheet }, 'Choose Your Time'),
         e.phase === 'idle' && st.focusTimeSet && h('button', { class: 'tag-label', title: 'Choose a tag', onclick: tagOverlay }, tagOf(st.lastTagId).name, icon('right', 14)),
-        run && tagPill(e.tagId, e.extending ? 'Extra time' : e.pausedAt ? 'Paused' : ''),
+        run && tagPill(e.tagId, e.extending ? 'Extra time' : e.pausedAt ? 'Paused' : app.s.tasks.find((t) => t.id === e.taskId)?.text),
         e.phase === 'break' && h('span', { class: 'pill' }, h('i', { class: 'swatch', style: { background: 'var(--calm)' } }), e.breakKind === 'long' ? 'Long Break' : 'Short Break'),
         e.phase !== 'idle' && dots(), tools),
     ],

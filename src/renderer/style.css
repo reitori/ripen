@@ -126,7 +126,7 @@ button:disabled { opacity: .4; }
 .bubble:hover { filter: brightness(1.07); }
 .pill { height: 34px; padding: 0 15px; border-radius: 17px; background: rgba(var(--ink),.09); display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
 button.pill:hover { background: rgba(var(--ink),.15); }
-.pill small { color: var(--mid); font-size: 12px; }
+.pill small { color: var(--mid); font-size: 12px; max-width: min(300px, 38vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tools { display: flex; gap: 10px; opacity: 0; transition: opacity .25s; }
 .dots { display: flex; gap: 7px; }
 .dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(var(--ink),.17); }
@@ -179,6 +179,9 @@ input[type=range]::-webkit-slider-thumb { appearance: none; width: 20px; height:
 .sheet .segmented { width: fit-content; }
 .menu { position: fixed; min-width: 158px; max-height: 320px; overflow: auto; border-radius: 15px; padding: 5px; background: var(--glass); }
 .menu button { display: flex; align-items: center; gap: 7px; width: 100%; height: 30px; padding: 0 13px 0 6px; border-radius: 10px; text-align: left; }
+.menu.actions button { gap: 9px; padding: 0 15px 0 10px; }
+.menu.actions .tick { display: none; }
+.menu.actions svg { flex: none; color: var(--soft); }
 .menu button:hover, .menu button:focus-visible { background: rgba(var(--ink),.12); outline: none; }
 .tick { width: 15px; }
 
@@ -807,6 +810,12 @@ html:has(body.float) { background: none; }
 .task:is(:hover, :has(:focus-visible)) .away { opacity: 1; }
 .task.done textarea { color: var(--mid); text-decoration: line-through; }
 .task.done .tick-off i { background: var(--accent-deep); color: var(--on-accent); box-shadow: none; }
+.task .more { color: var(--mid); opacity: .55; }
+.task:is(:hover, :has(:focus-visible)) .more { opacity: 1; }
+.task .more:hover { color: var(--text); background: rgba(var(--ink),.1); }
+.tasks .beside-line { flex: none; padding: 7px 1px 0 3px; color: var(--mid); font-size: 11.5px; font-weight: 650; line-height: 1.4; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tasks .beside-line:empty { display: none; }
+.tasks .beside-line.on { color: var(--accent); }
 .tasks-done { display: flex; align-items: center; justify-content: space-between; color: var(--mid); font-size: 12px; padding: 9px 4px 3px 9px; }
 .tasks-done button { padding: 3px 7px; border-radius: 9px; font-weight: 700; }
 .tasks-done button:hover { color: var(--text); background: rgba(var(--ink),.08); }
@@ -847,6 +856,7 @@ body:has(.panel.tasks:not(.leaving)) .edge.sw { visibility: hidden; }
 .did div { display: flex; align-items: flex-start; gap: 9px; font-size: 13.5px; font-weight: 600; line-height: 1.45; }
 .did span { flex: 1; min-width: 0; overflow-wrap: anywhere; user-select: text; }
 .did svg { flex: none; margin-top: 3px; color: var(--accent); }
+.did small { flex: none; color: var(--mid); font-size: 12px; margin-top: 1px; }
 .did button { width: 22px; height: 20px; display: grid; place-items: center; border-radius: 7px; opacity: 0; }
 .did button svg { margin: 0; color: var(--mid); }
 .did div:hover button, .did button:focus-visible { opacity: 1; }

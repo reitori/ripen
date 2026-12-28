@@ -7,11 +7,12 @@ const idle = () => ({
   phase: 'idle', mode: 'countdown', tagId: null, plannedSec: 0, startedAt: 0,
   pausedAt: null, pausedMs: 0, extending: false, sessionId: null,
   completedAt: null, breakKind: null, breakSec: 0,
+  taskId: null, // the task or weekly goal that the session was started from
 });
 
 export class Engine {
-  constructor({ now = Date.now, newId, getSettings, onSave, onEvent, saved }) {
-    Object.assign(this, { now, newId, getSettings, onSave, onEvent });
+  constructor({ now = Date.now, newId, getSettings, onSave, onDrop, onEvent, saved }) {
+    Object.assign(this, { now, newId, getSettings, onSave, onDrop, onEvent });
     this.s = { ...idle(), cyclePos: 0, cycleDay: null, ...(saved || {}) };
   }
 
@@ -32,12 +33,12 @@ export class Engine {
   set(patch) { this.s = { ...this.s, ...patch }; this.onEvent('change'); }
   reset() { this.set(idle()); }
 
-  start({ tagId = null, minutes = 25, mode = 'countdown' } = {}) {
+  start({ tagId = null, minutes = 25, mode = 'countdown', taskId = null } = {}) {
     if (this.s.phase === 'focus') return false;
     const day = new Date(this.now()).toDateString();
     const cyclePos = this.s.cycleDay === day ? this.s.cyclePos : 0;
     this.set({
-      ...idle(), cyclePos, cycleDay: day, phase: 'focus', mode, tagId,
+      ...idle(), cyclePos, cycleDay: day, phase: 'focus', mode, tagId, taskId,
       plannedSec: mode === 'stopwatch' ? 0 : Math.round(minutes * 60),
       startedAt: this.now(), sessionId: this.newId(),
     });
@@ -63,7 +64,7 @@ export class Engine {
     if (this.s.extending) return this.finish();
     const sec = Math.floor(this.elapsedMs() / 1000);
     const keep = sec >= MIN_SAVE_SEC;
-    if (keep) this.save('abandoned', sec, this.s.pausedAt ?? this.now());
+    if (keep) this.save('abandoned', sec, this.s.pausedAt ?? this.now()); else this.drop(sec);
     this.reset();
     return keep ? 'abandoned' : 'discarded';
   }
@@ -75,7 +76,7 @@ export class Engine {
     if (s.phase !== 'focus') return null;
     if (s.mode === 'countdown' && !s.extending) return this.giveUp();
     const sec = Math.floor(this.elapsedMs() / 1000);
-    if (sec < MIN_SAVE_SEC && !s.extending) { this.reset(); return 'discarded'; }
+    if (sec < MIN_SAVE_SEC && !s.extending) { this.drop(sec); this.reset(); return 'discarded'; }
     this.complete(sec, s.pausedAt ?? this.now(), !s.extending);
     return 'done';
   }
@@ -92,9 +93,12 @@ export class Engine {
     const s = this.s;
     this.onSave({
       id: s.sessionId, tagId: s.tagId, start: s.startedAt, end, focusSec,
-      plannedSec: s.plannedSec, mode: s.mode, status,
+      plannedSec: s.plannedSec, mode: s.mode, status, ...(s.taskId ? { taskId: s.taskId } : {}),
     });
   }
+
+  /** Too short to be saved as a session. A task still wants to know how long it took. */
+  drop(sec) { if (this.s.taskId && sec > 0) this.onDrop?.({ taskId: this.s.taskId, sec }); }
 
   /** Keep working on the finished tomato. Time since the bell is included. */
   extend() {

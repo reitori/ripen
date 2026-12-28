@@ -4,6 +4,8 @@
 //   a goal file         { id, text: its label, file: true } (see goal-files.js)
 //   a big goal          { id, text, goal: true }, and their heading, with the id 'goals'
 // Each also has `created`, `done` (a time or null), `away` (off the list, but still in the logbook) and `updatedAt`.
+// The time spent on one is never saved with it: it is the sum of the sessions that carry its id as `taskId`, so it
+// stays right when a session is changed or deleted. `extraSec` is time without a session, from a file or too short for one.
 import { addDays, weekStartOf } from './stats.js';
 import { dayKey, dayTime } from './ratings.js';
 
@@ -22,4 +24,14 @@ export const weekKey = (t, first = 0) => dayKey(weekStartOf(t, first));
 export function goalsOf(tasks, week, first = 0) {
   return tasks.filter((t) => isWeekly(t) && !t.away && weekOf(t.week, first) === week)
     .sort((a, b) => !!a.done - !!b.done || a.created - b.created);
+}
+
+/** How long each task took so far, as a function of the task. The running session counts with the `running` seconds it has. */
+export function timeSpent(sessions, engine = null, running = 0) {
+  const live = engine?.phase === 'focus' ? engine.sessionId : null; // with Keep Going, an earlier part of it is saved already
+  const sec = new Map();
+  const add = (id, n) => sec.set(id, (sec.get(id) || 0) + n);
+  for (const s of sessions) if (s.taskId && !s.deleted && s.id !== live) add(s.taskId, s.focusSec);
+  if (live && engine.taskId) add(engine.taskId, running);
+  return (task) => (sec.get(task.id) || 0) + (task.extraSec || 0);
 }

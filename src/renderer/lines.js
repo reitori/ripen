@@ -1,9 +1,9 @@
 // Lines that can be ticked off, changed and deleted: the tasks on the home
 // screen and the goals in the logbook. Both are records in `app.s.tasks`.
-import { cmd, h, icon, toast } from './ui.js';
+import { actions, cmd, h, icon, toast } from './ui.js';
 
-/** `kind` is what one of them is called, or a function that says so. `beside` fills a place at the end of each line. With `sure`, a question that has to be answered with Yes before a line is ticked off. `finished` hears about each one that is, and where its circle was. */
-export function lines(kind, { sure = null, finished = null, beside = null } = {}) {
+/** `kind` is what one of them is called, or a function that says so. `beside` fills a place at the end of each line. With `sure`, a question that has to be answered with Yes before a line is ticked off. `finished` hears about each one that is, and where its circle was. With `more`, a function that gives a task's actions (see `actions` in ui.js), three dots stand where the cross to delete it would be. */
+export function lines(kind, { sure = null, finished = null, beside = null, more = null } = {}) {
   const what = () => (typeof kind === 'function' ? kind() : kind);
   const rows = new Map(); // kept while the list is up, so a click or a half-typed change survives an update
 
@@ -40,7 +40,9 @@ export function lines(kind, { sure = null, finished = null, beside = null } = {}
     };
     const tick = h('button', { class: 'tick-off', role: 'checkbox', onclick: () => (sure && !row.task.done ? ask() : flip()) }, h('i', {}, icon('check', 11)));
     const extra = beside && h('span', { class: 'beside-line' });
-    const box = h('div', { class: 'task' }, tick, text, extra, h('button', { class: 'away', 'aria-label': 'Delete', title: 'Delete', onclick: () => remove([id]) }, icon('close', 13)));
+    const edit = () => { text.focus(); text.setSelectionRange(text.value.length, text.value.length); };
+    const dots = more && h('button', { class: 'more', 'aria-label': 'More', title: 'More', 'aria-haspopup': 'menu', onclick: () => actions(dots, [...more(row.task), ['pencil', 'Edit', edit], ['trash', 'Delete', () => remove([id])]]) }, icon('more', 16));
+    const box = h('div', { class: 'task' }, tick, text, extra, dots || h('button', { class: 'away', 'aria-label': 'Delete', title: 'Delete', onclick: () => remove([id]) }, icon('close', 13)));
     return Object.assign(row, { text, tick, box, extra });
   }
   function rowFor(task) {
@@ -58,6 +60,8 @@ export function lines(kind, { sure = null, finished = null, beside = null } = {}
     remove,
     clear: () => rows.clear(),
     boxOf: (id) => rows.get(id)?.box,
+    /** Fill the place at the end of one line again. */
+    touch(id) { const row = rows.get(id); if (row) beside(row.task, row.extra); },
     /** Bring a list up to date, with tasks and other elements in the order given. What is already in the right place is not touched. */
     fill(list, items) {
       const at = document.activeElement;
