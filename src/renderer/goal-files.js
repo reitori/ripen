@@ -11,6 +11,7 @@ let me = null; // the open sheet
 export const files = () => app.s.tasks.filter((t) => t.file).sort((a, b) => a.created - b.created);
 const many = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`;
 const date = (day, other) => { const t = dayTime(day); return `${shortDate(t)}${day.slice(0, 4) === other?.slice(0, 4) ? '' : `, ${day.slice(0, 4)}`}`; };
+const weeksOf = (from, to) => (from === to ? `week of ${date(to)}` : `weeks of ${date(from, to)} to ${date(to)}`);
 const undo = (step) => () => cmd('undoStep', step);
 
 /** Show what changed, unless someone is typing a label. */
@@ -20,7 +21,7 @@ function about(goals, sumOf) {
   if (!goals.length) return 'No goals left on the list';
   const days = goals.map((t) => t.week).sort(); const done = goals.filter((t) => t.done).length;
   const sec = goals.reduce((n, t) => n + sumOf(t), 0);
-  return [many(goals.length, 'goal'), `weeks of ${date(days[0], days.at(-1))} to ${date(days.at(-1))}`, done && `${done} done`, sec >= 60 && fmtDur(sec, ' ')].filter(Boolean).join(' · ');
+  return [many(goals.length, 'goal'), weeksOf(days[0], days.at(-1)), done && `${done} done`, sec >= 60 && fmtDur(sec, ' ')].filter(Boolean).join(' · ');
 }
 
 /** Choose a file and take it `into` one that is there, or as a new one. */
@@ -29,7 +30,7 @@ async function bringIn(into) {
   if (!got) return;
   const left = got.skipped ? ` ${many(got.skipped, 'line')} without a goal or a week ${got.skipped === 1 ? 'is' : 'are'} left out.` : '';
   if (into) { askReplace(into, got, left); return; }
-  const span = `${many(got.goals, 'goal')}, for the weeks of ${date(got.from, got.to)} to ${date(got.to)}.${left}`;
+  const span = `${many(got.goals, 'goal')}, for the ${weeksOf(got.from, got.to)}.${left}`;
   const take = async (how) => { const step = await cmd('takeGoals', how); toast(how.into ? `“${got.name}” replaced` : `${many(got.goals, 'goal')} added`, '', undo(step)); };
   const named = (text) => files().find((f) => f.text.toLowerCase() === text.toLowerCase());
   let clash = null;
