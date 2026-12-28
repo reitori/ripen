@@ -3,6 +3,7 @@ import path from 'node:path';
 import { isDay, isScore } from '../shared/ratings.js';
 import { ALL_TOPICS } from '../shared/links.js';
 import { isSkill } from '../shared/skills.js';
+import { isHabit } from '../shared/habits.js';
 
 export const DEFAULT_SETTINGS = {
   theme: 'regular', appearance: 'dark', rotate: false, rotation: [], weekStart: 0, hour24: false, cycle: 4, shortBreak: 5, longBreak: 20,
@@ -16,7 +17,7 @@ export const DEFAULT_SETTINGS = {
   icloud: false, calendarSync: false, calendarName: 'Ripen',
   lastTagId: 'deep-work', lastMinutes: 25, lastMode: 'countdown',
   calendarView: 'week', summaryView: 'W', focusTimeSet: false, recapSeen: 0,
-  rateReminder: true, rateAt: 21 * 60, login: false,
+  habitView: 'calendar', rateReminder: true, rateAt: 21 * 60, login: false,
 };
 
 export const DEFAULT_TAGS = [
@@ -30,7 +31,7 @@ export const DEFAULT_TAGS = [
 const fresh = () => ({
   version: 5, settings: { ...DEFAULT_SETTINGS }, tags: structuredClone(DEFAULT_TAGS),
   sessions: [], engine: null, calendarMap: {},
-  ratings: [], tasks: [], skills: [],
+  ratings: [], tasks: [], skills: [], habits: [],
 });
 
 /** Version 2 calls Online Course just Course and adds Workout, version 3 adds Music, and version 4 makes Workout dark red. Tags that the person has changed or deleted stay that way. */
@@ -51,6 +52,7 @@ export function isData(d) {
     && d.tags.every((t) => t && typeof t.id === 'string' && typeof t.name === 'string')
     && (d.tasks === undefined || (Array.isArray(d.tasks) && d.tasks.every((t) => t && typeof t.id === 'string' && (t.deleted || typeof t.text === 'string')))) // older files have none
     && (d.skills === undefined || (Array.isArray(d.skills) && d.skills.every(isSkill))) // older files have none
+    && (d.habits === undefined || (Array.isArray(d.habits) && d.habits.every(isHabit))) // older files have none
     && d.sessions.every((s) => s && typeof s.id === 'string'
       && (s.deleted || (Number.isFinite(s.start) && Number.isFinite(s.end) && Number.isFinite(s.focusSec))))
     && (d.ratings === undefined || (Array.isArray(d.ratings) && d.ratings.every(isRating))); // older files have none
@@ -194,6 +196,14 @@ export class Store {
     return old;
   }
 
+  /** Keep a habit, or a day on which it was kept (see shared/habits.js). */
+  saveHabit(r, now = Date.now()) {
+    const list = this.data.habits;
+    const i = list.findIndex((x) => x.id === r.id);
+    const next = { ...r, updatedAt: later(list[i], now) };
+    if (i >= 0) list[i] = next; else list.push(next);
+  }
+
   merge(other) {
     if (!isData(other)) throw new Error('This is not a Ripen backup.');
     this.data.sessions = mergeById(this.data.sessions, other.sessions);
@@ -201,5 +211,6 @@ export class Store {
     this.data.ratings = mergeById(this.data.ratings, other.ratings || []);
     this.data.tasks = mergeById(this.data.tasks, other.tasks || []);
     this.data.skills = mergeById(this.data.skills, other.skills || []);
+    this.data.habits = mergeById(this.data.habits, other.habits || []);
   }
 }

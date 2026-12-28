@@ -16,6 +16,7 @@ import { readSessions, writeSessions } from '../shared/csv.js';
 import { fmtClock, fmtTime } from '../shared/stats.js';
 import { dayKey, isDay, isScore, isWorkout, ratingId } from '../shared/ratings.js';
 import { skillPart } from '../shared/skills.js';
+import { MOST as HABIT_NAME, markId } from '../shared/habits.js';
 import { TAG_COLORS } from '../shared/colors.js';
 import { NOISES } from '../shared/noises.js';
 import { isFind } from '../shared/finds.js';
@@ -86,7 +87,7 @@ function rotate() {
 // ---- State shared with the windows -------------------------------------
 function snapshot() {
   return {
-    settings: settings(), tags: store.data.tags, sessions: store.data.sessions.filter((s) => !s.deleted), ratings: store.data.ratings.filter((r) => !r.deleted), tasks: store.data.tasks.filter((t) => !t.deleted), skills: store.data.skills.filter((s) => !s.deleted),
+    settings: settings(), tags: store.data.tags, sessions: store.data.sessions.filter((s) => !s.deleted), ratings: store.data.ratings.filter((r) => !r.deleted), tasks: store.data.tasks.filter((t) => !t.deleted), skills: store.data.skills.filter((s) => !s.deleted), habits: store.data.habits.filter((r) => !r.deleted),
     engine: engine.s, nextBreak: engine.nextBreakKind(), sync, blockError, isMac, themeStamp: themeStamp(currentTheme()), version: app.getVersion(),
     minSaveSec: MIN_SAVE_SEC, dataFile: store.file, desk: desk ? edges() : null, canWallpaper, still: wallpaper.on ? { key: wallpaper.key } : null, hotkeyTaken, canShare, quiet: canQuiet ? quiet.state : null,
     welcome: !!store.data.welcome, canLinks, linkError: pages.error, link: asking?.card || null, morningUntil: shut() ? morningEnd() : null,
@@ -641,6 +642,7 @@ const png = (data) => { const b = Buffer.from(data || []); if (b.readUInt32BE?.(
 const removed = new Map(); // what was deleted since the app started, for Undo
 const removedTasks = new Map();
 const removedSkills = new Map();
+const removedHabits = new Map();
 const commands = {
   start({ tagId, minutes, mode } = {}) {
     const s = settings();
@@ -791,6 +793,37 @@ const commands = {
     store.saveRating(text ? { id: day, day, note: text } : { id: day, deleted: true });
     changed({ data: true });
   },
+  /** Add a habit, or change its name or color. */
+  saveHabit({ id, name, color }) {
+    const old = store.data.habits.find((r) => r.id === id && !r.deleted);
+    if (id && !old) return; // deleted on another Mac in the meantime
+    const text = clean(name, HABIT_NAME);
+    if (!text) throw new Error('Give the habit a name.');
+    if (store.data.habits.some((r) => !r.deleted && r.name && r.id !== id && r.name.toLowerCase() === text.toLowerCase())) throw new Error('You already have a habit with that name.');
+    store.saveHabit({ created: Date.now(), ...old, id: id || randomUUID(), name: text, color: /^#[0-9a-f]{6}$/i.test(color) ? color : old?.color || TAG_COLORS[0] });
+    changed({ data: true });
+  },
+  /** Say whether a habit was kept on a day. */
+  markHabit({ habit, day, kept }) {
+    if (!isDay(day) || day > dayKey(Date.now())) throw new Error('That day hasn’t come yet.');
+    if (!store.data.habits.some((r) => r.id === habit && !r.deleted)) return; // deleted on another Mac in the meantime
+    const id = markId(day, habit);
+    store.saveHabit(kept ? { id, day, habit } : { id, deleted: true });
+    changed({ data: true });
+  },
+  /** Its days stay in the list, so Undo brings it back whole. */
+  deleteHabit(id) {
+    const old = store.data.habits.find((r) => r.id === id && !r.deleted);
+    if (!old) return false;
+    removedHabits.set(id, old);
+    store.saveHabit({ id, deleted: true });
+    changed({ data: true });
+    return true;
+  },
+  restoreHabit(id) {
+    if (removedHabits.has(id)) { store.saveHabit(removedHabits.get(id)); removedHabits.delete(id); }
+    changed({ data: true });
+  },
   deleteTag(id) { store.deleteTag(id); changed({ data: true }); },
   orderTags(ids) { ids.forEach((id, order) => { if (liveTags().some((t) => t.id === id && t.order !== order)) store.upsertTag({ id, order }); }); changed({ data: true }); },
   /** The weekly recap, as a PNG that the page drew. */
@@ -802,7 +835,7 @@ const commands = {
     new electron.ShareMenu({ filePaths: [file] }).popup(win ? { window: win } : {});
   },
   exportCSV: () => save(`Ripen ${stamp()}.csv`, writeSessions(store.data.sessions.filter((s) => !s.deleted), tagName)),
-  backup: () => save(`Ripen backup ${stamp()}.json`, JSON.stringify({ version: 1, tags: store.data.tags, sessions: store.data.sessions, ratings: store.data.ratings, tasks: store.data.tasks, skills: store.data.skills }, null, 1)),
+  backup: () => save(`Ripen backup ${stamp()}.json`, JSON.stringify({ version: 1, tags: store.data.tags, sessions: store.data.sessions, ratings: store.data.ratings, tasks: store.data.tasks, skills: store.data.skills, habits: store.data.habits }, null, 1)),
   async restore() {
     const text = await pickFile(['json']);
     if (text === null) return null;
