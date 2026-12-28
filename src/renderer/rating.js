@@ -8,6 +8,8 @@ import { listLook, pieceImg } from './pieces.js';
 import { backdrop, many } from './theme.js';
 import { deck, lay } from './deck.js';
 import { goalsBox, planner, saveGoals } from './goals.js';
+import { habitRow } from './habits.js';
+import { showHabits } from './summary.js';
 import { draw as drawSkills, saveSkills, scrollSkills, showGoal, skillsAtEnd, skillsAtLeft, skillsPage } from './skills.js';
 import { addDays, dayName, dayStart, fmtDur, period, shiftPeriod, shortDate, weekStartOf } from '../shared/stats.js';
 import { byDay, dayKey, dayTime, dayToRate, fmtMean, toRate } from '../shared/ratings.js';
@@ -72,7 +74,7 @@ function tasksByDay() {
 async function forget(id) { if (await cmd('deleteTasks', [id])) toast('Task deleted', '', () => cmd('restoreTasks', [id])); }
 const doneTasks = (list) => [h('h3', {}, 'Tasks Finished'), h('div', { class: 'card did' }, list.map((t) => h('div', {}, icon('check', 13), h('span', {}, t.text), h('button', { 'aria-label': 'Delete', title: 'Delete', onclick: () => forget(t.id) }, icon('close', 12)))))];
 
-function dayPage(p, days, did, show) {
+function dayPage(p, days, did, show, go) {
   const day = dayKey(p.start);
   const today = dayStart(Date.now());
   const mine = days.get(day);
@@ -82,7 +84,7 @@ function dayPage(p, days, did, show) {
   const rated = mine?.scores.size || 0;
   const first = weekStartOf(p.start, app.s.settings.weekStart);
   const week = Array.from({ length: 7 }, (_, i) => addDays(first, i));
-  return h('div', { class: 'rate' },
+  return h('div', { class: 'rate' }, habitRow(day, () => showHabits(go, p.start)),
     h('section', { class: 'ask' }, h('h2', {}, `How was your focus ${isToday ? 'today' : `on ${longDay(p.start)}`}?`),
       rows.length > 0 && h('p', { class: 'empty' }, '1 is scattered and 10 is your very best. Click a number again to clear it.'),
       rows.length ? rows.map((r) => {
@@ -171,7 +173,7 @@ function drawLog(pane) {
   const days = byDay(app.s.ratings);
   const did = tasksByDay();
   for (const day of did.keys()) if (!days.has(day)) days.set(day, { day, start: dayTime(day), scores: new Map(), note: '', mean: null });
-  const page = dayPage(p, days, did, show);
+  const page = dayPage(p, days, did, show, leave);
   const more = () => { const was = area.scrollHeight - area.scrollTop; shown += PAGE; redraw(); const next = pane.querySelector('.scroll'); next.scrollTop = next.scrollHeight - was; };
   const area = h('div', { class: 'scroll', onscroll: () => { place = area.scrollTop; } }, before(days, did, p.start, show, more), page);
   const above = [bar(h('div', { class: 'mid' }, h('div', { class: 'stepper' }, h('button', { 'aria-label': 'Earlier', onclick: () => step(-1) }, icon('left', 13)),

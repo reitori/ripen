@@ -3,6 +3,7 @@
 import { h, icon } from './ui.js';
 import { hidePlotTip, mark, plot, spark } from './plot.js';
 import { app, tagOf } from './state.js';
+import { habitReport } from './habits.js';
 import { dayStart, dayName, fmtHour, shortDate } from '../shared/stats.js';
 import { NEEDS, PATTERN_DAYS, fmtMean, isWorkout, patterns, report } from '../shared/ratings.js';
 
@@ -101,5 +102,6 @@ export function ratingReport(p, before, show, redraw) {
     h('section', {}, best && best.mean > hardest.mean && [h('h3', {}, 'Best and Hardest'), h('div', { class: 'card notes' }, dayRow(best, show, 'Best Day'), dayRow(hardest, show, 'Hardest Day'))],
       h('h3', {}, 'Why'), h('div', { class: 'card notes' }, notes.length ? notes.map((d) => dayRow(d, show)) : h('p', { class: 'empty' }, 'What you write about a day is kept here.')),
       rep.notes.length > 4 && h('button', { class: 'wide', onclick: () => { allNotes = !allNotes; redraw(); } }, allNotes ? 'Show Less' : `See All ${rep.notes.length} Notes`)),
+    habitReport(p, show, redraw),
     only === undefined && patternCards());
 }

@@ -104,6 +104,7 @@ function helpSheet() {
     ['Can I delete a session?', 'Yes. Double-click it and press Delete, or click it in the calendar. Undo brings it back for ten seconds.'],
     ['How do I rate my day?', 'Go up from the timer to the logbook. Give each kind of session a score from 1 to 10, and write why the day was good or not if you like. Scroll up to read earlier days.'],
     ['Where are the charts of my ratings?', 'In the summary, under the Ratings tab. A week, a month or a year is the average of its days, and days without a rating are left out.'],
+    ['How do I keep track of a habit?', 'Add it in the logbook, above the timer, next to your ratings. Tick it off on each day that you keep it. In the summary, under the Ratings tab, you see it on a calendar or as a line, for a week, a month or a year. Click a day on the calendar if you forgot to tick it off.'],
     ['Can I go past the end?', 'Yes. Press Keep Going when the bell rings. The time since the bell counts too.'],
     ['I forgot to start the timer.', 'Open the calendar and press the plus button, or click an empty spot. Click a record to change it.'],
     ['Does closing the window stop the timer?', 'No. It keeps running in the menu bar. If you quit during a session, the session carries on from its start time when you open Ripen again.'],

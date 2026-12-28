@@ -518,6 +518,75 @@ input[type=range]::-webkit-slider-thumb { appearance: none; width: 20px; height:
 .lying > div > i { grid-column: 1 / -1; height: 7px; border-radius: 4px; background: rgba(var(--ink),.09); overflow: hidden; }
 .lying i i { display: block; height: 100%; border-radius: inherit; background: rgba(var(--ink),.36); }
 .lying .best i i { background: var(--accent); }
+/* Habits: ticked off in the logbook, and looked back on in the Ratings tab. */
+.habit-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: -6px; }
+.habit-row > b { margin: 0 5px 0 7px; font-size: 12.5px; font-weight: 800; }
+.habit-row > .empty { padding: 0; font-size: 12.5px; }
+.habit, .habit-add { position: relative; display: flex; align-items: center; height: 36px; max-width: 100%; border-radius: 18px; background: var(--card); font-size: 12.5px; font-weight: 700; }
+.habit:hover, .habit-add:hover { background: var(--card-hover); }
+.habit .line { display: flex; align-items: center; gap: 8px; height: 100%; min-width: 0; padding: 0 14px 0 8px; border-radius: inherit; }
+.habit i { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px var(--dim); color: transparent; }
+.habit .line:hover i { box-shadow: inset 0 0 0 2px var(--c); }
+.habit.kept { background: color-mix(in srgb, var(--c) 32%, var(--card)); }
+.habit.kept i, .habit.kept .line:hover i { background: var(--c); color: var(--block-text); box-shadow: none; }
+.habit span { max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.habit small { flex: none; color: var(--mid); font-size: 11px; font-weight: 700; }
+.habit.kept small { color: var(--soft); }
+.habit .change { position: absolute; right: 5px; background: var(--control-on); color: var(--text); border-radius: 50%; }
+.habit-add { gap: 7px; padding: 0 12px; color: var(--mid); }
+.habit-add:hover { color: var(--text); }
+.habit-see { margin-left: auto; height: 32px; padding: 0 10px; border-radius: 16px; color: var(--mid); font-size: 12px; font-weight: 700; }
+.habit-see:hover { background: rgba(var(--ink),.08); color: var(--text); }
+.change { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 9px; color: var(--mid); opacity: 0; }
+.change:hover { color: var(--text); background: rgba(var(--ink),.1); }
+.habit:hover .change, .habits .card:hover > .habit-top .change, .habit-line:hover .change, .change:focus-visible { opacity: 1; }
+.habit-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.habit-top b { font-weight: 800; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.habit-top .change { margin-right: -32px; background: var(--card); }
+.habits .card:hover > .habit-top .change, .habit-line:hover .change, .habit-top .change:focus-visible { margin-right: -6px; }
+.rate .habits { grid-column: 1 / -1; scroll-margin-top: 12px; }
+.habit-head { display: flex; align-items: center; gap: 9px; }
+.habit-head h3, .habit-head h3:first-child { margin: 0 auto 0 7px; }
+.habit-head .segmented { height: 28px; }
+.habit-head .segmented button { font-size: 11.5px; }
+.habits strong { flex: none; margin-left: auto; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.habits strong small { margin-left: 4px; color: var(--mid); font-size: 11px; font-weight: 700; }
+.habits .three { align-items: start; margin-top: 0; }
+.three p.runs { color: var(--mid); font-size: 11.5px; font-weight: 650; margin: 2px 0 11px; min-height: 0; }
+.month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 3px; margin: 0 -6px; }
+.month > small { text-align: center; color: var(--dim); font-size: 10px; font-weight: 700; padding-bottom: 3px; }
+/* A day is a circle, and a band behind it reaches to the days next to it that were kept too. */
+.day { position: relative; height: 32px; display: grid; place-items: center; color: var(--soft); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.day span { position: relative; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; }
+.day:hover:not(:disabled) span { background: rgba(var(--ink),.12); }
+.day::before { content: ''; position: absolute; inset: 1px 50%; background: color-mix(in srgb, var(--c) 42%, transparent); }
+.day.left::before { left: 0; }
+.day.right::before { right: 0; }
+.day.kept span, .day.kept:hover:not(:disabled) span { background: var(--c); color: var(--block-text); }
+.day.kept:hover:not(:disabled) span { filter: brightness(1.12); }
+.day.today span { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.day.today.kept span { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--accent); }
+.day.early { color: var(--dim); }
+.day:disabled { opacity: .3; }
+.year { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px 6px; margin: 0 -5px -3px; }
+.year button { display: grid; gap: 4px; justify-items: start; align-content: start; padding: 5px; border-radius: 9px; }
+.year button:hover:not(:disabled) { background: rgba(var(--ink),.08); }
+.year button:disabled { opacity: 1; }
+.year small { color: var(--mid); font-size: 10.5px; font-weight: 700; }
+.year span { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1.5px; width: 100%; }
+.year i { aspect-ratio: 1; border-radius: 30%; background: rgba(var(--ink),.13); }
+.year .kept { background: var(--c); }
+.year .off { background: rgba(var(--ink),.045); }
+.year .none { background: none; }
+.habit-week { padding-block: 13px; }
+.habit-week .habit-line { display: grid; grid-template-columns: minmax(130px, 1fr) repeat(7, minmax(34px, 62px)) 62px; align-items: center; min-height: 44px; }
+.habit-week .habit-line + .habit-line + .habit-line { border-top: 1px solid rgba(var(--ink),.08); }
+.habit-week .head { min-height: 22px; }
+.habit-week .head small { text-align: center; color: var(--dim); font-size: 10.5px; font-weight: 700; }
+.habit-week .head .now { color: var(--text); }
+.habit-week .habit-top > span { min-width: 0; display: grid; }
+.habit-week .habit-top small { color: var(--mid); font-size: 11px; font-weight: 650; }
+.habit-week strong { justify-self: end; }
 @media (max-width: 860px) { .rate { grid-template-columns: minmax(0, 1fr); } }
 
 /* Settings */

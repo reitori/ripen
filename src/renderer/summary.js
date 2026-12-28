@@ -19,6 +19,13 @@ let allTags = false;
 let places = {}; // how far each page is scrolled, to come back to
 
 export function openSummary() { places = {}; if (!cameFrom) { anchor = Date.now(); openReport(); } cameFrom = false; detail = null; }
+/** Open the summary at the habits, in the week, month or year that `t` is in. */
+export function showHabits(go, t) {
+  tab = 'ratings'; anchor = t; cameFrom = true;
+  go('summary');
+  const area = document.querySelector('#summary .on .scroll');
+  area.scrollTop += area.querySelector('.habits').getBoundingClientRect().top - area.getBoundingClientRect().top - 12;
+}
 export const inDetail = () => !!detail;
 /** Go back from a detail page. Returns false when there was none. */
 export function closeDetail() { if (!detail) return false; detail = null; return true; }
