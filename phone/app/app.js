@@ -1,25 +1,25 @@
-// The one screen of the phone app: the session at the top, today's tasks below.
+// The one screen of the phone app: the session at the top, today's tasks and habits below.
 import { db, reset, save } from './db.js';
-import { confirm, h, icon, sheet, toast, toggle } from './ui.js';
+import { confirm, filler, h, icon, sheet, toast, toggle } from './ui.js';
 import { act, breakKind, elapsed, limit, onClock, phase, state, tick, tooShort } from './clock.js';
 import { hangUp, line, listen, onNews, put, sync } from './talk.js';
 import * as bell from './bell.js';
 import { connect } from './connect.js';
+import { drawHabits, habits } from './habits.js';
 import { later, showCode } from './ripen/phone-link.js';
 import { tomato } from './ripen/tomato.js';
-import { PIECES, RIPE, TAGS } from './ripen/look.js';
+import { PIECES, RIPE, shade } from './ripen/look.js';
 
 const app = document.getElementById('app');
 const timer = h('section', { id: 'timer', 'aria-label': 'Session' });
-const list = h('ul', { id: 'list' });
+const list = h('ul', { id: 'list', class: 'lines' });
 const add = h('input', { id: 'add', type: 'text', placeholder: 'Add a task', 'aria-label': 'Add a task', enterkeyhint: 'done', autocomplete: 'off', maxlength: 500 });
 const hint = h('div', { id: 'hint' });
 
 // ---- Session types ----
 const types = () => db.tags.filter((t) => !t.deleted && !t.archived).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 const typeOf = (id) => db.tags.find((t) => t.id === id);
-const color = (t) => TAGS[t?.color?.toLowerCase()] || t?.color || 'var(--dim)';
-const swatch = (t) => h('i', { class: 'swatch', style: { background: color(t) } });
+const swatch = (t) => h('i', { class: 'swatch', style: { background: t ? shade(t.color) : 'var(--dim)' } });
 const chosen = () => { const all = types(); return all.find((t) => t.id === (db.tagId ?? db.settings?.lastTagId)) || all[0]; };
 const minutes = () => db.minutes ?? db.settings?.lastMinutes ?? 25;
 
@@ -172,20 +172,16 @@ function row(t) {
   li.append(field, h('button', { class: 'round small', 'aria-label': 'Delete task', onpointerdown: (e) => { e.preventDefault(); gone = true; editing = null; remove(t); } }, icon('trash', 18)));
   return li;
 }
-const rows = new Map(); // kept while nothing about them changes, so that a tap or the keyboard isn't lost in an update
+const fillTasks = filler(list);
 function drawTasks() {
-  const all = [...waiting(), ...finished()]; const seen = new Set();
-  const lines = all.map((t) => {
-    const key = `${t.updatedAt}|${editing === t.id}`; seen.add(t.id);
-    const old = rows.get(t.id); // the words are not replaced while somebody writes in them
-    if (old && (old.key === key || (editing === t.id && old.li.querySelector('input')))) return old.li;
-    const li = row(t); rows.set(t.id, { key, li }); return li;
-  });
-  for (const id of rows.keys()) if (!seen.has(id)) rows.delete(id);
-  // Row by row, because taking the row out in which somebody writes would close the keyboard.
-  for (const li of [...list.children]) if (!lines.includes(li)) li.remove();
-  lines.forEach((li, i) => { if (list.children[i] !== li) list.insertBefore(li, list.children[i] || null); });
+  fillTasks([...waiting(), ...finished()], (t) => (editing === t.id ? 'editing' : t.updatedAt), row); // the words stay while somebody writes in them
   const field = editing && list.querySelector('input'); if (field && document.activeElement !== field) { field.focus(); field.setSelectionRange(field.value.length, field.value.length); }
+}
+let night;
+/** Everything that belongs to the day, and once more when the next one begins. */
+function drawDay() {
+  drawTasks(); drawHabits();
+  clearTimeout(night); night = setTimeout(drawDay, new Date().setHours(24, 0, 1, 0) - Date.now());
 }
 
 // ---- What needs a word ----
@@ -215,11 +211,11 @@ function settings() {
       item('Ring in Silent Mode', 'With a timer of the iPhone’s Clock', toggle(db.clock, 'Ring in Silent Mode', (on) => { if (on) { clockSheet(); return; } db.clock = false; save(); again(); })),
       item('Your Mac', since(), h('button', { class: 'small', onclick: () => { sync().then(() => again()); } }, 'Sync')),
       item('Code', 'For another phone or Mac', h('button', { class: 'small', onclick: codeSheet }, 'Show')),
-      h('button', { class: 'big quiet', onclick: () => confirm('Disconnect this phone?', 'Your tasks and sessions stay on the Mac.', 'Disconnect', async () => { await bell.signOff().catch(() => {}); hangUp(); reset(db.code); draw(); }, 'Cancel') }, 'Disconnect'),
+      h('button', { class: 'big quiet', onclick: () => confirm('Disconnect this phone?', 'Your tasks, habits and sessions stay on the Mac.', 'Disconnect', async () => { await bell.signOff().catch(() => {}); hangUp(); reset(db.code); draw(); }, 'Cancel') }, 'Disconnect'),
     ];
   });
 }
-const codeSheet = () => sheet('Your Code', () => [h('p', {}, 'Whoever has this code can read and change your tasks and sessions.'), h('p', { class: 'code' }, showCode(db.code)), big('Copy', () => navigator.clipboard.writeText(showCode(db.code)).then(() => toast('Copied')))]);
+const codeSheet = () => sheet('Your Code', () => [h('p', {}, 'Whoever has this code can read and change your tasks, habits and sessions.'), h('p', { class: 'code' }, showCode(db.code)), big('Copy', () => navigator.clipboard.writeText(showCode(db.code)).then(() => toast('Copied')))]);
 const clockSheet = () => sheet('Ring in Silent Mode', (close) => [
   h('p', {}, 'Ripen can start a timer in the iPhone’s Clock, which rings in Silent mode and in every Focus. It needs a small shortcut, which you make once:'),
   h('ol', {}, h('li', {}, 'Open the Shortcuts app and tap +.'), h('li', {}, 'Add the action Start Timer.'), h('li', {}, 'Tap its number, then choose Shortcut Input. Leave it on minutes.'), h('li', {}, 'Name the shortcut ', h('strong', {}, bell.SHORTCUT), '.')),
@@ -234,8 +230,8 @@ function draw() {
   app.replaceChildren(
     h('header', { id: 'top' }, h('button', { class: 'round', 'aria-label': 'Settings', onclick: settings }, icon('gear'))),
     timer, hint,
-    h('section', { id: 'tasks', 'aria-label': 'Today' }, h('h2', {}, 'Today'), h('div', { class: 'adding' }, icon('plus'), add), list));
-  drawTimer(); drawTasks(); listen(); sync();
+    h('section', { id: 'tasks', class: 'card', 'aria-label': 'Today' }, h('h2', {}, 'Today'), h('div', { class: 'adding' }, icon('plus'), add), list), habits);
+  drawTimer(); drawDay(); listen(); sync();
 }
 
 onClock((event) => {
@@ -247,15 +243,14 @@ onClock((event) => {
 let signed = false;
 onNews(({ any, line: to, synced, phones }) => {
   if (!db.code) return;
-  if (any) { drawTimer(); drawTasks(); }
+  if (any) { drawTimer(); drawDay(); }
   if (to) drawHint();
   if (synced && (!signed || phones === 0)) { signed = true; drawHint(); bell.signUp(phones === 0).catch(() => {}); }
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { hangUp(); return; }
   if (!db.code) return;
-  tick(); drawTimer(); drawTasks(); listen(); sync();
+  tick(); drawTimer(); drawDay(); listen(); sync();
 });
 window.addEventListener('online', () => { listen(); sync(); });
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 draw();

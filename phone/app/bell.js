@@ -6,6 +6,8 @@ import { fromBase64 } from './ripen/phone-link.js';
 import { call } from './talk.js';
 
 export const can = 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window;
+// It shows the notifications, and it lets the app open without a connection.
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 /** 'on', 'ask', 'no' (turned down in Settings) or 'never' (this browser can't). */
 export const permission = () => (!can ? 'never' : { granted: 'on', denied: 'no' }[Notification.permission] || 'ask');
 export const on = () => permission() === 'on' && !!db.signedAt;

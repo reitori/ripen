@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Engine } from '../src/main/engine.js';
-import { cutOff, keysOf, later, newCode, open, readCode, ringOf, seal, showCode } from '../src/shared/phone-link.js';
+import { cutOff, keysOf, later, newCode, open, readCode, recentDays, ringOf, seal, showCode } from '../src/shared/phone-link.js';
 import { readAddress } from '../src/main/phone.js';
 
 test('a code can be shown, typed and pasted', () => {
@@ -55,4 +55,10 @@ test('small things', () => {
   assert.equal(readAddress(' ripen.k.workers.dev/ '), 'https://ripen.k.workers.dev');
   assert.equal(readAddress('https://ripen.k.workers.dev/#ABC'), 'https://ripen.k.workers.dev');
   for (const bad of ['', 'hello', 'http://ripen.k.workers.dev', 'ftp://a.b']) assert.equal(readAddress(bad), null);
+});
+
+test('the phone gets the habits and the days of about a year', () => {
+  const now = new Date(2026, 11, 28, 22).getTime();
+  const list = [{ id: 'h', name: 'Stretch', created: 1 }, { id: '2026-12-28|h', day: '2026-12-28', habit: 'h' }, { id: '2025-12-28|h', day: '2025-12-28', habit: 'h' }, { id: '2025-01-01|h', day: '2025-01-01', habit: 'h' }, { id: '2024-01-01|h', deleted: true }];
+  assert.deepEqual(recentDays(list, now).map((r) => r.id), ['h', '2026-12-28|h', '2025-12-28|h', '2024-01-01|h']);
 });

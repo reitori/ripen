@@ -25,6 +25,21 @@ export function h(tag, props = {}, ...kids) {
   return e;
 }
 
+/** Fills a list row by row. A row stays as it is while its key does, so that a tap or the keyboard isn't lost in an update. */
+export function filler(ul) {
+  const rows = new Map();
+  return (items, keyOf, make) => {
+    const ids = new Set(items.map((x) => x.id));
+    for (const id of rows.keys()) if (!ids.has(id)) rows.delete(id);
+    const lines = items.map((x) => {
+      const key = keyOf(x); if (rows.get(x.id)?.key !== key) rows.set(x.id, { key, li: make(x) });
+      return rows.get(x.id).li;
+    });
+    for (const li of [...ul.children]) if (!lines.includes(li)) li.remove();
+    lines.forEach((li, i) => { if (ul.children[i] !== li) ul.insertBefore(li, ul.children[i] || null); });
+  };
+}
+
 let shown = null;
 /** A sheet from the lower edge. `fill(close)` gives what is in it. Returns a function that fills it again. */
 export function sheet(title, fill) {
@@ -33,12 +48,15 @@ export function sheet(title, fill) {
   const close = () => {
     if (shown === close) shown = null;
     box.classList.remove('up');
-    const gone = () => { box.close(); box.remove(); };
+    const gone = () => { box.close(); box.remove(); visualViewport?.removeEventListener('resize', keys); };
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) gone(); else setTimeout(gone, 240);
   };
   const draw = () => box.replaceChildren(h('div', { class: 'inside' }, h('header', {}, h('h2', {}, title), h('button', { class: 'round', 'aria-label': 'Close', onclick: close }, icon('close', 18))), fill(close)));
   box.addEventListener('click', (e) => { if (e.target === box) close(); });
   box.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  // The keyboard covers the lower edge, so the sheet moves up with it.
+  const keys = () => box.style.setProperty('--keys', `${Math.max(0, Math.round(innerHeight - visualViewport.height - visualViewport.offsetTop))}px`);
+  visualViewport?.addEventListener('resize', keys);
   draw(); document.body.append(box); box.showModal(); shown = close;
   requestAnimationFrame(() => box.classList.add('up'));
   return () => { if (box.isConnected) draw(); };

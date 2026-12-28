@@ -4,7 +4,10 @@
 // and two keys, which never leave the devices. The service sees scrambled ids, times of change and when to ring.
 //
 // A record is anything with `id` and `updatedAt`, as everywhere in Ripen: the newest copy wins, and a deleted one
-// leaves a mark. The kinds are `tag`, `task`, `session`, `settings` and `running`.
+// leaves a mark. The kinds are `tag`, `task`, `habit` (and the days it was kept), `session`, `settings` and `running`.
+import { dayKey } from './ratings.js';
+import { addDays } from './stats.js';
+
 const LETTERS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // no I, L, O or U, which are easy to misread
 const LENGTH = 25; // 125 bits, far too many to guess
 const text = new TextEncoder();
@@ -72,4 +75,11 @@ export function cutOff(Engine, mine, theirs) {
   let kept = null;
   new Engine({ now: () => theirs.updatedAt, newId: () => '', getSettings: () => ({}), onSave: (s) => { kept = s; }, onDrop() {}, onEvent() {}, saved: mine }).finish();
   return kept;
+}
+
+export const DAYS = 400; // how far back the phone knows on which days a habit was kept
+/** The habits, and the days on which they were kept without those that the phone has no use for. */
+export function recentDays(habits, now = Date.now()) {
+  const first = dayKey(addDays(now, -DAYS));
+  return habits.filter((r) => !r.day || r.day > first);
 }
