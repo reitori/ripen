@@ -143,6 +143,10 @@
         "fact": {
           "rows": [
             [
+              "Cultivated",
+              "Yes, for its light. Kits are sold for growing it on a log at home"
+            ],
+            [
               "Grows",
               "In tight clusters on dead oak, beech and birch"
             ],
@@ -171,6 +175,10 @@
         "image": "fairy-ring.webp",
         "fact": {
           "rows": [
+            [
+              "Cultivated",
+              "Hardly. Growers have tried, but it is known to be very difficult"
+            ],
             [
               "Grows",
               "In lawns and meadows"
@@ -395,7 +403,145 @@
       [
         "Brick cap",
         "Hypholoma lateritium"
+      ],
+      [
+        "Lion’s mane",
+        "Hericium erinaceus"
+      ],
+      [
+        "Wine cap",
+        "Stropharia rugosoannulata"
+      ],
+      [
+        "King oyster",
+        "Pleurotus eryngii"
+      ],
+      [
+        "Hen of the woods",
+        "Grifola frondosa"
+      ],
+      [
+        "Poplar fieldcap",
+        "Cyclocybe aegerita"
+      ],
+      [
+        "Cultivated mushroom",
+        "Agaricus bisporus"
+      ],
+      [
+        "Caesar’s mushroom",
+        "Amanita caesarea"
+      ],
+      [
+        "Chicken of the woods",
+        "Laetiporus sulphureus"
+      ],
+      [
+        "Elm oyster",
+        "Hypsizygus ulmarius"
+      ],
+      [
+        "Jelly ear",
+        "Auricularia auricula-judae"
+      ],
+      [
+        "Coral tooth",
+        "Hericium coralloides"
+      ],
+      [
+        "Turkey tail",
+        "Trametes versicolor"
+      ],
+      [
+        "Cauliflower fungus",
+        "Sparassis crispa"
+      ],
+      [
+        "Common morel",
+        "Morchella esculenta"
+      ],
+      [
+        "Summer truffle",
+        "Tuber aestivum"
+      ],
+      [
+        "Sheathed woodtuft",
+        "Kuehneromyces mutabilis"
+      ],
+      [
+        "Honey fungus",
+        "Armillaria mellea"
+      ],
+      [
+        "Shaggy parasol",
+        "Chlorophyllum rhacodes"
+      ],
+      [
+        "Silky rosegill",
+        "Volvariella bombycina"
+      ],
+      [
+        "Beefsteak fungus",
+        "Fistulina hepatica"
+      ],
+      [
+        "Field mushroom",
+        "Agaricus campestris"
+      ],
+      [
+        "Wood blewit",
+        "Lepista nuda"
+      ],
+      [
+        "Common stinkhorn",
+        "Phallus impudicus"
+      ],
+      [
+        "Yellow stagshorn",
+        "Calocera viscosa"
+      ],
+      [
+        "Slippery jack",
+        "Suillus luteus"
+      ],
+      [
+        "Charcoal burner",
+        "Russula cyanoxantha"
+      ],
+      [
+        "Cornflower bolete",
+        "Gyroporus cyanescens"
+      ],
+      [
+        "Red-banded webcap",
+        "Cortinarius armillatus"
+      ],
+      [
+        "False morel",
+        "Gyromitra esculenta"
+      ],
+      [
+        "Dead man’s fingers",
+        "Xylaria polymorpha"
+      ],
+      [
+        "Wood hedgehog",
+        "Hydnum repandum"
+      ],
+      [
+        "Panther cap",
+        "Amanita pantherina"
+      ],
+      [
+        "Pink waxcap",
+        "Porpolomopsis calyptriformis"
       ]
+    ],
+    "added": [
+      {
+        "since": "2026-12-30",
+        "after": 51
+      }
     ],
     "done": {
       "draw": "plate",
@@ -450,7 +596,40 @@
         "bloody-brittlegill.webp",
         "woolly-milkcap.webp",
         "shaggy-scalycap.webp",
-        "brick-cap.webp"
+        "brick-cap.webp",
+        "lions-mane.webp",
+        "wine-cap.webp",
+        "king-oyster.webp",
+        "hen-of-the-woods.webp",
+        "poplar-fieldcap.webp",
+        "cultivated-mushroom.webp",
+        "caesars-mushroom.webp",
+        "chicken-of-the-woods.webp",
+        "elm-oyster.webp",
+        "jelly-ear.webp",
+        "coral-tooth.webp",
+        "turkey-tail.webp",
+        "cauliflower.webp",
+        "common-morel.webp",
+        "summer-truffle.webp",
+        "sheathed-woodtuft.webp",
+        "honey-fungus.webp",
+        "shaggy-parasol.webp",
+        "silky-rosegill.webp",
+        "beefsteak.webp",
+        "field-mushroom.webp",
+        "wood-blewit.webp",
+        "stinkhorn.webp",
+        "yellow-stagshorn.webp",
+        "slippery-jack.webp",
+        "charcoal-burner.webp",
+        "cornflower-bolete.webp",
+        "red-banded-webcap.webp",
+        "false-morel.webp",
+        "dead-mans-fingers.webp",
+        "wood-hedgehog.webp",
+        "panther-cap.webp",
+        "pink-waxcap.webp"
       ]
     },
     "abandoned": {
@@ -506,7 +685,40 @@
         "bloody-brittlegill-line.webp",
         "woolly-milkcap-line.webp",
         "shaggy-scalycap-line.webp",
-        "brick-cap-line.webp"
+        "brick-cap-line.webp",
+        "lions-mane-line.webp",
+        "wine-cap-line.webp",
+        "king-oyster-line.webp",
+        "hen-of-the-woods-line.webp",
+        "poplar-fieldcap-line.webp",
+        "cultivated-mushroom-line.webp",
+        "caesars-mushroom-line.webp",
+        "chicken-of-the-woods-line.webp",
+        "elm-oyster-line.webp",
+        "jelly-ear-line.webp",
+        "coral-tooth-line.webp",
+        "turkey-tail-line.webp",
+        "cauliflower-line.webp",
+        "common-morel-line.webp",
+        "summer-truffle-line.webp",
+        "sheathed-woodtuft-line.webp",
+        "honey-fungus-line.webp",
+        "shaggy-parasol-line.webp",
+        "silky-rosegill-line.webp",
+        "beefsteak-line.webp",
+        "field-mushroom-line.webp",
+        "wood-blewit-line.webp",
+        "stinkhorn-line.webp",
+        "yellow-stagshorn-line.webp",
+        "slippery-jack-line.webp",
+        "charcoal-burner-line.webp",
+        "cornflower-bolete-line.webp",
+        "red-banded-webcap-line.webp",
+        "false-morel-line.webp",
+        "dead-mans-fingers-line.webp",
+        "wood-hedgehog-line.webp",
+        "panther-cap-line.webp",
+        "pink-waxcap-line.webp"
       ]
     }
   },

@@ -1,63 +1,95 @@
 # Where the mushroom facts come from
 
-The texts in `facts.json` are written for this theme from the pages below, read on December 25, 2026.
+The texts in `facts.json` are written for this theme from the pages below, read on December 25 (the first 51 kinds) and
+December 29, 2026 (the other 33, and the row on cultivation for all).
 Statements about eating were checked against at least two of them, except for the yellow fan and the
 butter waxcap, where only one says anything. Where they disagree, the more cautious one decides the
 colored label and the text says so. None of this is a guide to eating wild mushrooms.
 
-- **Orange bolete** (*Leccinum aurantiacum*): <https://en.wikipedia.org/wiki/Leccinum_aurantiacum>, <https://www.first-nature.com/fungi/leccinum-aurantiacum.php>
-- **Chanterelle** (*Cantharellus cibarius*): <https://en.wikipedia.org/wiki/Cantharellus_cibarius>, <https://www.first-nature.com/fungi/cantharellus-cibarius.php>
-- **King bolete** (*Boletus edulis*): <https://en.wikipedia.org/wiki/Boletus_edulis>, <https://www.first-nature.com/fungi/boletus-edulis.php>
+- **Orange bolete** (*Leccinum aurantiacum*): <https://en.wikipedia.org/wiki/Leccinum_aurantiacum>, <https://www.first-nature.com/fungi/leccinum-aurantiacum.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
+- **Chanterelle** (*Cantharellus cibarius*): <https://en.wikipedia.org/wiki/Cantharellus_cibarius>, <https://www.first-nature.com/fungi/cantharellus-cibarius.php>, <https://www.nature.com/articles/385303a0>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
+- **King bolete** (*Boletus edulis*): <https://en.wikipedia.org/wiki/Boletus_edulis>, <https://www.first-nature.com/fungi/boletus-edulis.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
 - **Verdigris roundhead** (*Stropharia aeruginosa*): <https://en.wikipedia.org/wiki/Stropharia_aeruginosa>, <https://www.first-nature.com/fungi/stropharia-aeruginosa.php>
-- **Crimson waxcap** (*Hygrocybe punicea*): <https://en.wikipedia.org/wiki/Hygrocybe_punicea>, <https://www.first-nature.com/fungi/hygrocybe-punicea.php>
-- **Black morel** (*Morchella elata*): <https://en.wikipedia.org/wiki/Morchella_elata>, <https://www.first-nature.com/fungi/morchella-elata.php>
-- **Parasol** (*Macrolepiota procera*): <https://en.wikipedia.org/wiki/Macrolepiota_procera>, <https://www.first-nature.com/fungi/macrolepiota-procera.php>
-- **Fly agaric** (*Amanita muscaria*): <https://en.wikipedia.org/wiki/Amanita_muscaria>, <https://www.first-nature.com/fungi/amanita-muscaria.php>
-- **Liberty cap** (*Psilocybe semilanceata*): <https://en.wikipedia.org/wiki/Psilocybe_semilanceata>, <https://www.first-nature.com/fungi/psilocybe-semilanceata.php>, <https://www.nccih.nih.gov/health/psilocybin-for-mental-health-and-addiction-what-you-need-to-know>
+- **Crimson waxcap** (*Hygrocybe punicea*): <https://en.wikipedia.org/wiki/Hygrocybe_punicea>, <https://www.first-nature.com/fungi/hygrocybe-punicea.php>, <https://www.mykoweb.com/articles/OnWaxcaps.html>
+- **Black morel** (*Morchella elata*): <https://en.wikipedia.org/wiki/Morchella_elata>, <https://www.first-nature.com/fungi/morchella-elata.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC10455658>
+- **Parasol** (*Macrolepiota procera*): <https://en.wikipedia.org/wiki/Macrolepiota_procera>, <https://www.first-nature.com/fungi/macrolepiota-procera.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9153936/>
+- **Fly agaric** (*Amanita muscaria*): <https://en.wikipedia.org/wiki/Amanita_muscaria>, <https://www.first-nature.com/fungi/amanita-muscaria.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
+- **Liberty cap** (*Psilocybe semilanceata*): <https://en.wikipedia.org/wiki/Psilocybe_semilanceata>, <https://www.first-nature.com/fungi/psilocybe-semilanceata.php>, <https://www.nccih.nih.gov/health/psilocybin-for-mental-health-and-addiction-what-you-need-to-know>, <https://doubleblindmag.com/mushrooms/types/liberty-caps/>
 - **Red cage** (*Clathrus ruber*): <https://en.wikipedia.org/wiki/Clathrus_ruber>, <https://www.first-nature.com/fungi/clathrus-ruber.php>
-- **Gassy webcap** (*Cortinarius traganus*): <https://en.wikipedia.org/wiki/Cortinarius_traganus>, <https://explore.beatymuseum.ubc.ca/mushroomsup/C_traganus.html>
-- **Greencracked brittlegill** (*Russula virescens*): <https://en.wikipedia.org/wiki/Russula_virescens>, <https://www.first-nature.com/fungi/russula-virescens.php>
-- **Grey coral** (*Clavulina cinerea*): <https://en.wikipedia.org/wiki/Clavulina_cinerea>, <https://www.first-nature.com/fungi/clavulina-cinerea.php>
+- **Gassy webcap** (*Cortinarius traganus*): <https://en.wikipedia.org/wiki/Cortinarius_traganus>, <https://explore.beatymuseum.ubc.ca/mushroomsup/C_traganus.html>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
+- **Greencracked brittlegill** (*Russula virescens*): <https://en.wikipedia.org/wiki/Russula_virescens>, <https://www.first-nature.com/fungi/russula-virescens.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
+- **Grey coral** (*Clavulina cinerea*): <https://en.wikipedia.org/wiki/Clavulina_cinerea>, <https://www.first-nature.com/fungi/clavulina-cinerea.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
 - **Sulphur tuft** (*Hypholoma fasciculare*): <https://en.wikipedia.org/wiki/Hypholoma_fasciculare>, <https://www.first-nature.com/fungi/hypholoma-fasciculare.php>
 - **Salmon salad** (*Guepinia helvelloides*): <https://en.wikipedia.org/wiki/Guepinia>, <https://www.first-nature.com/fungi/guepinia-helvelloides.php>
-- **Shaggy inkcap** (*Coprinus comatus*): <https://en.wikipedia.org/wiki/Coprinus_comatus>, <https://www.first-nature.com/fungi/coprinus-comatus.php>
-- **Saffron milkcap** (*Lactarius deliciosus*): <https://en.wikipedia.org/wiki/Lactarius_deliciosus>, <https://www.first-nature.com/fungi/lactarius-deliciosus.php>
-- **Amethyst deceiver** (*Laccaria amethystina*): <https://en.wikipedia.org/wiki/Laccaria_amethystina>, <https://www.first-nature.com/fungi/laccaria-amethystina.php>
-- **Purple rustgill** (*Gymnopilus purpuratus*): <https://en.wikipedia.org/wiki/Gymnopilus_purpuratus>, <https://www.zobodat.at/pdf/Z-Mykologie_54_1988_0073-0076.pdf>, <https://repository.naturalis.nl/pub/532047>
-- **Horn of plenty** (*Craterellus cornucopioides*): <https://en.wikipedia.org/wiki/Craterellus_cornucopioides>, <https://www.first-nature.com/fungi/craterellus-cornucopioides.php>
+- **Shaggy inkcap** (*Coprinus comatus*): <https://en.wikipedia.org/wiki/Coprinus_comatus>, <https://www.first-nature.com/fungi/coprinus-comatus.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC7007737>, <https://www.lowimpact.org/categories/plants/mushroom-cultivation/further-info/mushrooms-selected-for-cultivation>
+- **Saffron milkcap** (*Lactarius deliciosus*): <https://en.wikipedia.org/wiki/Lactarius_deliciosus>, <https://www.first-nature.com/fungi/lactarius-deliciosus.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
+- **Amethyst deceiver** (*Laccaria amethystina*): <https://en.wikipedia.org/wiki/Laccaria_amethystina>, <https://www.first-nature.com/fungi/laccaria-amethystina.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
+- **Purple rustgill** (*Gymnopilus purpuratus*): <https://en.wikipedia.org/wiki/Gymnopilus_purpuratus>, <https://www.zobodat.at/pdf/Z-Mykologie_54_1988_0073-0076.pdf>, <https://repository.naturalis.nl/pub/532047>, <https://en.wikipedia.org/wiki/Legal_status_of_psilocybin_mushrooms>
+- **Horn of plenty** (*Craterellus cornucopioides*): <https://en.wikipedia.org/wiki/Craterellus_cornucopioides>, <https://www.first-nature.com/fungi/craterellus-cornucopioides.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
 - **Meadow coral** (*Clavulinopsis corniculata*): <https://en.wikipedia.org/wiki/Clavulinopsis_corniculata>, <https://www.first-nature.com/fungi/clavulinopsis-corniculata.php>
 - **Aniseed funnel** (*Clitocybe odora*): <https://en.wikipedia.org/wiki/Clitocybe_odora>, <https://www.first-nature.com/fungi/clitocybe-odora.php>
-- **Larch bolete** (*Suillus grevillei*): <https://en.wikipedia.org/wiki/Suillus_grevillei>, <https://www.first-nature.com/fungi/suillus-grevillei.php>
-- **Lacquered bracket** (*Ganoderma lucidum*): <https://en.wikipedia.org/wiki/Ganoderma_lucidum>, <https://www.first-nature.com/fungi/ganoderma-lucidum.php>
+- **Larch bolete** (*Suillus grevillei*): <https://en.wikipedia.org/wiki/Suillus_grevillei>, <https://www.first-nature.com/fungi/suillus-grevillei.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
+- **Lacquered bracket** (*Ganoderma lucidum*): <https://en.wikipedia.org/wiki/Ganoderma_lucidum>, <https://www.first-nature.com/fungi/ganoderma-lucidum.php>, <https://namyco.org/interests/cultivation/commonly-cultivated-mushroom-species/>
 - **Banded mottlegill** (*Panaeolus cinctulus*): <https://en.wikipedia.org/wiki/Panaeolus_cinctulus>, <https://app.ckbk.com/reference/mush42374c01s037e006/banded-mottlegill>, <https://www.wellesley.edu/Biology/Web/Species/fgirdledpanaeolus.html>
-- **Field blewit** (*Lepista personata*): <https://en.wikipedia.org/wiki/Collybia_personata>, <https://www.first-nature.com/fungi/lepista-saeva.php>
-- **Oyster mushroom** (*Pleurotus ostreatus*): <https://en.wikipedia.org/wiki/Pleurotus_ostreatus>, <https://www.first-nature.com/fungi/pleurotus-ostreatus.php>
-- **Parrot waxcap** (*Gliophorus psittacinus*): <https://en.wikipedia.org/wiki/Gliophorus_psittacinus>, <https://www.first-nature.com/fungi/gliophorus-psittacinus.php>
-- **The sickener** (*Russula emetica*): <https://en.wikipedia.org/wiki/Russula_emetica>, <https://www.first-nature.com/fungi/russula-emetica.php>
-- **Barometer earthstar** (*Astraeus hygrometricus*): <https://en.wikipedia.org/wiki/Astraeus_hygrometricus>, <https://www.first-nature.com/fungi/astraeus-hygrometricus.php>
-- **Pig’s ear** (*Gomphus clavatus*): <https://en.wikipedia.org/wiki/Gomphus_clavatus>, <https://svampguiden.com/en/art/720-pig-s-ear>
-- **Velvet shank** (*Flammulina velutipes*): <https://en.wikipedia.org/wiki/Flammulina_velutipes>, <https://www.first-nature.com/fungi/flammulina-velutipes.php>, <https://mdc.mo.gov/discover-nature/field-guide/velvet-foot>, <https://fungusfactfriday.com/?p=292>
-- **Bloodstained fibrecap** (*Inocybe haemacta*): <https://en.wikipedia.org/wiki/Inocybe_haemacta>, <https://bioinfo.bioimages.org.uk/html/Inocybe_haemacta.htm>, <https://mycocharentes.fr/pdf1/1575.pdf>, <https://repository.naturalis.nl/pub/532375/>
+- **Field blewit** (*Lepista personata*): <https://en.wikipedia.org/wiki/Collybia_personata>, <https://www.first-nature.com/fungi/lepista-saeva.php>, <https://www.out-grow.com/pages/field-blewit-lepista-personata>
+- **Oyster mushroom** (*Pleurotus ostreatus*): <https://en.wikipedia.org/wiki/Pleurotus_ostreatus>, <https://www.first-nature.com/fungi/pleurotus-ostreatus.php>, <https://namyco.org/interests/cultivation/commonly-cultivated-mushroom-species/>, <https://www.lowimpact.org/categories/plants/mushroom-cultivation/further-info/mushrooms-selected-for-cultivation>
+- **Parrot waxcap** (*Gliophorus psittacinus*): <https://en.wikipedia.org/wiki/Gliophorus_psittacinus>, <https://www.first-nature.com/fungi/gliophorus-psittacinus.php>, <https://www.mykoweb.com/articles/OnWaxcaps.html>
+- **The sickener** (*Russula emetica*): <https://en.wikipedia.org/wiki/Russula_emetica>, <https://www.first-nature.com/fungi/russula-emetica.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
+- **Barometer earthstar** (*Astraeus hygrometricus*): <https://en.wikipedia.org/wiki/Astraeus_hygrometricus>, <https://www.first-nature.com/fungi/astraeus-hygrometricus.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
+- **Pig’s ear** (*Gomphus clavatus*): <https://en.wikipedia.org/wiki/Gomphus_clavatus>, <https://svampguiden.com/en/art/720-pig-s-ear>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
+- **Velvet shank** (*Flammulina velutipes*): <https://en.wikipedia.org/wiki/Flammulina_velutipes>, <https://www.first-nature.com/fungi/flammulina-velutipes.php>, <https://mdc.mo.gov/discover-nature/field-guide/velvet-foot>, <https://fungusfactfriday.com/?p=292>, <https://www.lowimpact.org/categories/plants/mushroom-cultivation/further-info/mushrooms-selected-for-cultivation>, <https://namyco.org/interests/cultivation/commonly-cultivated-mushroom-species/>, <https://plantpath.psu.edu/about/facilities/mushroom/resources/specialty-mushrooms/production-technology>
+- **Bloodstained fibrecap** (*Inocybe haemacta*): <https://en.wikipedia.org/wiki/Inocybe_haemacta>, <https://bioinfo.bioimages.org.uk/html/Inocybe_haemacta.htm>, <https://mycocharentes.fr/pdf1/1575.pdf>, <https://repository.naturalis.nl/pub/532375/>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>, <https://en.wikipedia.org/wiki/Legal_status_of_psilocybin_mushrooms>
 - **Yellow fan** (*Spathularia flavida*): <https://en.wikipedia.org/wiki/Spathularia_flavida>, <https://www.first-nature.com/fungi/spathularia-flavida.php>
-- **Red-cracking bolete** (*Xerocomellus chrysenteron*): <https://en.wikipedia.org/wiki/Xerocomellus_chrysenteron>, <https://www.first-nature.com/fungi/xerocomellus-chrysenteron.php>
-- **Death cap** (*Amanita phalloides*): <https://en.wikipedia.org/wiki/Amanita_phalloides>, <https://www.first-nature.com/fungi/amanita-phalloides.php>
-- **Blackening waxcap** (*Hygrocybe conica*): <https://en.wikipedia.org/wiki/Hygrocybe_conica>, <https://www.first-nature.com/fungi/hygrocybe-conica.php>
-- **Wrinkled cortinarius** (*Cortinarius caperatus*): <https://en.wikipedia.org/wiki/Cortinarius_caperatus>, <https://www.first-nature.com/fungi/cortinarius-caperatus.php>
+- **Red-cracking bolete** (*Xerocomellus chrysenteron*): <https://en.wikipedia.org/wiki/Xerocomellus_chrysenteron>, <https://www.first-nature.com/fungi/xerocomellus-chrysenteron.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
+- **Death cap** (*Amanita phalloides*): <https://en.wikipedia.org/wiki/Amanita_phalloides>, <https://www.first-nature.com/fungi/amanita-phalloides.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
+- **Blackening waxcap** (*Hygrocybe conica*): <https://en.wikipedia.org/wiki/Hygrocybe_conica>, <https://www.first-nature.com/fungi/hygrocybe-conica.php>, <https://www.mykoweb.com/articles/OnWaxcaps.html>
+- **Wrinkled cortinarius** (*Cortinarius caperatus*): <https://en.wikipedia.org/wiki/Cortinarius_caperatus>, <https://www.first-nature.com/fungi/cortinarius-caperatus.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
 - **Candlesnuff fungus** (*Xylaria hypoxylon*): <https://en.wikipedia.org/wiki/Xylaria_hypoxylon>, <https://www.first-nature.com/fungi/xylaria-hypoxylon.php>
-- **Willow shield** (*Pluteus salicinus*): <https://en.wikipedia.org/wiki/Pluteus_salicinus>, <https://www.first-nature.com/fungi/pluteus-salicinus.php>
-- **Devil’s bolete** (*Rubroboletus satanas*): <https://en.wikipedia.org/wiki/Rubroboletus_satanas>, <https://www.first-nature.com/fungi/rubroboletus-satanas.php>
+- **Willow shield** (*Pluteus salicinus*): <https://en.wikipedia.org/wiki/Pluteus_salicinus>, <https://www.first-nature.com/fungi/pluteus-salicinus.php>, <https://en.wikipedia.org/wiki/Legal_status_of_psilocybin_mushrooms>
+- **Devil’s bolete** (*Rubroboletus satanas*): <https://en.wikipedia.org/wiki/Rubroboletus_satanas>, <https://www.first-nature.com/fungi/rubroboletus-satanas.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
 - **Rosy bonnet** (*Mycena rosea*): <https://en.wikipedia.org/wiki/Mycena_rosea>, <https://www.first-nature.com/fungi/mycena-rosea.php>
-- **Butter waxcap** (*Hygrocybe ceracea*): <https://en.wikipedia.org/wiki/Hygrocybe_ceracea>, <https://www.first-nature.com/fungi/hygrocybe-ceracea.php>
-- **Golden chanterelle** (*Craterellus lutescens*): <https://en.wikipedia.org/wiki/Craterellus_lutescens>, <https://svampguiden.com/en/art/3215-golden-chanterelle>, <https://app.ckbk.com/reference/mush42374c02s001e002/golden-chanterelle>
-- **Shingled hedgehog** (*Sarcodon imbricatus*): <https://en.wikipedia.org/wiki/Sarcodon_imbricatus>, <https://www.mushroom-appreciation.com/scaly-hedgehog-mushroom.html>
-- **Common inkcap** (*Coprinopsis atramentaria*): <https://en.wikipedia.org/wiki/Coprinopsis_atramentaria>, <https://www.first-nature.com/fungi/coprinopsis-atramentaria.php>
+- **Butter waxcap** (*Hygrocybe ceracea*): <https://en.wikipedia.org/wiki/Hygrocybe_ceracea>, <https://www.first-nature.com/fungi/hygrocybe-ceracea.php>, <https://www.mykoweb.com/articles/OnWaxcaps.html>
+- **Golden chanterelle** (*Craterellus lutescens*): <https://en.wikipedia.org/wiki/Craterellus_lutescens>, <https://svampguiden.com/en/art/3215-golden-chanterelle>, <https://app.ckbk.com/reference/mush42374c02s001e002/golden-chanterelle>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
+- **Shingled hedgehog** (*Sarcodon imbricatus*): <https://en.wikipedia.org/wiki/Sarcodon_imbricatus>, <https://www.mushroom-appreciation.com/scaly-hedgehog-mushroom.html>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
+- **Common inkcap** (*Coprinopsis atramentaria*): <https://en.wikipedia.org/wiki/Coprinopsis_atramentaria>, <https://www.first-nature.com/fungi/coprinopsis-atramentaria.php>, <https://www.lowimpact.org/categories/plants/mushroom-cultivation/further-info/mushrooms-selected-for-cultivation>
 - **Plums and custard** (*Tricholomopsis rutilans*): <https://en.wikipedia.org/wiki/Tricholomopsis_rutilans>, <https://www.first-nature.com/fungi/tricholomopsis-rutilans.php>
-- **Bloody brittlegill** (*Russula sanguinaria*): <https://en.wikipedia.org/wiki/Russula_sanguinaria>, <https://www.first-nature.com/fungi/russula-sanguinaria.php>
-- **Woolly milkcap** (*Lactarius torminosus*): <https://en.wikipedia.org/wiki/Lactarius_torminosus>, <https://www.first-nature.com/fungi/lactarius-torminosus.php>
-- **Shaggy scalycap** (*Pholiota squarrosa*): <https://en.wikipedia.org/wiki/Pholiota_squarrosa>, <https://www.first-nature.com/fungi/pholiota-squarrosa.php>
-- **Brick cap** (*Hypholoma lateritium*): <https://en.wikipedia.org/wiki/Hypholoma_lateritium>, <https://www.first-nature.com/fungi/hypholoma-lateritium.php>
+- **Bloody brittlegill** (*Russula sanguinaria*): <https://en.wikipedia.org/wiki/Russula_sanguinaria>, <https://www.first-nature.com/fungi/russula-sanguinaria.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
+- **Woolly milkcap** (*Lactarius torminosus*): <https://en.wikipedia.org/wiki/Lactarius_torminosus>, <https://www.first-nature.com/fungi/lactarius-torminosus.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
+- **Shaggy scalycap** (*Pholiota squarrosa*): <https://en.wikipedia.org/wiki/Pholiota_squarrosa>, <https://www.first-nature.com/fungi/pholiota-squarrosa.php>, <https://namyco.org/interests/cultivation/commonly-cultivated-mushroom-species/>, <https://plantpath.psu.edu/about/facilities/mushroom/resources/specialty-mushrooms/production-technology>
+- **Brick cap** (*Hypholoma lateritium*): <https://en.wikipedia.org/wiki/Hypholoma_lateritium>, <https://www.first-nature.com/fungi/hypholoma-lateritium.php>, <https://zombiemyco.com/pages/brick-cap-hypholoma-lateritium>, <https://www.cooksinfo.com/brick-top-mushrooms>
+- **Lion’s mane** (*Hericium erinaceus*): <https://en.wikipedia.org/wiki/Hericium_erinaceus>, <https://www.first-nature.com/fungi/hericium-erinaceus.php>, <https://namyco.org/interests/cultivation/commonly-cultivated-mushroom-species/>
+- **Wine cap** (*Stropharia rugosoannulata*): <https://en.wikipedia.org/wiki/Stropharia_rugosoannulata>, <https://www.biodiversitylibrary.org/item/111846>, <https://namyco.org/interests/cultivation/commonly-cultivated-mushroom-species/>
+- **King oyster** (*Pleurotus eryngii*): <https://en.wikipedia.org/wiki/Pleurotus_eryngii>, <https://namyco.org/interests/cultivation/commonly-cultivated-mushroom-species/>
+- **Hen of the woods** (*Grifola frondosa*): <https://en.wikipedia.org/wiki/Grifola_frondosa>, <https://www.first-nature.com/fungi/grifola-frondosa.php>, <https://plantpath.psu.edu/about/facilities/mushroom/resources/specialty-mushrooms/production-technology>, <https://namyco.org/interests/cultivation/commonly-cultivated-mushroom-species/>, <https://www.lowimpact.org/categories/plants/mushroom-cultivation/further-info/mushrooms-selected-for-cultivation>
+- **Poplar fieldcap** (*Cyclocybe aegerita*): <https://en.wikipedia.org/wiki/Cyclocybe_aegerita>, <https://namyco.org/interests/cultivation/commonly-cultivated-mushroom-species/>
+- **Cultivated mushroom** (*Agaricus bisporus*): <https://en.wikipedia.org/wiki/Agaricus_bisporus>, <https://en.wikipedia.org/wiki/Fungiculture>
+- **Caesar’s mushroom** (*Amanita caesarea*): <https://en.wikipedia.org/wiki/Amanita_caesarea>, <https://www.first-nature.com/fungi/amanita-caesarea.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
+- **Chicken of the woods** (*Laetiporus sulphureus*): <https://en.wikipedia.org/wiki/Laetiporus_sulphureus>, <https://www.first-nature.com/fungi/laetiporus-sulphureus.php>, <https://www.lowimpact.org/categories/plants/mushroom-cultivation/further-info/mushrooms-selected-for-cultivation>
+- **Elm oyster** (*Hypsizygus ulmarius*): <https://en.wikipedia.org/wiki/Hypsizygus_ulmarius>
+- **Jelly ear** (*Auricularia auricula-judae*): <https://en.wikipedia.org/wiki/Auricularia_auricula-judae>, <https://www.first-nature.com/fungi/auricularia-auricula-judae.php>, <https://plantpath.psu.edu/about/facilities/mushroom/resources/specialty-mushrooms/production-technology>
+- **Coral tooth** (*Hericium coralloides*): <https://en.wikipedia.org/wiki/Hericium_coralloides>, <https://www.wildfooduk.com/mushroom-guide/coral-tooth/>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC12653868/>
+- **Turkey tail** (*Trametes versicolor*): <https://en.wikipedia.org/wiki/Trametes_versicolor>, <https://www.first-nature.com/fungi/trametes-versicolor.php>, <https://projects.sare.org/sare_project/fnc25-1444/>
+- **Cauliflower fungus** (*Sparassis crispa*): <https://en.wikipedia.org/wiki/Sparassis_crispa>, <https://www.first-nature.com/fungi/sparassis-crispa.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9074205/>
+- **Common morel** (*Morchella esculenta*): <https://en.wikipedia.org/wiki/Morchella_esculenta>, <https://www.first-nature.com/fungi/morchella-esculenta.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC10455658>
+- **Summer truffle** (*Tuber aestivum*): <https://en.wikipedia.org/wiki/Tuber_aestivum>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
+- **Sheathed woodtuft** (*Kuehneromyces mutabilis*): <https://en.wikipedia.org/wiki/Kuehneromyces_mutabilis>, <https://www.first-nature.com/fungi/kuehneromyces-mutabilis.php>, <https://en.wikipedia.org/wiki/Kuehneromyces>
+- **Honey fungus** (*Armillaria mellea*): <https://en.wikipedia.org/wiki/Armillaria_mellea>, <https://www.first-nature.com/fungi/armillaria-mellea.php>
+- **Shaggy parasol** (*Chlorophyllum rhacodes*): <https://en.wikipedia.org/wiki/Chlorophyllum_rhacodes>, <https://www.first-nature.com/fungi/chlorophyllum-rhacodes.php>
+- **Silky rosegill** (*Volvariella bombycina*): <https://en.wikipedia.org/wiki/Volvariella_bombycina>, <https://www.first-nature.com/fungi/volvariella-bombycina.php>
+- **Beefsteak fungus** (*Fistulina hepatica*): <https://en.wikipedia.org/wiki/Fistulina_hepatica>, <https://www.first-nature.com/fungi/fistulina-hepatica.php>, <https://patents.google.com/patent/US5590489>
+- **Field mushroom** (*Agaricus campestris*): <https://en.wikipedia.org/wiki/Agaricus_campestris>, <https://www.first-nature.com/fungi/agaricus-campestris.php>
+- **Wood blewit** (*Lepista nuda*): <https://en.wikipedia.org/wiki/Collybia_nuda>, <https://www.first-nature.com/fungi/lepista-nuda.php>, <https://www.lowimpact.org/categories/plants/mushroom-cultivation/further-info/mushrooms-selected-for-cultivation>
+- **Common stinkhorn** (*Phallus impudicus*): <https://en.wikipedia.org/wiki/Phallus_impudicus>, <https://www.first-nature.com/fungi/phallus-impudicus.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC10957454>
+- **Yellow stagshorn** (*Calocera viscosa*): <https://en.wikipedia.org/wiki/Calocera_viscosa>, <https://www.first-nature.com/fungi/calocera-viscosa.php>
+- **Slippery jack** (*Suillus luteus*): <https://en.wikipedia.org/wiki/Suillus_luteus>, <https://www.first-nature.com/fungi/suillus-luteus.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
+- **Charcoal burner** (*Russula cyanoxantha*): <https://en.wikipedia.org/wiki/Russula_cyanoxantha>, <https://www.first-nature.com/fungi/russula-cyanoxantha.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
+- **Cornflower bolete** (*Gyroporus cyanescens*): <https://en.wikipedia.org/wiki/Gyroporus_cyanescens>, <https://www.first-nature.com/fungi/gyroporus-cyanescens.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
+- **Red-banded webcap** (*Cortinarius armillatus*): <https://en.wikipedia.org/wiki/Cortinarius_armillatus>, <https://www.first-nature.com/fungi/cortinarius-armillatus.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
+- **False morel** (*Gyromitra esculenta*): <https://en.wikipedia.org/wiki/Gyromitra_esculenta>, <https://www.first-nature.com/fungi/gyromitra-esculenta.php>
+- **Dead man’s fingers** (*Xylaria polymorpha*): <https://en.wikipedia.org/wiki/Xylaria_polymorpha>, <https://www.first-nature.com/fungi/xylaria-polymorpha.php>
+- **Wood hedgehog** (*Hydnum repandum*): <https://en.wikipedia.org/wiki/Hydnum_repandum>, <https://www.first-nature.com/fungi/hydnum-repandum.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
+- **Panther cap** (*Amanita pantherina*): <https://en.wikipedia.org/wiki/Amanita_pantherina>, <https://www.first-nature.com/fungi/amanita-pantherina.php>, <https://pmc.ncbi.nlm.nih.gov/articles/PMC9157773>
+- **Pink waxcap** (*Porpolomopsis calyptriformis*): <https://en.wikipedia.org/wiki/Porpolomopsis_calyptriformis>, <https://www.first-nature.com/fungi/porpolomopsis-calyptriformis.php>, <https://www.mykoweb.com/articles/OnWaxcaps.html>
 
-## Rare finds
-
-- Foxfire: [Panellus stipticus](https://en.wikipedia.org/wiki/Panellus_stipticus), [Foxfire](https://en.wikipedia.org/wiki/Foxfire)
-- Fairy ring: [Fairy ring](https://en.wikipedia.org/wiki/Fairy_ring), [Marasmius oreades](https://en.wikipedia.org/wiki/Marasmius_oreades)
+Whether the rare finds can be cultivated: foxfire <https://pithandvigor.com/2024/07/grow-bioluminescent-halloween-glow-in-the-dark-mushrooms/>, fairy-ring <https://zombiemyco.com/pages/fairy-ring-mushroom-marasmius-oreades>. The rest of what is said about them
+is in `theme.json`.
