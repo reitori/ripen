@@ -141,14 +141,15 @@ test('the phone is told when a session ends, once, and not after a pause', async
   assert.ok(Math.abs(pushes[0].at - end) < 400, `${pushes[0].at - end} ms off`);
   pushes.length = 0; await run(2, { at: Date.now() + 500, say: 'long' }); await run(3, null); await wait(900); assert.equal(pushes.length, 0);
   await run(4, { at: Date.now() - 3600e3, say: 'long' }); await wait(300); assert.equal(pushes.length, 0); // long over
+  await run(5, { at: Date.now() + 200, say: 'still' }); await wait(700); assert.match(pushes[0].message.notification.title, /still working/); assert.equal((await run(6, { at: Date.now() + 200, say: 'whatever' })).status, 400);
 });
 
 test('a phone that has signed off is forgotten, and a busy push server is asked again', async () => {
   const run = (at, ring) => ask(mine, 'sync', { since: 1e6, records: [rec('run', at, { ring })] });
   assert.equal((await ask(mine, 'phone', { ...phone('b'), off: true })).phones, 1);
-  pushes.length = 0; answer = [503, 201]; await run(5, { at: Date.now() + 100, say: 'break' }); await wait(3800);
+  pushes.length = 0; answer = [503, 201]; await run(7, { at: Date.now() + 100, say: 'break' }); await wait(3800);
   assert.equal(pushes.length, 2); assert.equal((await ask(mine, 'sync', { since: 1e6 })).phones, 1);
-  answer = [410]; await run(6, { at: Date.now() + 100, say: 'break' }); await wait(600);
+  answer = [410]; await run(8, { at: Date.now() + 100, say: 'break' }); await wait(600);
   assert.equal((await ask(mine, 'sync', { since: 1e6 })).phones, 0); answer = [201];
 });
 

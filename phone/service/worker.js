@@ -20,6 +20,7 @@ const SAY = {
   short: ['Your tomato is ripe', 'Time for a short break.'],
   long: ['Your tomato is ripe', 'Time for a long break.'],
   break: ['Break is over', 'Ready for the next tomato?'],
+  still: ['Are you still working on this?', 'Open Ripen within five minutes, or the session stops.'],
   test: ['Notifications are on', 'This is how Ripen tells you that a session is over.'],
   rate: ['How was your day?', 'Rate it in Ripen on your computer, if you haven’t yet.'],
 };

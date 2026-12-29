@@ -131,9 +131,9 @@ export class Engine {
 
   skipBreak() { if (['done', 'break'].includes(this.s.phase)) this.reset(); }
 
-  /** After each hour on a task, ask. Without an answer for five minutes, the session ends at the time of the question. */
+  /** After each hour on a task, ask, unless a countdown will end the session anyway. Without an answer for five minutes, the session ends at the time of the question. */
   stillThere() {
-    if (this.s.phase !== 'focus' || !this.s.taskId || this.s.pausedAt) return;
+    if (this.s.phase !== 'focus' || !this.s.taskId || this.s.pausedAt || (this.s.mode === 'countdown' && !this.s.extending)) return;
     const mark = this.s.askedAt ? this.s.asked : this.s.asked + 1;
     const over = this.elapsedMs() - mark * ASK_EVERY_SEC * 1000;
     if (over < 0) return;

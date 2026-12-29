@@ -105,11 +105,19 @@ const TAKE = {
     if (r.deleted) return begun !== null && r.updatedAt - begun < MIN_SAVE_SEC * 1000 + 5000 ? ['sessions', r] : null;
     // And the only one that it can change is one that ran on both, for two days.
     if (old && !old.deleted && (old.start !== r.start || Date.now() - old.end > 2 * DAY)) return null;
-    return ['sessions', whole({ ...r, ...known(r) }, old)];
+    return ['sessions', whole({ ...r, ...known(r, r.id) }, old)];
   },
 };
-/** The tag of a session and the task or habit it was started from, if they are there. */
-const known = ({ tagId, taskId }) => ({ tagId: find('tags', tagId) ? tagId : null, ...(taskId === undefined ? {} : { taskId: find('tasks', taskId) || find('habits', taskId) ? taskId : null }) });
+/** May the phone start a session for this? Only for a task or a habit that is on its screen. */
+function offered(id) {
+  const task = find('tasks', id); if (task) return !isGone(task) && !(task.done && Date.now() - task.done > 2 * DAY);
+  const habit = find('habits', id); return !!habit?.name && !habit.deleted;
+}
+/** The tag of a session and what it was started from, if they are there. A session that is here already keeps what it is for, such as a weekly goal. */
+function known({ tagId, taskId }, sessionId) {
+  const { s } = my.engine; const here = sessionId && (s.sessionId === sessionId ? s : find('sessions', sessionId));
+  return { tagId: find('tags', tagId) ? tagId : null, ...(taskId === undefined ? {} : { taskId: taskId && (taskId === here?.taskId || offered(taskId)) ? taskId : null }) };
+}
 
 let soon;
 /** Returns whether something has changed here, or null for what the phone has no business with. */
@@ -131,7 +139,7 @@ function take(kind, r) {
 function adopt({ id, updatedAt, device, bell, ...theirs }) {
   const was = last(); const { s } = my.engine;
   if (updatedAt <= (was.at || 0)) return false;
-  const state = { ...theirs, ...known(theirs) }; const saved = find('sessions', state.sessionId);
+  const state = { ...theirs, ...known(theirs, theirs.sessionId) }; const saved = find('sessions', state.sessionId);
   const odd = state.phase !== 'idle' && (!state.sessionId ? state.phase !== 'break' : state.startedAt < Date.now() - 2 * DAY);
   if (odd || (saved && !saved.deleted && saved.start !== state.startedAt)) { // Keep Going would write over another session
     my.store.data.shared = { ...was, at: updatedAt + 1 }; // the timer here goes on, and the phone gets it back

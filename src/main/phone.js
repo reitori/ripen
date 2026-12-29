@@ -10,6 +10,7 @@
 // because a phone can be stolen. There is a limit to its size and its number, and phone-records.js checks its shape.
 import fs from 'node:fs';
 import { phoneApp } from '../../phone/files.mjs';
+import { ASK_EVERY_SEC } from './engine.js';
 import { hashOf, keysOf, nameOf, newCode, newSecret, open, ringOf, seal, showCode } from '../shared/phone-link.js';
 import { only } from '../shared/phone-records.js';
 import * as cloudflare from './online.js';
@@ -143,7 +144,7 @@ export class Phone {
       if (s.next) { await this.renew(s); this.keys = null; this.save(); this.phones = 0; }
       const keys = await this.ready(); const { out: all, over } = this.waiting(); const out = all.slice(0, BATCH);
       const drop = [...await Promise.all(over.slice(0, BATCH).map(async (name) => ({ id: await nameOf(keys, name), at: s.sent[name] }))), ...(this.junk || [])];
-      const records = await Promise.all(out.map(async ([kind, r]) => ({ ...await seal(keys, kind, r), ...(kind === 'running' ? { ring: ringOf(r, this.cycle()) } : {}) })));
+      const records = await Promise.all(out.map(async ([kind, r]) => ({ ...await seal(keys, kind, r), ...(kind === 'running' ? { ring: ringOf(r, this.cycle(), ASK_EVERY_SEC) } : {}) })));
       const got = await this.ask(s, 'sync', { since: s.rev, records, drop });
       if (this.s !== s || s.next || this.line === 'flood') return;
       if (!Array.isArray(got.records) || !Number.isSafeInteger(got.rev)) throw new Error('That is not an answer.');

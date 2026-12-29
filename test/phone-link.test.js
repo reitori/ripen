@@ -38,6 +38,10 @@ test('the phone rings only for a countdown or a break that it started', () => {
   for (const quiet of [{ device: 'mac' }, { pausedAt: 5 }, { extending: true }, { mode: 'stopwatch' }, { phase: 'idle' }, { phase: 'done' }]) assert.equal(ringOf({ ...run, ...quiet }), null);
   assert.equal(ringOf({ ...run, bell: 'clock', pausedMs: 0 }), null); // the Clock rings
   assert.equal(ringOf({ ...run, bell: 'clock' }).at, 61500); // the Clock rang too early, because of the pause
+  // For a task without an end, it asks after each hour. With a countdown it only rings at the end.
+  const task = { ...run, taskId: 't', asked: 0 }; const open = { ...task, mode: 'stopwatch' };
+  assert.deepEqual(ringOf(open, 4, 3600), { at: 3601500, say: 'still' }); assert.equal(ringOf({ ...open, asked: 2 }, 4, 3600).at, 3 * 3600e3 + 1500); assert.equal(ringOf({ ...task, extending: true }, 4, 3600).say, 'still');
+  assert.equal(ringOf(task, 4, 3600).say, 'short'); for (const quiet of [{ device: 'mac' }, { pausedAt: 5 }, { taskId: null }, { phase: 'done' }]) assert.equal(ringOf({ ...open, ...quiet }, 4, 3600), null);
 });
 
 test('a session is kept when another device starts one without knowing of it', () => {
