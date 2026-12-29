@@ -15,7 +15,7 @@ these credits on.
 | The Do Not Disturb shortcut | The Do Not Disturb extension for Raycast | [MIT](src/main/shortcut/README.md) |
 | Reading calendar files | ical.js by Philipp Kewisch and contributors | [MPL 2.0](src/main/vendor/LICENSE-ical.txt) |
 | Falling and rolling | Matter.js by Liam Brummitt and contributors | [MIT](src/renderer/vendor/LICENSE-matter.txt) |
-| The app itself | Electron, with Chromium and Node.js | MIT and others. Both files are inside the app, in `Contents/Resources`. |
+| The app itself | Electron, with Chromium and Node.js | MIT and others. Both files are inside the app: in `Contents/Resources` on a Mac, next to `Ripen.exe` on Windows. |
 | Inter, Nunito | Their project authors | [OFL 1.1](src/renderer/fonts). The numerals in Web are Inter too. |
 | Fredoka, Philosopher, Old Standard, Shippori Mincho, Jost, IM Fell, Libre Caslon, Cormorant Garamond, Gilda Display, Yuji Syuku | Their project authors | OFL 1.1, in the folder of each theme |
 
