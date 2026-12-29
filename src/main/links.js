@@ -1,10 +1,10 @@
 // Distracting links: ask about a page that doesn't look like work, or close it during the morning block.
-import path from 'node:path';
 import { judge, readLink, readRule, topicOf, videoOf } from '../shared/links.js';
-import { canLinks, changed, focusing, inState, isMac, my, settings, share, training } from './core.js';
-import { frontApp, installedApps, returnTo } from './mac.js';
+import { canLinks, changed, focusing, inState, isMac, isWin, my, settings, share, training } from './core.js';
 import { morningEnd, shut } from './morning.js';
-import { Pages, browserApps, explain, isSilent } from './pages.js';
+import { Pages, browserApps, browserAt, explain, isSilent } from './pages.js';
+import { openApps } from './pc.js';
+import { frontApp, installedApps, nameOf, returnTo } from './system.js';
 import { readTitle } from './titles.js';
 import { lower, showMain } from './windows.js';
 
@@ -89,7 +89,7 @@ export async function lookAtPage() {
   const it = asking = {
     page, app: from, url: page.url, key: found.key, at: Date.now(),
     card: {
-      id: now, by: found.by, topic: topic?.name, browser: path.basename(from, '.app'), closes: !cannotClose, until: morning ? morningEnd() : null,
+      id: now, by: found.by, topic: topic?.name, browser: nameOf(from), closes: !cannotClose, until: morning ? morningEnd() : null,
       ...(topic?.hide ? {} : { site: readLink(page.url).host, title: seen.title, word: found.word, what: found.what, category: found.category, reach: reach(found, page) }),
     },
   };
@@ -131,23 +131,29 @@ export async function answerLink(how) {
   if (my.desk) lower();
   returnTo(it.app);
 }
+/** The browsers to ask, as paths, and those that can't be asked. */
+function browsers() {
+  if (isWin) { const open = openApps(); return { ask: open.filter(browserAt), silent: open.filter(isSilent) }; }
+  const have = installedApps().map((a) => a.path);
+  const find = (name) => have.find((a) => `${nameOf(a)}.app` === name) || (!isMac && name === 'Dia.app' ? '/Applications/Dia.app' : null);
+  return { ask: browserApps.map(find).filter(Boolean), silent: have.filter(isSilent) };
+}
 /** Read the page that is open in each browser now and say what would happen to it. This also brings up macOS's question. */
 export async function tryLinks() {
-  const have = installedApps();
+  const { ask, silent } = browsers();
   const st = { ...settings(), ...(settings().linkMode === 'off' ? { linkMode: 'some' } : {}) };
   const out = [];
-  for (const name of browserApps) {
-    const file = have.find((a) => path.basename(a.path) === name)?.path || (!isMac && name === 'Dia.app' ? '/Applications/Dia.app' : null);
-    const said = file && await pages.peek(file);
+  for (const file of ask) {
+    const said = await pages.peek(file);
     if (!said) continue;
     if (said.page) pages.error = null;
     const video = said.page && videoOf(said.page.url);
     if (video) Object.assign(said.page, await pages.about(file, video));
     const found = said.page && judge(said.page, st, new Set(), { read: readTitle });
     const topic = topicOf(found?.topic);
-    out.push({ browser: path.basename(name, '.app'), error: said.page ? null : explain(said, file) || `${path.basename(name, '.app')} has no page open that Ripen can see (${said.code}).`, title: topic?.hide ? null : said.page?.title, asks: !!found, by: found?.by, topic: topic?.name, word: topic?.hide ? null : found?.word, what: found?.what, category: said.page?.category, channel: topic?.hide ? null : said.page?.channel, why: said.page?.why });
+    out.push({ browser: nameOf(file), error: said.page ? null : explain(said, file) || `${nameOf(file)} has no page open that Ripen can see (${said.code}).`, title: topic?.hide ? null : said.page?.title, asks: !!found, by: found?.by, topic: topic?.name, word: topic?.hide ? null : found?.word, what: found?.what, category: said.page?.category, channel: topic?.hide ? null : said.page?.channel, why: said.page?.why });
   }
-  for (const a of have) if (isSilent(a.path)) out.push({ browser: path.basename(a.path, '.app'), error: explain({ error: 'silent' }, a.path) });
+  for (const file of silent) out.push({ browser: nameOf(file), error: explain({ error: 'silent' }, file) });
   return out;
 }
 

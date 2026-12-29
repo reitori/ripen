@@ -6,16 +6,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isFind } from '../shared/finds.js';
 import { fmtTime } from '../shared/stats.js';
-import { bus, canQuiet, changed, focusing, inState, isMac, my, send, settings } from './core.js';
+import { bus, canQuiet, changed, focusing, inState, isMac, isWin, my, send, settings } from './core.js';
 import { ANSWER_SEC, Engine, MIN_SAVE_SEC } from './engine.js';
 import { ringsHere, savedAt, watchHands } from './iphone.js';
 import { letLinksGo } from './links.js';
 import { currentTheme, rotate } from './looks.js';
-import { frontApp, returnTo } from './mac.js';
 import { shut } from './morning.js';
 import { notify } from './notices.js';
 import { NAME as QUIET_SHORTCUT } from './quiet.js';
 import { queueSync } from './sync.js';
+import { frontApp, isHome, returnTo } from './system.js';
 import { lower, showMain } from './windows.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -47,6 +47,7 @@ function onEngine(event, info) {
     if (ringsHere()) send('bell', { kind: 'focus' });
     if (settings().alarm && ringsHere()) showMain();
     else if (isMac) app.dock?.bounce('informational');
+    else if (isWin && !my.win?.isFocused()) my.win?.flashFrame(true); // its button in the taskbar lights up
   }
   if (event === 'breakEnded') {
     notify('Break is over', currentTheme().words.breakOver || `Ready for the next ${currentTheme().pieces.one}?`);
@@ -72,7 +73,7 @@ async function askStill() {
   if (my.win?.isFocused() && my.win.isVisible()) { askedOver = null; return; }
   const front = await frontApp().catch(() => null);
   if (!my.engine.s.askedAt) return;
-  askedOver = { app: /\/(Finder|Ripen)\.app$/.test(front || '') ? null : front }; // Finder would open a window
+  askedOver = { app: isHome(front) ? null : front };
   showMain();
 }
 /** The answer to the hourly question. Whoever goes on gets back to the app they were in. */

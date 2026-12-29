@@ -4,9 +4,13 @@ import { EventEmitter } from 'node:events';
 import { isWorkout } from '../shared/ratings.js';
 
 export const isMac = process.platform === 'darwin';
+export const isWin = process.platform === 'win32';
+/** Being the desktop, with a wallpaper to match, and Do Not Disturb need parts of macOS that Windows doesn't have. */
+export const canDesk = !isWin;
 export const canQuiet = isMac || !!process.env.RIPEN_SHORTCUTS;
-export const canLinks = isMac || !!process.env.RIPEN_TOOLS;
-export const canWallpaper = canLinks;
+export const canLinks = isMac || isWin || !!process.env.RIPEN_TOOLS;
+export const canWallpaper = isMac || !!process.env.RIPEN_TOOLS;
+export const canBlock = isMac || isWin;
 
 /** `main.js` puts the first six in at the start, and `windows.js` looks after the rest. */
 export const my = {

@@ -1,10 +1,9 @@
 // Looks at which app is in front: blocked apps make way for Ripen, and in a browser the page counts (see links.js).
-import path from 'node:path';
-import { bus, canLinks, focusing, inState, isMac, my, send, settings, share, training } from './core.js';
+import { bus, canBlock, canLinks, focusing, inState, my, send, settings, share, training } from './core.js';
 import { hush, letLinksGo, lookAtPage, pages } from './links.js';
-import { frontApp, isBlocked } from './mac.js';
 import { shut, wake } from './morning.js';
 import { isSilent } from './pages.js';
+import { frontApp, isBlocked, nameOf } from './system.js';
 import { showMain } from './windows.js';
 
 let blockError = null;
@@ -16,7 +15,7 @@ export async function watchApps(moved = false) {
   wake();
   const links = canLinks && (shut() || (focusing() && s.linkMode !== 'off' && !training()));
   if (!links && pages.app) { letLinksGo(); share(); } // the morning is over, or the session is of another kind now
-  if (!links && !(focusing() && isMac && s.blockMode !== 'off')) {
+  if (!links && !(focusing() && canBlock && s.blockMode !== 'off')) {
     rest = 0;
     return;
   }
@@ -29,7 +28,7 @@ export async function watchApps(moved = false) {
     if (blockError) { blockError = null; share(); }
     if (my.engine.s.phase === 'focus' && isBlocked(front, s)) {
       showMain();
-      send('blocked', { name: path.basename(front, '.app') });
+      send('blocked', { name: nameOf(front) });
       pages.stop();
     } else if (links) { pages.follow(front); hush(isSilent(front) ? front : null); lookAtPage(); }
   } catch (e) {

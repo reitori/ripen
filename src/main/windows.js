@@ -3,11 +3,13 @@ import { app, BrowserWindow, globalShortcut, screen } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bus, canWallpaper, changed, inState, isMac, my, send, settings, share } from './core.js';
+import { bus, canDesk, canWallpaper, changed, inState, isMac, isWin, my, send, settings, share } from './core.js';
 import { behind, deskOptions, dontLook, edges, fill, give, inFront, look, report } from './desktop.js';
-import { frontApp, openAtLogin, returnTo } from './mac.js';
+import { openAtLogin } from './mac.js';
+import { raise as raiseOnPC } from './pc.js';
 import { Spaces } from './spaces.js';
 import { driveSync } from './sync.js';
+import { frontApp, isHome, returnTo } from './system.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 /** Keeps the desktop in its place while the person moves between Spaces. */
@@ -31,13 +33,21 @@ function tryLook() {
   my.store.data.tryingLook = null; my.store.save();
 }
 const replaced = new WeakSet();
+/** Whether Ripen should be the desktop. */
+export const wantsDesk = () => canDesk && settings().desktop;
+/** On Windows the buttons to minimize and close the window lie on top of the page, in this strip at its upper edge. */
+const BAR = 32;
+let barLight = false;
+const bar = () => ({ color: '#00000000', symbolColor: barLight ? '#2a2c36' : '#f2f2f5', height: BAR });
+/** The page is light or dark now, and those buttons have to go with it. */
+export function barFor(light) { barLight = !!light; if (isWin && my.win && !my.win.isDestroyed()) my.win.setTitleBarOverlay(bar()); }
 export function createMain() {
-  my.desk = settings().desktop; my.raised = 0; my.covered = false;
+  my.desk = wantsDesk(); my.raised = 0; my.covered = false;
   if (my.desk) { tryLook(); tryingDesk(true); }
   const w = my.win = new BrowserWindow({
     ...(my.desk ? deskOptions() : {
       width: 1020, height: 760, minWidth: 760, minHeight: 600,
-      titleBarStyle: isMac ? 'hiddenInset' : 'hidden', trafficLightPosition: { x: 14, y: 11 },
+      titleBarStyle: isMac ? 'hiddenInset' : 'hidden', trafficLightPosition: { x: 14, y: 11 }, ...(isWin ? { titleBarOverlay: bar() } : {}),
     }), show: false, backgroundColor: '#1c1e27', title: 'Ripen', webPreferences,
   });
   lock(w);
@@ -49,12 +59,18 @@ export function createMain() {
     setTimeout(() => tryingDesk(false), 5000);
   });
   w.on('close', (e) => {
-    if (my.quitting || replaced.has(w) || !isMac) return;
-    e.preventDefault(); // the timer lives on in the menu bar
+    if (my.quitting || replaced.has(w) || !(isMac || isWin)) return;
+    e.preventDefault(); // the timer lives on in the menu bar, or next to the clock on Windows
     if (my.desk) return;
+    if (isWin) bus.emit('away');
     if (w.isFullScreen()) { w.once('leave-full-screen', () => w.hide()); w.setFullScreen(false); } else w.hide();
   });
   w.on('focus', driveSync);
+  if (isWin) {
+    w.on('focus', () => w.flashFrame(false));
+    w.on('minimize', () => see(false)); w.on('restore', () => see(true));
+    w.on('session-end', () => { my.quitting = true; });
+  }
   // On a Mac these also come when other windows cover it completely, and when they no longer do.
   for (const [event, yes] of [['show', true], ['hide', false]]) w.on(event, () => { if (my.win === w) { my.covered = !yes; see(yes); if (yes) wallpaperSoon(); } });
   w.webContents.on('before-mouse-event', (_e, mouse) => { if (mouse.type === 'mouseDown') clickedAt = Date.now(); });
@@ -109,13 +125,14 @@ export function showMain() {
   if (!my.win) { createMain(); return; }
   if (my.win.isMinimized()) my.win.restore();
   if (my.desk) raise(); else my.win.show();
-  app.focus({ steal: true });
+  if (isWin) { my.win.focus(); raiseOnPC(my.win); } else app.focus({ steal: true });
   send('back');
 }
 /** The keyboard shortcut: forward from wherever the person is, and back there again. */
 export async function toggleMain() {
   if (my.win?.isVisible() && (my.desk ? my.raised && !my.covered : my.win.isFocused())) {
     if (my.desk) lower();
+    else if (isWin) { my.win.minimize(); return; } // Windows goes back to the last app by itself
     else if (my.floatWin && !my.win.isFullScreen()) my.win.hide();
     else { app.hide(); return; } // macOS goes back to the last app by itself
     if (isMac && cameFrom) returnTo(cameFrom); else if (my.desk) spaces.giveWay();
@@ -123,13 +140,15 @@ export async function toggleMain() {
   }
   const seen = my.desk ? look() : null;
   cameFrom = seen ? seen.front.path : isMac ? await frontApp().catch(() => null) : null;
-  if (/\/(Finder|Ripen)\.app$/.test(cameFrom || '')) cameFrom = null; // Finder would open a window
+  if (isHome(cameFrom)) cameFrom = null;
   if (seen && !seen.apps.some((a) => a.pid === seen.front.pid)) cameFrom = null; // it has no window here, and would take them to the desktop where it has one
   showMain();
 }
 /** Also at each start, in case the app was moved. */
 export function setLogin() {
-  if (!isMac || !app.isPackaged) return;
+  if (!app.isPackaged) return;
+  if (isWin) { app.setLoginItemSettings({ openAtLogin: settings().login, path: process.execPath }); return; }
+  if (!isMac) return;
   try { openAtLogin(settings().login, path.resolve(process.execPath, '../../..')); } catch (e) { settings().login = false; changed(); throw e; }
 }
 export function setHotkey() {
@@ -170,4 +189,4 @@ export function updateFloat() {
   my.floatWin.once('ready-to-show', () => my.floatWin?.showInactive());
 }
 
-inState(() => ({ desk: my.desk ? edges() : null, canWallpaper, still: my.wallpaper.on ? { key: my.wallpaper.key } : null, hotkeyTaken }));
+inState(() => ({ desk: my.desk ? edges() : null, bar: isWin ? BAR : 0, canDesk, canWallpaper, still: my.wallpaper.on ? { key: my.wallpaper.key } : null, hotkeyTaken }));

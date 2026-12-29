@@ -1,6 +1,7 @@
 // Keeping in step with iCloud Drive and Apple's Calendar.
 import { bus, inState, my, settings, share, tagName } from './core.js';
 import { syncCalendar, syncDrive } from './mac.js';
+import { drive } from './system.js';
 
 const sync = { icloud: null, calendar: null, icloudAt: null, calendarAt: null };
 let syncTimer = null; let calendarBusy = null; let calendarAgain = false;
@@ -8,7 +9,7 @@ export function queueSync() { clearTimeout(syncTimer); syncTimer = setTimeout(()
 export function driveSync() {
   if (!settings().icloud) return;
   try {
-    const got = syncDrive(my.store);
+    const got = syncDrive(my.store, drive.dir, drive.missing);
     sync.icloud = null; sync.icloudAt = Date.now();
     if (got) { my.store.save(); my.phone?.queue(); } // what another Mac has changed is news for the phone too
   } catch (e) { sync.icloud = e.message; }

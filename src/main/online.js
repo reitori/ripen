@@ -24,7 +24,7 @@ const WORDS = {
   line: 'Ripen can’t reach Cloudflare. Check your internet, then try again.',
   email: 'Cloudflare wants to know that your email address is yours. Open the message that they sent you and click its link, then try again.',
   accounts: 'This key opens more than one Cloudflare account. Make one that is only for the account you want to use.',
-  taken: 'Ripen is online in this account already, for another Mac or from an earlier time.',
+  taken: 'Ripen is online in this account already, for another computer or from an earlier time.',
   none: 'This key doesn’t open a Cloudflare account. Make a new one from the button above.',
 };
 const problem = (why, more) => Object.assign(new Error(WORDS[why] || more), { why });

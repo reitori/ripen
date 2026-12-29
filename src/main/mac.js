@@ -1,5 +1,4 @@
-// Everything that talks to macOS outside Electron. Each function is a no-op
-// or a clear error on other systems.
+// Everything that talks to macOS outside Electron. pc.js has the same functions for Windows (see system.js).
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -14,12 +13,12 @@ const run = (cmd, args, timeout = 30000) => new Promise((resolve, reject) => {
 export const tool = (name) => (process.env.RIPEN_TOOLS ? path.join(process.env.RIPEN_TOOLS, name) : `/usr/bin/${name}`);
 
 // ---- iCloud Drive -------------------------------------------------------
-const DRIVE = path.join(os.homedir(), 'Library/Mobile Documents/com~apple~CloudDocs');
+export const drive = { dir: path.join(os.homedir(), 'Library/Mobile Documents/com~apple~CloudDocs'), missing: 'iCloud Drive is not turned on for this Mac.' };
 
 /** Merge with the copy in iCloud Drive, then write the result back. */
-export function syncDrive(store, drive = DRIVE) {
-  if (!fs.existsSync(drive)) throw new Error('iCloud Drive is not turned on for this Mac.');
-  const file = path.join(drive, 'Ripen', 'ripen-data.json');
+export function syncDrive(store, dir = drive.dir, missing = drive.missing) {
+  if (!fs.existsSync(dir)) throw new Error(missing);
+  const file = path.join(dir, 'Ripen', 'ripen-data.json');
   let remote = { tags: [], sessions: [] };
   let before = null;
   // Nothing new here or there: this is asked often, and with years of data the rest takes a moment.
@@ -32,7 +31,7 @@ export function syncDrive(store, drive = DRIVE) {
     // Never replace a file we could not understand.
     if (!isData(parsed)) throw new Error('The copy in iCloud Drive could not be read, so it was left alone.');
     remote = parsed;
-  } else if (fs.existsSync(path.join(drive, 'Ripen', '.ripen-data.json.icloud'))) {
+  } else if (fs.existsSync(path.join(dir, 'Ripen', '.ripen-data.json.icloud'))) {
     throw new Error('iCloud is still downloading your data. Try again in a minute.');
   }
   const all = () => JSON.stringify({ version: 1, ...store.lists() });
@@ -97,6 +96,9 @@ export async function syncCalendar(store, tagName) {
 }
 
 // ---- Apps that distract -------------------------------------------------
+export const nameOf = (app) => path.basename(app || '', '.app');
+/** Ripen itself, or Finder, which would open a window: nothing to go back to. */
+export const isHome = (app) => /\/(Finder|Ripen)\.app$/.test(app || '');
 export function installedApps() {
   const dirs = ['/Applications', '/Applications/Utilities', '/System/Applications', path.join(os.homedir(), 'Applications')];
   const out = new Map();

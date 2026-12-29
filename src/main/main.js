@@ -3,7 +3,7 @@
 import { app, dialog, globalShortcut, ipcMain, net, powerMonitor, screen, shell, systemPreferences } from 'electron';
 import path from 'node:path';
 import { commands } from './commands/index.js';
-import { bus, canQuiet, inState, isMac, my, settings, share, snapshot } from './core.js';
+import { bus, canBlock, canQuiet, inState, isMac, isWin, my, settings, share, snapshot } from './core.js';
 import { Google } from './google.js';
 import { startPhone } from './iphone.js';
 import { pages } from './links.js';
@@ -23,9 +23,11 @@ import { cameForward, createMain, matchWallpaper, refit, see, setHotkey, setLogi
 
 if (process.env.RIPEN_DATA_DIR) app.setPath('userData', process.env.RIPEN_DATA_DIR);
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
-if (!app.requestSingleInstanceLock()) app.quit();
+const QUIT = '--quit'; // the installer for Windows starts Ripen with this, so that the one that is open makes room
+if (!app.requestSingleInstanceLock()) app.quit(); else if (process.argv.includes(QUIT)) app.exit();
+if (isWin) { app.setAppUserModelId('local.ripen.app'); app.setToastActivatorCLSID('{6E1B2C0A-5D0B-4B55-9C6B-5F3C7E0A71D4}'); } // the names under which Windows shows notifications
 
-inState(() => ({ settings: settings(), google: my.google.state(), isMac, version: app.getVersion(), dataFile: my.store.file, welcome: !!my.store.data.welcome }));
+inState(() => ({ settings: settings(), google: my.google.state(), isMac, isWin, canBlock, version: app.getVersion(), dataFile: my.store.file, welcome: !!my.store.data.welcome }));
 bus.on('unsaved', (e) => dialog.showErrorBox('Ripen could not save your data', `${e.message}\n\n${my.store.file}`));
 
 ipcMain.handle('get', () => snapshot());
@@ -47,7 +49,7 @@ const online = !RIPEN_PHONE ? cloudflare : {
   async putOnline(key, how) { return { ...await cloudflare.putOnline(key, { ...how, fetch: (url, o) => fetch(url.replace(cloudflare.API, RIPEN_CLOUDFLARE), o) }), url: RIPEN_PHONE }; },
 };
 
-app.on('second-instance', showMain);
+app.on('second-instance', (_e, args) => { if (args.includes(QUIT)) app.quit(); else showMain(); });
 app.on('activate', showMain);
 app.on('did-become-active', cameForward);
 app.on('will-quit', () => { globalShortcut.unregisterAll(); pages.stop(); restNow(); my.phone?.stop(); my.wallpaper?.quit(); });
@@ -62,7 +64,7 @@ app.on('before-quit', (e) => {
   e.preventDefault(); // turn Do Not Disturb off first
   Promise.race([Promise.all([my.quiet.want(false), calendar]), new Promise((done) => { setTimeout(done, 5000); })]).then(() => app.quit());
 });
-app.on('window-all-closed', () => { if (!isMac) app.quit(); });
+app.on('window-all-closed', () => { if (!isMac && !isWin) app.quit(); });
 app.whenReady().then(() => {
   const dir = app.getPath('userData');
   my.store = new Store(dir);
@@ -82,7 +84,7 @@ app.whenReady().then(() => {
   for (const e of ['display-metrics-changed', 'display-added', 'display-removed']) screen.on(e, refit);
   my.engine.tick();
   schedule();
-  setInterval(watchApps, 2000);
+  setInterval(watchApps, isWin ? 1000 : 2000); // Windows answers at once, and never says by itself that another app came forward
   systemPreferences.subscribeWorkspaceNotification?.('NSWorkspaceDidActivateApplicationNotification', () => { if (my.desk) spaces.other(); watchApps(true); });
   setInterval(driveSync, 5 * 60000);
   powerMonitor.on('resume', () => { my.engine.tick(); schedule(); rotate(); evening(); share(); });

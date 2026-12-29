@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { NOISES } from '../shared/noises.js';
 import { fmtClock } from '../shared/stats.js';
 import { commands } from './commands/index.js';
-import { bus, isMac, liveTags, my, send, settings, tagName } from './core.js';
+import { bus, canDesk, isMac, isWin, liveTags, my, send, settings, tagName } from './core.js';
+import { notify } from './notices.js';
 import { hotkey, hotkeyTaken, showMain } from './windows.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -35,7 +36,7 @@ function trayItems() {
   const tail = [
     { type: 'separator' }, noise,
     { label: 'Floating Timer', type: 'checkbox', checked: st.floatingTimer, click: act('settings', { floatingTimer: !st.floatingTimer }) },
-    { label: 'Use Ripen as My Desktop', type: 'checkbox', checked: st.desktop, click: act('settings', { desktop: !st.desktop }) },
+    ...(canDesk ? [{ label: 'Use Ripen as My Desktop', type: 'checkbox', checked: st.desktop, click: act('settings', { desktop: !st.desktop }) }] : []),
     { type: 'separator' }, { label: 'Open Ripen', click: showMain, ...(hotkey && !hotkeyTaken ? { accelerator: hotkey, registerAccelerator: false } : {}) }, { label: 'Quit Ripen', click: () => app.quit() },
   ];
   if (phase === 'focus') {
@@ -71,29 +72,37 @@ function refreshTray() {
 }
 let shownTitle = '';
 function trayTitle() {
-  if (!tray || !isMac) return;
+  if (!tray || !(isMac || isWin)) return;
   const on = ['focus', 'break'].includes(my.engine.s.phase);
   const title = on ? ` ${remaining()}${my.engine.s.pausedAt ? ' ❙❙' : ''}` : '';
-  if (title !== shownTitle) { shownTitle = title; tray.setTitle(title, { fontType: 'monospacedDigit' }); }
+  if (title === shownTitle) return;
+  shownTitle = title;
+  if (isMac) tray.setTitle(title, { fontType: 'monospacedDigit' });
+  else tray.setToolTip(on ? `Ripen: ${my.engine.s.phase === 'focus' ? tagName(my.engine.s.tagId) : 'Break'}${title}` : 'Ripen'); // Windows has no text next to an icon, only when the mouse is on it
 }
 export function createTray() {
-  const img = nativeImage.createFromPath(path.join(here, 'trayTemplate.png'));
-  img.setTemplateImage(true);
-  tray = new Tray(img);
+  if (isWin) {
+    tray = new Tray(path.join(here, 'tray.ico'));
+    tray.on('click', showMain); // the right button opens the menu
+  } else {
+    const img = nativeImage.createFromPath(path.join(here, 'trayTemplate.png'));
+    img.setTemplateImage(true);
+    tray = new Tray(img);
+  }
   tray.setToolTip('Ripen');
   refreshTray();
 }
 export function appMenu() {
   const go = (view) => () => { showMain(); send('go', view); };
   Menu.setApplicationMenu(Menu.buildFromTemplate([
-    { label: 'Ripen', submenu: [{ role: 'about' }, { type: 'separator' }, { label: 'Settings…', accelerator: 'Cmd+,', click: go('settings') }, { type: 'separator' }, { role: 'hide' }, { role: 'hideOthers' }, { type: 'separator' }, { role: 'quit' }] },
+    { label: 'Ripen', submenu: [{ role: 'about' }, { type: 'separator' }, { label: 'Settings…', accelerator: 'CmdOrCtrl+,', click: go('settings') }, { type: 'separator' }, ...(isWin ? [] : [{ role: 'hide' }, { role: 'hideOthers' }, { type: 'separator' }]), { role: 'quit' }] },
     { role: 'editMenu' },
     { label: 'View', submenu: [
       { label: 'Timer', accelerator: 'CmdOrCtrl+1', click: go('home') }, { label: 'Calendar', accelerator: 'CmdOrCtrl+2', click: go('calendar') },
       { label: 'Summary', accelerator: 'CmdOrCtrl+3', click: go('summary') }, { label: 'Logbook', accelerator: 'CmdOrCtrl+4', click: go('rating') },
       { label: 'Skill Tree', accelerator: 'CmdOrCtrl+5', click: go('skills') }, { label: 'Habits', accelerator: 'CmdOrCtrl+6', click: go('habits') },
       { label: 'Tasks', accelerator: 'CmdOrCtrl+T', click: go('tasks') }, { type: 'separator' },
-      { label: 'Use Ripen as My Desktop', type: 'checkbox', checked: my.desk, click: () => commands.settings({ desktop: !my.desk }) }, ...(my.desk ? [] : [{ role: 'togglefullscreen' }])] },
+      ...(canDesk ? [{ label: 'Use Ripen as My Desktop', type: 'checkbox', checked: my.desk, click: () => commands.settings({ desktop: !my.desk }) }] : []), ...(my.desk ? [] : [{ role: 'togglefullscreen' }])] },
     { role: 'windowMenu' },
   ]));
 }
@@ -101,3 +110,9 @@ export function appMenu() {
 bus.on('changed', refreshTray);
 bus.on('tick', trayTitle);
 bus.on('desk', appMenu);
+/** Windows hides new icons behind an arrow, so the first time the window is closed Ripen says where it went. */
+bus.on('away', () => {
+  if (my.store.data.toldAway) return;
+  my.store.data.toldAway = true; my.store.save();
+  notify('Ripen is still running', 'It is next to the clock in the taskbar, maybe behind the small arrow. Click the icon to open Ripen, or right-click it to quit.', showMain, true);
+});

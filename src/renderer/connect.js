@@ -3,6 +3,7 @@
 import { cmd, h, icon, sheet, toast } from './ui.js';
 import { app } from './state.js';
 import { connected, googleSheet } from './plans.js';
+import { computer } from './words.js';
 
 /** The ways to connect. Somebody who is signed in has all calendars of that account already. */
 export function connectSheet() {
@@ -75,7 +76,7 @@ export function signInSheet() {
       () => [h('p', { class: 'prose' }, 'Click ', h('b', {}, 'Download JSON'), ' in Google’s window and choose that file here, or copy the two lines. Google shows the secret only this one time.'),
         h('button', { class: 'btn key-file', disabled: busy, onclick: () => run('googleKey', undefined, gotKey) }, 'Choose the Downloaded File'),
         field('id', 'Client ID'), field('secret', 'Client secret'), oops,
-        h('p', { class: 'empty' }, 'Ripen keeps the key on this Mac only, not in iCloud and not in a backup. You can delete the downloaded file afterwards.'),
+        h('p', { class: 'empty' }, `Ripen keeps the key on this ${computer()} only, not in iCloud and not in a backup. You can delete the downloaded file afterwards.`),
         footer(1, next('Next', useTyped))],
       () => [busy ? h('p', { class: 'prose' }, 'Google is open in your browser. Ripen goes on by itself when you are done there.')
         : h('p', { class: 'prose' }, 'Ripen has your key. Now sign in with the same account you made it with, and allow Ripen to see your calendars.'),
@@ -112,7 +113,7 @@ function pasteSheet() {
         h('li', {}, 'Scroll down to ', h('b', {}, 'Secret address in iCal format'), ' and copy it.'),
         h('li', {}, 'Paste it here.')),
       box, error && h('p', { class: 'error', role: 'alert' }, error),
-      h('p', { class: 'empty' }, 'Whoever has this address can read the calendar, so treat it like a password. Ripen keeps it on this Mac only. Accounts from work or school may not offer one.'),
+      h('p', { class: 'empty' }, `Whoever has this address can read the calendar, so treat it like a password. Ripen keeps it on this ${computer()} only. Accounts from work or school may not offer one.`),
       h('footer', {}, h('button', { class: 'btn', onclick: () => me.close() }, 'Cancel'), h('button', { class: 'btn primary', disabled: busy, onclick: save }, busy ? 'Connecting…' : 'Connect'))];
   }, { width: 470 });
 }

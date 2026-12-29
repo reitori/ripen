@@ -109,6 +109,14 @@ async function changeTheme() {
   change.ready.catch(() => { /* it was skipped, and the new theme is there all the same */ });
   await change.updateCallbackDone;
 }
+/** Windows draws the buttons of the window over the page, dark on a light one. */
+let barMode;
+function fitBar() {
+  const { mode } = document.documentElement.dataset;
+  if (!app.s.bar || mode === barMode) return;
+  barMode = mode; cmd('barFor', mode === 'light');
+  document.body.classList.add('pc'); document.body.style.setProperty('--bar-height', `${app.s.bar}px`);
+}
 let queue = Promise.resolve();
 function update(s) {
   queue = queue.then(async () => {
@@ -118,6 +126,7 @@ function update(s) {
     document.body.classList.toggle('desk', !!s.desk);
     for (const [side, px] of Object.entries(s.desk || {})) document.body.style.setProperty(`--e-${side}`, `${px}px`);
     if (themeChanged()) await changeTheme(); else drawAll();
+    fitBar();
     tintNow();
     sound();
     askLink(); askStill();

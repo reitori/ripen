@@ -13,7 +13,7 @@ export const DEFAULT_SETTINGS = {
   floatingTimer: false, tagSearch: false,
   blockMode: 'off', blockList: [], allowList: [],
   linkMode: 'off', linkTopics: ALL_TOPICS, linkBlock: [], linkAllow: [], morning: false, morningMinutes: 30,
-  desktop: false, wallpaper: true, hotkey: 'Control+Alt+Command+R', quiet: true, quietAsked: false,
+  desktop: false, wallpaper: true, hotkey: process.platform === 'win32' ? 'Control+Alt+Shift+R' : 'Control+Alt+Command+R', quiet: true, quietAsked: false,
   icloud: false, calendarSync: false, calendarName: 'Ripen',
   lastTagId: 'deep-work', lastMinutes: 25, lastMode: 'countdown',
   calendarView: 'week', calendarMain: 'focus', calendarOver: true, summaryView: 'W', focusTimeSet: false, recapSeen: 0,
@@ -106,6 +106,7 @@ export class Store {
         if (settings.reminderSound === 'none') Object.assign(settings, { reminderSound: 'theme', mute: true }); // until 1.11 silence was one of the sounds
         // The first shortcut was too easy to press in other apps. Whoever picks it now gets it as 'Alt+Control+R'.
         if (settings.hotkey === 'Control+Alt+R') settings.hotkey = DEFAULT_SETTINGS.hotkey;
+        if (process.platform === 'win32' && /Command/.test(settings.hotkey)) settings.hotkey = DEFAULT_SETTINGS.hotkey; // a file from a Mac
         // Version 5 has two more topics to ask about. Whoever turned others off keeps those off.
         if ((d.version || 1) < 5 && d.settings?.linkTopics) settings.linkTopics = [...new Set([...d.settings.linkTopics, 'news', 'videos'])];
         return { ...fresh(), ...d, settings, version: 5, tags: newerTags(d.tags, d.version || 1) };

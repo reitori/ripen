@@ -157,7 +157,7 @@ export class Phone {
     } catch (e) {
       if (this.s !== s || this.line === 'flood') return;
       const lost = ['code', 'closed'].includes(e.message);
-      this.set({ line: lost ? 'code' : 'off', error: lost ? 'The service doesn’t know this Mac any more. Disconnect, then connect again.' : 'There is no connection. Changes are sent later.' });
+      this.set({ line: lost ? 'code' : 'off', error: lost ? 'The service doesn’t know this computer any more. Disconnect, then connect again.' : 'There is no connection. Changes are sent later.' });
       this.later();
     }
   }

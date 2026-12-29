@@ -10,7 +10,7 @@ const phone = () => /iPhone|iPod|iPad/.test(navigator.userAgent) || (navigator.p
 
 /** Try a code. Returns what is wrong, or null. */
 async function use(code) {
-  const ended = 'That code doesn’t work any more. Each one is for one phone, for ten minutes. Get a new one in Ripen on your Mac, in Settings > iPhone.';
+  const ended = 'That code doesn’t work any more. Each one is for one phone, for ten minutes. Get a new one in Ripen on your computer, in Settings > iPhone.';
   try {
     const keys = await keysOf(code); const [kind, letter] = await open(keys, await call('join', {}, { token: keys.token })) || [];
     if (kind !== 'letter' || !readCode(letter.code)) return ended;
@@ -42,7 +42,7 @@ export function connect(done) {
   }
   const paste = h('button', { class: 'big quiet', onclick: async () => { try { field.value = await navigator.clipboard.readText(); if (readCode(field.value)) go(); } catch { field.focus(); } } }, 'Paste');
   if (given && given !== db.used) { field.value = showCode(given); queueMicrotask(() => go(given)); }
-  return h('div', { class: 'steps' }, picture, h('h1', {}, 'Connect to your Mac'),
-    db.lost && h('p', { class: 'wrong' }, 'This phone was disconnected from your Mac, so your tasks and habits were taken off it.'),
-    h('p', {}, 'In Ripen on your Mac, open Settings and choose iPhone. Enter the code that it shows.'), field, says, button, paste);
+  return h('div', { class: 'steps' }, picture, h('h1', {}, 'Connect to your computer'),
+    db.lost && h('p', { class: 'wrong' }, 'This phone was disconnected from your computer, so your tasks and habits were taken off it.'),
+    h('p', {}, 'In Ripen on your computer, open Settings and choose iPhone. Enter the code that it shows.'), field, says, button, paste);
 }
