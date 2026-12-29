@@ -86,11 +86,12 @@ export async function lookAtPage() {
   if (front !== from) return; // they have just left it
   if (pages.page !== page || page.title !== title || !(shut() || focusing())) { lookAtPage(); return; }
   const topic = topicOf(found.topic);
+  // A site that is always asked about doesn't wait for its title, and the one of the page before would be wrong here.
   const it = asking = {
     page, app: from, url: page.url, key: found.key, at: Date.now(),
     card: {
       id: now, by: found.by, topic: topic?.name, browser: nameOf(from), closes: !cannotClose, until: morning ? morningEnd() : null,
-      ...(topic?.hide ? {} : { site: readLink(page.url).host, title: seen.title, word: found.word, what: found.what, category: found.category, reach: reach(found, page) }),
+      ...(topic?.hide ? {} : { site: readLink(page.url).host, title: pages.settling() > 0 && !page.name ? '' : seen.title, word: found.word, what: found.what, category: found.category, reach: reach(found, page) }),
     },
   };
   pages.stop();
