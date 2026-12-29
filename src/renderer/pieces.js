@@ -19,7 +19,7 @@ import { plate } from './painters/plate.js';
 import { tomato } from './painters/tomato.js';
 import { clockArt, picturesFor, pieceStyle, theme } from './theme.js';
 import { dress } from './dress.js';
-import { findOf } from '../shared/finds.js';
+import { findOf, kindsAt } from '../shared/finds.js';
 
 // ---- Pictures from a theme folder ---------------------------------------
 const picture = {
@@ -62,7 +62,7 @@ export function lookOf(session) {
   const p = painter(kind);
   const at = session.start;
   const rare = session.rare && kind === 'done' ? findOf(theme.t.pieces.rare, seed, at) : null;
-  return { seed, progress, at, minutes: session.focusSec / 60, face: p.faceOf ? p.faceOf(seed, at) : seed % p.faces(kind), rare };
+  return { seed, progress, at, minutes: session.focusSec / 60, face: p.faceOf ? p.faceOf(seed, at) : seed % kindsAt(p.faces(kind), theme.t.pieces.added, at), rare };
 }
 /** The same for a list or a grid, where most artwork keeps to its plainest face. */
 export const listLook = (session) => (painter(session.status).everyKind || session.rare ? lookOf(session) : { ...lookOf(session), face: 0 });

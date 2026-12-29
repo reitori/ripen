@@ -36,6 +36,8 @@ Everything is optional. Whatever you leave out gets Ripen's own colors, tomatoes
 - `names`: a list of `["Name", "Second name"]`, one for each picture and in the
   same order. The finished card then shows them, and so does pointing at a piece
   in the pile.
+- `added`: `[{ "since": "2027-01-31", "after": 12 }]` when you add pictures later. Put them at the end of the list.
+  Sessions from before that day then choose among the first 12 and keep the piece they have.
 - **Plates that are painted as you go:** use `"draw": "plate"` in both `done` and
   `abandoned`, with the same subjects in the same order: in color in `done`,
   and as bare drawings in `abandoned`. A session you gave up is colored from the

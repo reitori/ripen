@@ -193,13 +193,28 @@ test('themes: the field guide has a drawing and a name for every mushroom', asyn
   const { themes, problems } = loadThemes(new URL('../src/themes', import.meta.url).pathname, '/nowhere');
   assert.deepEqual(problems, []);
   const { done, abandoned, names } = themes.find((t) => t.id === 'field-guide').pieces;
-  assert.equal(done.images.length, 51);
+  assert.equal(done.images.length, 84);
   assert.equal(abandoned.images.length, done.images.length);
   assert.equal(names.length, done.images.length);
   assert.equal(new Set(names.map((n) => n[0])).size, names.length);
   const { plates, facts } = themes.find((t) => t.id === 'field-guide');
   assert.ok(plates.length === 2 && plates.every((p) => names.some((n) => n[0] === p)));
   assert.ok(Object.values(facts.entries).every((e) => e.badge && e.rows.length >= 3 && e.text.length));
+  // Every mushroom says first whether it can be cultivated, which the list of marked ones shows too.
+  assert.ok(names.every(([n]) => facts.entries[n]?.rows[0][0] === 'Cultivated'));
+});
+
+test('themes: kinds that are added later leave the sessions from before alone', async () => {
+  const { kindsAt } = await import('../src/shared/finds.js');
+  const { loadThemes } = await import('../src/main/themes.js');
+  const { themes } = loadThemes(new URL('../src/themes', import.meta.url).pathname, '/nowhere');
+  const { added, names } = themes.find((t) => t.id === 'field-guide').pieces;
+  const day = new Date(2026, 11, 30).getTime();
+  assert.deepEqual(added, [{ since: day, after: 51 }]);
+  assert.equal(names[50][0], 'Brick cap'); // the last of the first ones, so new ones only ever go at the end
+  assert.deepEqual([day - 1, day, undefined].map((at) => kindsAt(names.length, added, at)), [51, names.length, names.length]);
+  assert.deepEqual([1, 5, 9].map((at) => kindsAt(40, [{ since: 4, after: 10 }, { since: 8, after: 20 }], at)), [10, 20, 40]);
+  assert.equal(kindsAt(7, undefined, 1), 7);
 });
 
 test('panel: a theme file is tidied, and each session keeps its own entry', async () => {
