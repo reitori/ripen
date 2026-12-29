@@ -867,6 +867,17 @@ html:has(body.float) { background: none; }
 .task:is(:hover, :has(:focus-visible)) .away { opacity: 1; }
 .task.done textarea { color: var(--mid); text-decoration: line-through; }
 .task.done .tick-off i { background: var(--accent-deep); color: var(--on-accent); box-shadow: none; }
+/* Today has two sections, the habits and the tasks, each with a line under its heading. */
+.task-list .part { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 7px 5px 9px; padding: 0 0 6px; border-bottom: 1.5px solid rgba(var(--ink),.17); color: var(--text); font-size: 13px; font-weight: 750; }
+.task-list .part:first-child { margin-top: 4px; }
+.part small { color: var(--mid); font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* A habit in it: a circle in its color, and one button from the circle to the end of its name. */
+.task.daily .tick-off { flex: 1; min-width: 0; width: auto; height: auto; min-height: 30px; display: flex; align-items: flex-start; gap: 11.5px; padding: 6px 4px 5px 3.5px; text-align: left; }
+.task.daily .tick-off i { flex: none; margin-top: 1px; box-shadow: inset 0 0 0 1.5px var(--c); }
+.task.daily .tick-off:hover i { box-shadow: inset 0 0 0 2px var(--c); }
+.task.daily .tick-off span { min-width: 0; overflow-wrap: anywhere; font-weight: 550; line-height: 1.4; }
+.task.daily.done .tick-off i { background: var(--c); color: var(--block-text); box-shadow: none; }
+.task.daily.done .tick-off span { color: var(--mid); }
 .task .more { color: var(--mid); opacity: .55; }
 .task:is(:hover, :has(:focus-visible)) .more { opacity: 1; }
 .task .more:hover { color: var(--text); background: rgba(var(--ink),.1); }
