@@ -543,6 +543,14 @@ div.qr { display: grid; place-items: center; background: none; box-shadow: inset
 .words .now { fill: var(--text); }
 .words .mean { fill: var(--average); }
 .average { stroke: var(--average); stroke-width: 1.4; stroke-dasharray: 5.5 3; }
+/* The line that sums up the others lies over them, with an edge that keeps it apart. */
+.main path { fill: none; stroke: var(--text); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.main .dots { stroke-width: 8; }
+.dense .main .dots { stroke-width: 6.4; }
+.main .edge { stroke: var(--sheet); stroke-width: 6.2; }
+.main .edge.dots { stroke-width: 11; }
+.dense .main .edge.dots { stroke-width: 9; }
+.main .gap { opacity: .5; }
 /* Tag colors are made to lie under text. As thin lines they need more light in a dark theme, and more color in a light one. */
 .tone { --line: oklch(from var(--c) max(l + .07, .68) calc(c * 1.15) h); }
 [data-mode=light] .tone { --line: oklch(from var(--c) clamp(.44, l + .05, .64) calc(c * 1.4) h); }
@@ -552,8 +560,8 @@ div.qr { display: grid; place-items: center; background: none; box-shadow: inset
 .dense .tone .line { stroke-width: calc(var(--plot-line) * .8); }
 .dense .tone .dot-of { stroke-width: 1; }
 .tone .under { fill: var(--line); opacity: 0; }
-.series { transition: opacity .15s; }
-.series.faint { opacity: .13; }
+.series, .main { transition: opacity .15s; }
+.series.faint, .main.faint { opacity: .13; }
 .series.lit .under { opacity: .1; }
 .series.lit .gap { opacity: .7; }
 .plot .series .near { stroke: var(--line); stroke-width: 3px; }

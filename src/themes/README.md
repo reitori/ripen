@@ -124,7 +124,8 @@ more), and `onAccent` from `accentDeep` (4.5 to 1).
 ## Line plots
 
 Plots take the theme's colors too: `text` for the axes, `ink` for the grid,
-`average` for the dashed line and the tag colors for the lines. A `theme.css`
+`average` for the dashed line, `text` for the thick one and the tag colors for
+the lines. A `theme.css`
 can restyle them with these variables, for example
 `:root { --plot-font: 'Theme clock', serif; --plot-dash: 1 5; }`:
 

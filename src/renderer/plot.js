@@ -7,7 +7,8 @@
 //     buckets,                                  from period() in stats.js
 //     range: [0.5, 10.5], ticks: [2, 4, 6],     the vertical axis, with its name in `axis`
 //     format: (v) => '7.5',                     how a value is written
-//     average: 6.2,                             a dashed line, or null for none
+//     average: 6.2, averageName: 'Average',     a dashed line, or null for none
+//     main: { id, name, values },               a thick line over the others, or null for none
 //     only: 'reading', pick: (id) => {},        the series that stands out, and a click in the legend
 //     head: (i) => 'Mon, Dec 28', note: (i) =>  the first and last line of what a bucket says when pointed at
 //     open: (i) => {}, none: 'not rated',       a click on a bucket, and what an empty one is called
@@ -41,7 +42,7 @@ export function spark(s, [low, high], { width = 150, height = 28 } = {}) {
 let tip;
 export const hidePlotTip = () => { tip?.remove(); tip = null; };
 
-export function plot({ series, buckets, range: [low, high], ticks, format = String, axis = '', average = null, only, pick, head = (i) => buckets[i].title, note = () => '', open, none = 'nothing' }) {
+export function plot({ series, buckets, range: [low, high], ticks, format = String, axis = '', average = null, averageName = 'Average', main = null, only, pick, head = (i) => buckets[i].title, note = () => '', open, none = 'nothing' }) {
   const n = buckets.length; const now = Date.now();
   const all = series.map((s, i) => ({ shape: i, ...s }));
   const dense = n > 14; const r = dense ? 3 : 4.2;
@@ -52,7 +53,8 @@ export function plot({ series, buckets, range: [low, high], ticks, format = Stri
   let y = () => 0;
 
   /** Bring one series forward, or all of them when there is none given. */
-  const light = (id) => { for (const [s, g] of groups) { g.classList.toggle('faint', id !== undefined && s.id !== id); g.classList.toggle('lit', id !== undefined && s.id === id); if (s.id === id) g.parentNode.append(g); } };
+  const light = (id) => { for (const [s, g] of groups) { g.classList.toggle('faint', id !== undefined && s.id !== id); g.classList.toggle('lit', id !== undefined && s.id === id); if (s.id === id) g.parentNode.append(g); }
+    paper.querySelector('.main')?.classList.toggle('faint', id !== undefined && id !== main.id); };
 
   function draw(width, height) {
     const [x0, x1, y0, y1] = [M.left, width - M.right, height - M.bottom, M.top].map((v) => Math.round(v) + 0.5);
@@ -74,6 +76,14 @@ export function plot({ series, buckets, range: [low, high], ticks, format = Stri
       return [s, tone('g', s, { class: 'series' }, svg('path', { class: 'under', d: area }), svg('path', { class: 'line gap', d: gaps.join('') }), svg('path', { class: 'line', d: whole.join('') }),
         ...p.map(([px, py, i]) => { const m = svg('path', { class: 'dot-of', d: shape(s.shape, r), transform: `translate(${f(px)} ${f(py)})` }); m.dataset.i = i; return m; }))];
     });
+    const thick = [[], [], []]; // its line, the lighter parts over buckets without a value, and a dot at every value
+    let last = -1;
+    main?.values.forEach((v, i) => {
+      if (v === null) return;
+      if (last >= 0) thick[i - last > 1 ? 1 : 0].push(`M${f(x(last))} ${f(y(main.values[last]))}L${f(x(i))} ${f(y(v))}`);
+      thick[2].push(`M${f(x(i))} ${f(y(v))}h0`); last = i;
+    });
+    const [whole, gaps, dots] = thick.map((d) => d.join(''));
     over = buckets.map((_, i) => groups.flatMap(([, g]) => [...g.querySelectorAll(`[data-i="${i}"]`)]));
     paper.setAttribute('viewBox', `0 0 ${width} ${height}`);
     paper.replaceChildren(
@@ -81,6 +91,7 @@ export function plot({ series, buckets, range: [low, high], ticks, format = Stri
       svg('g', { class: 'grid' }, ...lines([...ticks.map((v) => `M${x0} ${f(y(v))}H${x1}`), ...named.map(([, i]) => `M${f(x(i))} ${y0}V${y1}`)])),
       ...(average === null ? [] : [svg('path', { class: 'average', d: `M${x0} ${f(y(average))}H${x1}` })]),
       svg('g', {}, ...groups.map(([, g]) => g)),
+      ...(main ? [svg('g', { class: 'main' }, svg('path', { class: 'edge', d: whole }), svg('path', { class: 'edge dots', d: dots }), svg('path', { class: 'gap', d: gaps }), svg('path', { d: whole }), svg('path', { class: 'dots', d: dots }))] : []),
       svg('path', { class: 'spines', d: `M${x0} ${y1}H${x1}V${y0}` }), svg('path', { class: 'axes', d: `M${x0} ${y1}V${y0}H${x1}` }),
       svg('g', { class: 'ticks' }, ...lines([...ticks.map((v) => `M${x0} ${f(y(v))}h-4.5`), ...buckets.map((b, i) => `M${f(x(i))} ${y0}v${b.label ? 4.5 : 2.5}`)])),
       svg('g', { class: 'words' }, ...ticks.map((v) => text(x0 - 8, y(v) + 3.6, format(v), 'v')), ...named.map(([b, i]) => text(x(i), y0 + 17, b.label, now >= b.start && now < b.end ? 'h now' : 'h')),
@@ -109,6 +120,7 @@ export function plot({ series, buckets, range: [low, high], ticks, format = Stri
   new ResizeObserver(([{ contentRect: { width, height } }]) => { if (width && height) draw(width, height); }).observe(box);
   const legend = all.length > 0 && h('div', { class: 'legend', role: 'group', 'aria-label': 'Lines' },
     all.map((s) => h('button', { class: only === s.id ? 'on' : '', 'aria-pressed': String(only === s.id), onclick: () => pick?.(s.id), onmouseenter: () => light(s.id), onmouseleave: () => light(only) }, mark(s, true), s.name)),
-    average !== null && h('span', {}, svg('svg', { viewBox: '0 0 26 14', width: 26, height: 14, 'aria-hidden': 'true' }, svg('path', { class: 'average', d: 'M0 7H26' })), 'Average'));
+    main && h('button', { class: only === main.id ? 'on' : '', 'aria-pressed': String(only === main.id), onclick: () => pick?.(main.id), onmouseenter: () => light(main.id), onmouseleave: () => light(only) }, svg('svg', { class: 'main', viewBox: '0 0 26 14', width: 26, height: 14, 'aria-hidden': 'true' }, svg('path', { d: 'M2 7H24' }), svg('path', { class: 'dots', d: 'M13 7h0' })), main.name),
+    average !== null && h('span', {}, svg('svg', { viewBox: '0 0 26 14', width: 26, height: 14, 'aria-hidden': 'true' }, svg('path', { class: 'average', d: 'M0 7H26' })), averageName));
   return [box, legend && h('div', { class: 'legend-place' }, legend)];
 }
