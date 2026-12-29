@@ -202,6 +202,7 @@ test('themes: the field guide has a drawing and a name for every mushroom', asyn
   assert.ok(Object.values(facts.entries).every((e) => e.badge && e.rows.length >= 3 && e.text.length));
   // Every mushroom says first whether it can be cultivated, which the list of marked ones shows too.
   assert.ok(names.every(([n]) => facts.entries[n]?.rows[0][0] === 'Cultivated'));
+  assert.deepEqual(themes.filter((t) => t.marks).map((t) => [t.id, t.marks.row]), [['field-guide', 'Cultivated']]);
 });
 
 test('themes: kinds that are added later leave the sessions from before alone', async () => {

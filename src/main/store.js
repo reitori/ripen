@@ -4,6 +4,7 @@ import { isDay, isScore } from '../shared/ratings.js';
 import { ALL_TOPICS } from '../shared/links.js';
 import { isSkill } from '../shared/skills.js';
 import { isHabit } from '../shared/habits.js';
+import { isMark } from '../shared/marks.js';
 
 export const DEFAULT_SETTINGS = {
   theme: 'regular', appearance: 'dark', rotate: false, rotation: [], weekStart: 0, hour24: false, cycle: 4, shortBreak: 5, longBreak: 20,
@@ -31,7 +32,7 @@ export const DEFAULT_TAGS = [
 const fresh = () => ({
   version: 5, settings: { ...DEFAULT_SETTINGS }, tags: structuredClone(DEFAULT_TAGS),
   sessions: [], engine: null, calendarMap: {},
-  ratings: [], tasks: [], skills: [], habits: [],
+  ratings: [], tasks: [], skills: [], habits: [], marks: [],
 });
 
 /** Version 2 calls Online Course just Course and adds Workout, version 3 adds Music, and version 4 makes Workout dark red. Tags that the person has changed or deleted stay that way. */
@@ -56,8 +57,9 @@ const LISTS = {
   tasks: (t) => isId(t) && (t.deleted || typeof t.text === 'string'),
   skills: isSkill,
   habits: isHabit,
+  marks: isMark,
 };
-const LATER = ['ratings', 'tasks', 'skills', 'habits']; // files from older versions don't have these
+const LATER = ['ratings', 'tasks', 'skills', 'habits', 'marks']; // files from older versions don't have these
 
 export function isData(d) {
   return !!d && typeof d === 'object'

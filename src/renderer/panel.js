@@ -1,6 +1,8 @@
 // The panel that slides in when a piece is double-clicked: everything about
 // one session, and below it whatever the theme has to say about the piece.
 import { cmd, h, slideIn } from './ui.js';
+import { section } from './about.js';
+import { markRow } from './marks.js';
 import { app, tagOf } from './state.js';
 import { deleteSession, recordSheet } from './record.js';
 import { lookOf, nameOf, pieceImg, rareLabel } from './pieces.js';
@@ -25,14 +27,6 @@ export function refreshPanel() {
 
 const facts = (look, name) => section(entryFor(theme.t.facts, look.seed, name), theme.t.facts || {});
 const rareFacts = ({ rare }) => rare && section(rare.fact || entry({ text: `One of your ${many()} that turn up only now and then. Focusing every day brings them more often.` }), { title: rare.name });
-function section(e, all) {
-  if (!e) return null;
-  return h('section', { class: 'facts' }, all.title && h('h3', {}, all.title),
-    e.badge && h('span', { class: `badge ${e.badge[1]}` }, e.badge[0]),
-    e.quote && h('blockquote', {}, e.quote), e.by && h('cite', {}, e.by), e.title && h('h4', {}, e.title),
-    e.rows.length > 0 && h('dl', {}, e.rows.map(([k, v]) => [h('dt', {}, k), h('dd', {}, v)])),
-    e.text.map((p) => h('p', {}, p)), e.source && h('small', {}, e.source), all.note && h('small', { class: 'always' }, all.note));
-}
 
 function contents() {
   const s = app.s.sessions.find((x) => x.id === open.id);
@@ -49,7 +43,7 @@ function contents() {
   const state = done ? 'Completed' : 'Given up';
   const row = (label, ...value) => [h('dt', {}, label), h('dd', {}, value)];
   return [
-    h('div', { class: 'who' }, pieceImg(s.status, 150, look), h('h2', {}, name || state), second && h('p', {}, second), look.rare && h('span', { class: 'rare' }, rareLabel(look))),
+    h('div', { class: 'who' }, pieceImg(s.status, 150, look), h('h2', {}, name || state), second && h('p', {}, second), look.rare && h('span', { class: 'rare' }, rareLabel(look)), name && markRow(name)),
     h('div', { class: 'share' }, h('div', { class: 'line' }, h('b', {}, share === null ? fmtDur(s.focusSec, ' ') : `${share}%`),
       h('span', {}, share === null ? (watch ? 'on the stopwatch' : 'added by hand') : name ? state : 'of the planned time'),
       share !== null && h('em', {}, over >= 60 ? `${fmtDur(s.plannedSec, ' ')} + ${fmtDur(over, ' ')} extra` : `${fmtDur(s.focusSec, ' ')} of ${fmtDur(s.plannedSec, ' ')}`)),

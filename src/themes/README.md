@@ -161,6 +161,9 @@ can restyle them with these variables, for example
   clock. They show the pieces of the two latest finished sessions, and a click
   leafs through the others. Until there are two, the pieces named here fill in.
   Needs `images` for `done`, and `names` for the captions
+- `marks`: `{ "title": "Mushrooms of Interest", "row": "Cultivated" }` lets people mark a kind of piece, in the session
+  panel and on the `plates`, and lists what they marked. `title` stands above that list. `row` is the line from `facts` that
+  it shows beside each name. Needs `names`. Everything else in a theme only changes how Ripen looks
 - `platePictures`: other pictures for those two plates, when the pieces are not what they should show, as in Tea:
   `{ "one": "plant", "images": ["mint.webp", "rice.webp"], "names": [["Mint", "Mentha viridis"], ["Rice", "Oryza sativa"]], "of": [0, 1, -1] }`.
   `of` has one number for each kind of piece: which picture goes with it, or -1 for none. `plates` then names two of these

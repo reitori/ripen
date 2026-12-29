@@ -111,6 +111,10 @@
     "Fly agaric"
   ],
   "facts": "facts.json",
+  "marks": {
+    "title": "Mushrooms of Interest",
+    "row": "Cultivated"
+  },
   "fonts": {
     "clock": {
       "file": "old-standard.woff2",

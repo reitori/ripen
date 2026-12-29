@@ -110,6 +110,15 @@ button:disabled { opacity: .4; }
 .plate img { left: 9.5cqw; top: 13cqw; width: 81cqw; height: 81cqw; object-fit: contain; }
 .plate-second { top: 102cqw; font-size: max(10.5px, 6.9cqw); line-height: 1.2; white-space: nowrap; }
 .plate-name { top: 113cqw; font-size: max(8px, 4.3cqw); line-height: 1.3; white-space: nowrap; }
+/* The bookmark in the corner of each plate, and the line below the left one (see marks.js). */
+.plate-mark, .plate-marks { --w: clamp(150px, 19.5vw, 270px); --top: calc(.19 * (100% - 1.27 * var(--w))); position: absolute; pointer-events: auto; color: rgb(var(--ink)); }
+.plate-mark { top: calc(var(--top) + 5px); width: 26px; height: 28px; display: grid; place-items: center; opacity: .5; transition: opacity .2s; }
+.plate-mark.left { left: calc(.07 * (100% - var(--w)) + 6px); }
+.plate-mark.right { right: calc(.07 * (100% - var(--w)) + var(--w) - 32px); }
+.plate-mark:is(.over, .on, :hover, :focus-visible) { opacity: 1; }
+.plate-marks { top: calc(var(--top) + 1.27 * var(--w) + 5px); left: calc(.07 * (100% - var(--w))); width: var(--w); text-align: center; font-size: 13px; font-weight: 400; opacity: .75; }
+.plate-marks:is(.over, :hover, :focus-visible) { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
+.on > .icon-bookmark, .on > .icon-bookmark path { fill: var(--accent-deep); color: var(--accent-deep); }
 #home-ui { position: absolute; inset: 0; pointer-events: none; }
 #home-ui button, #home-ui textarea, #home-ui .pill { pointer-events: auto; }
 .clock-area { position: absolute; left: 0; right: 0; top: 34.1%; transform: translateY(-50%); display: grid; justify-items: center; height: 120px; align-content: center; }
@@ -226,6 +235,25 @@ input[type=range]::-webkit-slider-thumb { appearance: none; width: 20px; height:
 .facts small { color: var(--mid); font-size: 11px; line-height: 1.4; }
 .facts blockquote { font-size: 18px; line-height: 1.45; white-space: pre-line; text-wrap: pretty; }
 .facts cite { font-style: normal; color: var(--mid); font-size: 12px; }
+/* A kind that is of interest: the bookmark in the panel, and the list of all of them. */
+.mark-row { display: flex; align-items: center; justify-content: center; margin-top: 9px; }
+.mark { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px 0 9px; border-radius: 14px; font-size: 12px; font-weight: 700; color: var(--mid); box-shadow: inset 0 0 0 1px rgba(var(--ink),.2); }
+.mark:hover, .mark.on { color: var(--text); background: rgba(var(--ink),.06); }
+.marked { list-style: none; margin: 0 -9px; padding: 0; }
+.marked li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 8px; border-top: 1px solid rgba(var(--ink),.12); }
+.marked li:first-child { border-top: 0; }
+.marked .kind { display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: center; gap: 13px; text-align: left; padding: 8px 9px; border-radius: 14px; font-weight: 550; }
+.marked .kind:hover { background: rgba(var(--ink),.05); }
+.marked img { width: 74px; height: 74px; object-fit: contain; }
+.marked span { display: grid; gap: 1px; }
+.marked i { color: var(--mid); }
+.marked small { font-size: 12.5px; line-height: 1.4; margin-top: 3px; color: var(--soft); }
+.marked em { font-style: normal; color: var(--mid); margin-right: 7px; }
+.marked .mark { width: 30px; height: 30px; padding: 0; justify-content: center; box-shadow: none; margin-right: 9px; }
+.marked .facts { grid-column: 1 / -1; border: 0; padding: 4px 14px 17px 96px; }
+.marked .facts dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; font-size: 12.5px; }
+.marked .facts dt { color: var(--mid); }
+.marked + .always { display: block; margin-top: 12px; color: var(--mid); font-size: 11px; line-height: 1.4; }
 .badge { justify-self: start; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 750; background: color-mix(in srgb, var(--tone) 17%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 55%, transparent); --tone: rgb(var(--ink)); }
 .badge.good { --tone: var(--calm); }
 .badge.care { --tone: var(--average); }

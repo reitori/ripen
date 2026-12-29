@@ -19,8 +19,8 @@
 .under { top: calc(var(--clock-y) + var(--half)); gap: 10px; }
 #plates { opacity: calc(1 - var(--plate)); transition: --plate .8s; }
 #home:has(#live:not([hidden])) #plates { --plate: 1; }
-#home:has(#live:not([hidden])) .plate { pointer-events: none; visibility: hidden; transition: visibility 0s .8s; }
-.plate-no, .plate-second { font-family: 'Theme italic', Georgia, serif; }
+#home:has(#live:not([hidden])) #plates button { pointer-events: none; visibility: hidden; transition: visibility 0s .8s; }
+.plate-no, .plate-second, .plate-marks, .marked i { font-family: 'Theme italic', Georgia, serif; }
 .plate-name { font-family: 'Theme clock', Georgia, serif; text-transform: uppercase; letter-spacing: .16em; opacity: .85; }
 @container (max-width: 185px) { .plate-name { letter-spacing: .04em; } }
 #home-back::after { content: ''; position: absolute; left: 50%; top: var(--top); width: clamp(330px, 36vw, 580px); height: calc(var(--clock-y) - var(--top) + var(--half) + 89px); transform: translateX(-50%); border: 1px solid rgba(var(--ink), .42); opacity: var(--plate); }
@@ -54,6 +54,10 @@ body:has(.overlay) #home-ui { opacity: 0; }
 
 /* The session panel: the facts get the lettering of the book. */
 .panel .facts h3 { font: 400 17px/1.2 'Theme clock', Georgia, serif; }
+
+/* The list of marked mushrooms. */
+.marked b { font: 400 17px/1.2 'Theme clock', Georgia, serif; }
+.marked i { font-size: 15px; }
 
 /* Given-up sessions are pale on this paper, so their text turns dark. */
 .block.sad { color: var(--text); }
