@@ -39,11 +39,12 @@ export async function signature(keys, server, sender) {
   return `vapid t=${what}.${toBase64(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, text.encode(what)))}, k=${keys.open}`;
 }
 
-/** Returns the answer's status: 201 is good, 404 and 410 mean that the phone has signed off. */
-export async function push(signed, phone, message) {
+/** Returns the answer's status: 201 is good, 404 and 410 mean that the phone has signed off. One that waits because the
+ * phone is off is given up after `keep` seconds, and a newer one with the same `topic` takes its place. */
+export async function push(signed, phone, message, { topic, keep }) {
   const r = await fetch(phone.endpoint, {
     method: 'POST', redirect: 'manual', body: await lock(JSON.stringify(message), phone), signal: AbortSignal.timeout(10000),
-    headers: { Authorization: signed, 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: '3600', Urgency: 'high', Topic: 'ripen' },
+    headers: { Authorization: signed, 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', TTL: String(keep), Urgency: 'high', Topic: topic },
   });
   return r.status;
 }

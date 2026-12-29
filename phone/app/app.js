@@ -184,7 +184,7 @@ function drawDay() {
 
 // ---- What needs a word ----
 function drawHint() {
-  const about = phase() === 'idle' && db.key && bell.permission() === 'ask' ? { text: 'Hear when a session is over, also with the phone locked.', button: 'Turn On', run: turnOn } : null;
+  const about = phase() === 'idle' && db.key && bell.permission() === 'ask' ? { text: 'Hear when a session is over, also with the phone locked, and be reminded to rate your day.', button: 'Turn On', run: turnOn } : null;
   hint.replaceChildren(...(about ? [h('p', {}, about.text), h('button', { onclick: about.run }, about.button)] : []));
   hint.hidden = !about;
 }
@@ -195,6 +195,14 @@ async function turnOn() {
 
 // ---- Settings ----
 let again = null;
+let soon;
+/** The person may still be turning the wheel, so the service hears of it a moment later. */
+const remindMe = () => { save(); clearTimeout(soon); soon = setTimeout(() => bell.signUp().catch(() => toast('No connection. This is sent later.')), 600); };
+function reminder() {
+  const shown = () => [Math.floor(db.remind / 60), db.remind % 60].map((n) => String(n).padStart(2, '0')).join(':');
+  const field = h('input', { class: 'time', type: 'time', value: shown(), 'aria-label': 'Time of the reminder', oninput: () => { const [hour, minute] = field.value.split(':').map(Number); if (minute >= 0) { db.remind = hour * 60 + minute; remindMe(); } }, onblur: () => { field.value ||= shown(); } }); // the iPhone's wheel can also clear it
+  return [db.reminds && field, toggle(db.reminds, 'Remind me to rate the day', (yes) => { db.reminds = yes; remindMe(); again(); })];
+}
 const since = () => (line === 'off' ? 'No connection. Changes are sent later.' : db.syncedAt ? `Up to date since ${timeOf(db.syncedAt)}` : 'Not synced yet');
 function settings() {
   const item = (title, text, ...right) => h('div', { class: 'item' }, h('div', {}, h('strong', {}, title), h('small', {}, text)), right);
@@ -203,6 +211,7 @@ function settings() {
     return [
       item('Notifications', { on: 'When a session or a break is over that you started here. For Do Not Disturb, allow Ripen in Settings > Focus.', ask: 'Off', no: 'Turned off. Open the iPhone’s Settings > Notifications > Ripen.', never: 'Add Ripen to the Home Screen first' }[p],
         p === 'ask' && h('button', { class: 'small', onclick: turnOn }, 'Turn On'), p === 'on' && h('button', { class: 'small', onclick: () => bell.signUp(true).then(bell.test).then(() => toast('A test is on its way'), () => toast('That did not work. Try again in a moment.')) }, 'Test')),
+      item('Rate the Day', p === 'on' ? 'A reminder every day' : 'A reminder every day, once notifications are on', p === 'on' && reminder()),
       item('Ring in Silent Mode', 'With a timer of the iPhone’s Clock', toggle(db.clock, 'Ring in Silent Mode', (on) => { if (on) { clockSheet(); return; } db.clock = false; save(); again(); })),
       item('Your Mac', since(), h('button', { class: 'small', onclick: () => { sync().then(() => again()); } }, 'Sync')),
       h('button', { class: 'big quiet', onclick: () => confirm('Disconnect this phone?', 'Your tasks, habits and sessions stay on the Mac.', 'Disconnect', async () => { await bell.signOff().catch(() => {}); hangUp(); reset(); location.reload(); }, 'Cancel') }, 'Disconnect'),
@@ -244,7 +253,7 @@ onNews(({ any, line: to, synced, phones }) => {
   if (!db.code) return;
   if (to === 'code') { lockedOut(); return; }
   if (any) { drawTimer(); drawDay(); }
-  if (synced && (!signed || phones === 0)) { signed = true; drawHint(); bell.signUp(phones === 0).catch(() => {}); }
+  if (synced && (!signed || phones === 0 || bell.changed())) { signed = true; drawHint(); bell.signUp(phones === 0).catch(() => {}); }
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { hangUp(); return; }

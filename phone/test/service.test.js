@@ -152,6 +152,21 @@ test('a phone that has signed off is forgotten, and a busy push server is asked 
   assert.equal((await ask(mine, 'sync', { since: 1e6 })).phones, 0); answer = [201];
 });
 
+test('a phone is reminded once a day at its own time, and hears nothing after it has turned that off', async () => {
+  const day = (t) => new Date(t).getUTCHours() * 60 + new Date(t).getUTCMinutes();
+  for (const daily of [7, 'x', {}, { minute: -1, zone: 'UTC' }, { minute: 1440, zone: 'UTC' }, { minute: 1.5, zone: 'UTC' }, { minute: 5 }, { minute: 5, zone: 'x'.repeat(65) }]) assert.equal((await ask(mine, 'phone', { ...phone('a'), daily })).status, 400, JSON.stringify(daily));
+  assert.equal((await ask(mine, 'phone', { ...phone('a'), daily: { minute: 5, zone: 'Mars/Base' } })).phones, 1); // still signed up for the rest
+  if (Date.now() % 60e3 > 50e3) await wait(11e3); // so that the minute doesn't end while this is set up
+  pushes.length = 0; answer = [201]; const soon = Math.floor(Date.now() / 60e3) * 60e3 + 60e3; const daily = { minute: day(soon), zone: 'UTC' };
+  await ask(mine, 'phone', { ...phone('a'), daily }); await ask(mine, 'phone', { ...phone('b'), daily: { minute: day(soon), zone: 'Asia/Tokyo' } }); await ask(mine, 'phone', { ...phone('c'), daily }); await ask(mine, 'phone', { ...phone('c'), daily: null });
+  const end = Date.now() + 1500; await ask(mine, 'sync', { since: 1e6, records: [rec('run', 20, { ring: { at: end, say: 'break' } })] }); await wait(2200); // a session ends before that, and rings as ever
+  assert.deepEqual(pushes.map((p) => p.message.notification.tag), ['ripen', 'ripen', 'ripen']); pushes.length = 0; answer = [503, 201];
+  await wait(soon - Date.now() + 1500); assert.deepEqual(pushes.map((p) => p.to), ['/a']); assert.ok(Math.abs(pushes[0].at - soon) < 700, `${pushes[0].at - soon} ms off`);
+  await ask(mine, 'phone', phone('a')); await ask(mine, 'phone', { ...phone('a'), daily }); // signing up again changes nothing
+  await wait(61e3); assert.deepEqual(pushes.map((p) => p.to), ['/a', '/a']); assert.match(pushes[1].message.notification.title, /your day/); assert.equal(pushes[1].headers.topic, 'rate'); // the push server was busy, so once more
+  for (const n of ['a', 'b', 'c']) await ask(mine, 'phone', { ...phone(n), off: true }); answer = [201];
+});
+
 test('starting over leaves nothing behind', async () => {
   const sealed = await seal(mine, 'task', { id: 'x', text: 'secret', updatedAt: 1 }); assert.ok(await open(mine, sealed));
   await ask(mine, 'sync', { records: [sealed] }); await ask(mac, 'forget'); assert.equal((await ask(mine, 'sync')).error, 'code'); assert.equal((await ask(mac, 'sync')).error, 'closed');

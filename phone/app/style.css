@@ -119,6 +119,7 @@ button.small { min-height: 36px; padding: 0 16px; border-radius: 18px; backgroun
 .item > div { flex: 1; }
 .item strong { display: block; font-weight: 600; }
 .item small { color: var(--mid); font-size: 14px; }
+.time { height: 36px; padding: 0 12px; border-radius: 18px; background: rgba(var(--ink), .14); font-size: 15px; font-weight: 600; flex: none; -webkit-appearance: none; appearance: none; }
 .toggle { width: 52px; height: 32px; border-radius: 16px; background: rgba(var(--ink), .2); padding: 2px; flex: none; transition: background .18s; }
 .toggle i { display: block; width: 28px; height: 28px; border-radius: 50%; background: #fff; transition: transform .18s; box-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
 .toggle.on { background: var(--calm); }
