@@ -16,7 +16,7 @@ export const DEFAULT_SETTINGS = {
   desktop: false, wallpaper: true, hotkey: process.platform === 'win32' ? 'Control+Alt+Shift+R' : 'Control+Alt+Command+R', quiet: true, quietAsked: false,
   icloud: false, calendarSync: false, calendarName: 'Ripen',
   lastTagId: 'deep-work', lastMinutes: 25, lastMode: 'countdown',
-  calendarView: 'week', calendarMain: 'focus', calendarOver: true, summaryView: 'W', focusTimeSet: false, recapSeen: 0,
+  calendarView: 'week', calendarMain: 'focus', calendarOver: true, summaryView: 'W', chartOff: [], focusTimeSet: false, recapSeen: 0,
   habitView: 'calendar', rateReminder: true, rateAt: 21 * 60, login: false,
 };
 
