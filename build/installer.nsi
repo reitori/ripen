@@ -28,6 +28,7 @@ VIAddVersionKey LegalCopyright "MIT License"
 
 !define MUI_ICON "${ICON}"
 !define MUI_UNICON "${ICON}"
+!define MUI_WELCOMEFINISHPAGE_BITMAP "${PICTURE}"
 !define MUI_FINISHPAGE_TITLE "Ripen is ready"
 !define MUI_FINISHPAGE_TEXT "You find it in the Start menu and on your desktop."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\Ripen.exe"
@@ -105,6 +106,7 @@ Section Uninstall
   Delete "$DESKTOP\Ripen.lnk"
   DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "${ID}"
   DeleteRegKey HKCU "${ENTRY}"
+  DeleteRegKey HKCU "Software\Classes\CLSID\{6E1B2C0A-5D0B-4B55-9C6B-5F3C7E0A71D4}" ; from Electron, for notifications (see main.js)
   RMDir /r "$INSTDIR\resources"
   RMDir /r "$INSTDIR\locales"
   Delete "$INSTDIR\*.dll"

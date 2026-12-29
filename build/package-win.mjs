@@ -26,5 +26,5 @@ const [dir] = await packager({
 for (const f of fs.readdirSync(path.join(dir, 'locales'))) if (f !== 'en-US.pak') fs.rmSync(path.join(dir, 'locales', f));
 fs.renameSync(path.join(dir, 'LICENSE'), path.join(dir, 'LICENSE.electron.txt'));
 const setup = path.join(out, 'Ripen Setup.exe');
-execFileSync('makensis', ['-V2', '-INPUTCHARSET', 'UTF8', `-DVERSION=${pkg.version}`, ...(process.env.QUICK ? ['-DQUICK'] : []), `-DFROM=${dir}`, `-DOUT=${setup}`, `-DICON=${path.join(root, 'build/icon.ico')}`, path.join(root, 'build/installer.nsi')], { stdio: 'inherit' });
+execFileSync('makensis', ['-V2', '-INPUTCHARSET', 'UTF8', `-DVERSION=${pkg.version}`, ...(process.env.QUICK ? ['-DQUICK'] : []), `-DFROM=${dir}`, `-DOUT=${setup}`, `-DICON=${path.join(root, 'build/icon.ico')}`, `-DPICTURE=${path.join(root, 'build/installer.bmp')}`, path.join(root, 'build/installer.nsi')], { stdio: 'inherit' });
 console.log(setup, `${Math.round(fs.statSync(setup).size / 1e6)} MB`);
