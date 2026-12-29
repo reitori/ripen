@@ -104,6 +104,11 @@ Any CSS color works. The names are:
 
 `tagColors` is a list of eleven colors that replaces the eleven tag colors, in order.
 
+Plans from Google Calendar keep their own hue, but take over how strong and how
+light your `tagColors` are, so they fit any theme by themselves. On a light page
+they are pastels, on a dark page deep colors with white words. `"soft": true`
+gives a dark page pastels too, as in Regular.
+
 ## The skill tree
 
 It takes its look from the colors above, so a theme needs nothing extra for it:

@@ -4,6 +4,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
+import { eventColor } from './google-colors.js';
 import { writeAtomic } from './store.js';
 
 const AUTH = 'https://accounts.google.com/o/oauth2/v2/auth';
@@ -43,7 +44,7 @@ const failed = (message, more) => Object.assign(new Error(message), more);
  */
 export class Account {
   constructor(file, { send, open }) {
-    Object.assign(this, { file, send, open, saved: null, staged: null, access: null, waiting: null, trouble: null });
+    Object.assign(this, { file, send, open, saved: null, staged: null, access: null, waiting: null, trouble: null, labels: new Map() });
     try { const s = JSON.parse(fs.readFileSync(file, 'utf8')); if (s.refresh) this.saved = s; else if (s.id) this.staged = s; } catch { /* not signed in */ }
   }
 
@@ -148,12 +149,18 @@ export class Account {
     if (email && this.saved && this.saved.email !== email) this.keep({ ...this.saved, email });
     return list;
   }
-  /** Everything in one calendar between two moments, with each repeat as a plan of its own. */
-  events(id, from, to) {
-    return this.all(`/calendars/${encodeURIComponent(id)}/events`, {
+  /** Everything in one calendar between two moments, with each repeat as a plan of its own. `color` is there if an event has one of its own. */
+  async events(id, from, to) {
+    const calendar = `/calendars/${encodeURIComponent(id)}`;
+    const items = await this.all(`${calendar}/events`, {
       singleEvents: true, orderBy: 'startTime', maxResults: 2500, maxAttendees: 1, timeMin: new Date(from).toISOString(), timeMax: new Date(to).toISOString(),
-      fields: 'nextPageToken,items(id,status,eventType,summary,location,description,start(date,dateTime),end(date,dateTime),attendees(self,responseStatus))',
+      fields: 'nextPageToken,items(id,status,eventType,summary,location,description,colorId,eventLabelId,start(date,dateTime),end(date,dateTime),attendees(self,responseStatus))',
     });
+    if (items.some((e) => e.eventLabelId)) { // the calendar says what its labels look like
+      try { const { labelProperties } = await this.read(calendar, { fields: 'labelProperties' }); this.labels.set(id, new Map(labelProperties?.eventLabels?.map((l) => [l.id, l.backgroundColor]))); } catch { /* the last ones, or the calendar's color */ }
+    }
+    const labels = this.labels.get(id) || new Map();
+    return items.map(({ colorId, eventLabelId, ...e }) => ({ ...e, color: eventColor({ colorId, eventLabelId }, labels) || undefined }));
   }
 
   /**

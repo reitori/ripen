@@ -15,7 +15,7 @@ const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'ripen-'));
 
 /** A Google with one person, who says yes at the door unless told otherwise. */
 function pretend() {
-  const g = { off: false, out: false, asked: [], passes: 0, answer: 'yes', pass: null,
+  const g = { labels: {}, off: false, out: false, asked: [], passes: 0, answer: 'yes', pass: null,
     calendars: [{ id: 'ada@example.com', summary: 'ada@example.com', primary: true, backgroundColor: '#9fe1e7' }, { id: 'home@group.calendar.google.com', summary: 'Home', summaryOverride: 'Our home', selected: true, backgroundColor: '#f83a22' }, { id: 'week@group.v.calendar.google.com', summary: 'Week numbers' }],
     events: { 'ada@example.com': [{ id: 'a', summary: 'Lunch', start: { dateTime: iso(noon) }, end: { dateTime: iso(noon + 36e5) } }], 'home@group.calendar.google.com': [{ id: 'b', summary: 'Bins', start: { date: date(noon) }, end: { date: date(noon + DAY) } }] } };
   g.open = async (url) => {
@@ -40,6 +40,7 @@ function pretend() {
     if (headers.authorization !== `Bearer ${g.pass}`) return json(401, { error: { code: 401 } });
     if (g.off) return json(403, { error: { code: 403, status: 'PERMISSION_DENIED', errors: [{ reason: 'accessNotConfigured' }] } });
     if (u.pathname.endsWith('/calendarList')) return json(200, { items: g.calendars });
+    if (!u.pathname.endsWith('/events')) { const l = g.labels[decodeURIComponent(u.pathname.split('/').at(-1))]; return l ? json(200, { labelProperties: { eventLabels: l } }) : json(500, {}); }
     const id = decodeURIComponent(u.pathname.split('/').at(-2)); g.span = [u.searchParams.get('timeMin'), u.searchParams.get('timeMax')];
     const all = g.events[id]; if (!all) return json(404, {});
     const at = Number(u.searchParams.get('pageToken') || 0); // one at a time, to try turning pages
@@ -68,7 +69,7 @@ test('google account: signs in, follows the calendars, and keeps the key to itse
   assert.match(await there.said, /connected/);
   const { account, calendars } = g.state();
   assert.deepEqual([account.on, account.email, account.trouble], [true, 'ada@example.com', null]);
-  assert.deepEqual(calendars.map((c) => [c.name, c.on, c.color]), [['ada@example.com', true, '#9fe1e7'], ['Our home', true, '#f83a22'], ['Week numbers', false, '#4684D4']]);
+  assert.deepEqual(calendars.map((c) => [c.name, c.on, c.color]), [['ada@example.com', true, '#039BE5'], ['Our home', true, '#D50000'], ['Week numbers', false, '#4684D4']]);
   assert.deepEqual(titles(g), ['Bins', 'Lunch']);
   const bins = g.between(...today).find((p) => p.title === 'Bins'); assert.deepEqual([bins.allDay, bins.start, bins.end - bins.start > 20 * 36e5], [true, new Date(noon).setHours(0, 0, 0, 0), true]);
   assert.ok(!/GOCSPX|lasting|pass-/.test(JSON.stringify(g.state())));
@@ -121,4 +122,23 @@ test('google account: leaves out what was turned down, cancelled, or only says w
   const there = pretend(); const when = { start: { dateTime: iso(noon) }, end: { dateTime: iso(noon + 1) } };
   there.events['home@group.calendar.google.com'] = [{ id: '1', summary: 'No', ...when, attendees: [{ self: true, responseStatus: 'declined' }] }, { id: '2', status: 'cancelled' }, { id: '3', summary: 'Office', eventType: 'workingLocation', ...when }, { id: '4', ...when, attendees: [{ self: true, responseStatus: 'needsAction' }] }];
   const g = new Google(tmp(), there); g.account.use(KEY); await g.signIn(); assert.deepEqual(titles(g), ['(No title)', 'Lunch']);
+});
+
+test('google account: plans have the colors that they have at Google', async () => {
+  const there = pretend(); const dir = tmp(); const g = new Google(dir, there); const [ada, home] = ['ada@example.com', 'home@group.calendar.google.com'];
+  const at = (id, more) => ({ id, summary: id, start: { dateTime: iso(noon) }, end: { dateTime: iso(noon + 36e5) }, ...more });
+  there.events[ada] = [at('plain'), at('basil', { colorId: '10' }), at('labelled', { eventLabelId: 'l1', colorId: '3' }), at('odd', { colorId: '99', eventLabelId: 'gone' })];
+  there.labels[ada] = [{ id: 'l1', name: 'Family', backgroundColor: '#ff4fa3' }, { id: 'l2', backgroundColor: 'url(x)' }]; there.events[home] = [at('grape', { colorId: '3', eventLabelId: 'l1' })];
+  const colors = (from) => Object.fromEntries(from.between(...today).map((p) => [p.title, p.color]));
+  g.account.use(KEY); await g.signIn();
+  const right = { plain: '#039BE5', basil: '#0B8043', labelled: '#ff4fa3', odd: '#039BE5', grape: '#8E24AA' }; // the labels of the second calendar can't be read, so the older color counts
+  assert.deepEqual(colors(g), right); assert.deepEqual(colors(new Google(dir, there)), right);
+  delete there.labels[ada]; await g.refresh(true); assert.deepEqual(colors(g), right); // a moment without an answer changes nothing
+
+  // The calendar's color follows Google, until the person picks one here, and again once they pick Google's.
+  const [c] = g.state().calendars; const now = () => { const { color, theirs } = g.state().calendars[0]; return [color, theirs]; };
+  there.calendars[0].backgroundColor = '#123456'; await g.refresh(true); assert.deepEqual(now(), ['#123456', '#123456']); assert.equal(colors(g).plain, '#123456');
+  g.edit({ id: c.id, color: '#CA6C27' }); there.calendars[0].backgroundColor = '#16a765'; await g.refresh(true); assert.deepEqual(now(), ['#CA6C27', '#0B8043']); assert.deepEqual([colors(g).plain, colors(g).basil], ['#CA6C27', '#0B8043']);
+  g.edit({ id: c.id, color: '#0B8043' }); there.calendars[0].backgroundColor = '#9fe1e7'; await g.refresh(true); assert.deepEqual(now(), ['#039BE5', '#039BE5']);
+  delete g.list[0].theirs; g.list[0].color = '#9fe1e7'; await g.refresh(true); assert.deepEqual(now(), ['#039BE5', '#039BE5']); // signed in with an earlier Ripen
 });

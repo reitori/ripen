@@ -87,7 +87,7 @@ export function readTheme(dir, id, builtIn, pictureDir) {
   if (own) for (const l of slots) Object.assign(l, { opacity: undefined, repeat: undefined }, own);
   return {
     id, builtIn, name: String(t.name || id).slice(0, 40), description: String(t.description || '').slice(0, 160), order: Number.isFinite(t.order) ? t.order : 99,
-    mode: t.mode === 'light' ? 'light' : 'dark', colors: t.colors || {}, light: t.light?.colors || null, tagColors: list(t.tagColors), corners: t.corners,
+    mode: t.mode === 'light' ? 'light' : 'dark', soft: t.soft === true, colors: t.colors || {}, light: t.light?.colors || null, tagColors: list(t.tagColors), corners: t.corners,
     backgrounds, pictureSlot: slots.length > 0, ownPicture: !!own, clockArt: t.clockArt || null, plates: list(t.plates).map(String), platePictures: plateSet(dir, t.platePictures),
     fonts: Object.fromEntries(Object.entries(t.fonts || {}).map(([k, f]) => [k, f.file ? { ...f, file: embed(dir, f.file) } : f])),
     pieces: { one: 'tomato', many: 'tomatoes', ...t.pieces, done: piece(dir, t.pieces?.done), abandoned: piece(dir, t.pieces?.abandoned), rare: rares(dir, t.pieces?.rare) },
