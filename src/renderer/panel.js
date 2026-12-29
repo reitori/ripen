@@ -7,6 +7,7 @@ import { lookOf, nameOf, pieceImg, rareLabel } from './pieces.js';
 import { many, theme } from './theme.js';
 import { fmtDur, fmtSpan, longDate, shareDone } from '../shared/stats.js';
 import { entry, entryFor } from '../shared/facts.js';
+import { subject } from '../shared/tasks.js';
 
 let open = null; // { id, me, note, saved }
 
@@ -42,7 +43,7 @@ function contents() {
   const share = shareDone(s);
   const tag = tagOf(s.tagId);
   const watch = s.mode === 'stopwatch';
-  const task = app.s.tasks.find((t) => t.id === s.taskId);
+  const task = subject(s.taskId, app.s);
   const over = !watch && done ? s.focusSec - s.plannedSec : 0;
   const paused = (s.end - s.start) / 1000 - s.focusSec;
   const state = done ? 'Completed' : 'Given up';
@@ -55,7 +56,7 @@ function contents() {
       share !== null && h('div', { class: 'track', role: 'img', 'aria-label': `${share}% of the planned time` }, h('i', { class: done ? 'full' : '', style: { width: `${share}%` } }))),
     h('dl', {}, row('Date', longDate(s.start)), row('Time', fmtSpan(s.start, s.end, app.s.settings.hour24)),
       row('Tag', h('i', { class: 'swatch', style: { background: tag.color } }), tag.name),
-      task && row('Task', task.text), paused >= 60 && row('Paused', fmtDur(paused, ' '))),
+      task && row(task.name ? 'Habit' : 'Task', task.text), paused >= 60 && row('Paused', fmtDur(paused, ' '))),
     h('label', { class: 'field' }, h('span', {}, 'Note'), h('textarea', { rows: 2, maxlength: 4000, placeholder: 'What did you work on?', value: open.note, oninput: (e) => { open.note = e.target.value; }, onchange: savePanel })),
     h('footer', {}, h('button', { class: 'btn quiet', onclick: () => { const now = { ...s, note: open.note }; open.me.close(); recordSheet(now); } }, 'Edit Session'),
       h('button', { class: 'btn quiet bad', onclick: () => { open.me.close(); deleteSession(s.id); } }, 'Delete')),

@@ -4,6 +4,7 @@
 import { cmd, h, sheet } from './ui.js';
 import { app, elapsedMs } from './state.js';
 import { fmtDur, fmtTime } from '../shared/stats.js';
+import { subject } from '../shared/tasks.js';
 
 const ANSWER = 5 * 60000; // as ANSWER_SEC in main/engine.js
 let card = null; let shown = null;
@@ -16,7 +17,7 @@ export function askStill() {
   const old = card; card = null;
   old?.close();
   if (!at) return;
-  const task = app.s.tasks.find((t) => t.id === e.taskId);
+  const task = subject(e.taskId, app.s);
   const time = (t) => fmtTime(t, app.s.settings.hour24);
   let me = null;
   const answer = (yes) => { if (card === me) card = null; me.close(); cmd('answerStill', yes); };

@@ -65,6 +65,13 @@ test('iPhone: tasks and habits from the phone, and what it deletes', async () =>
   await phone(['task', { id: 'new', text: 'Milk', created: at, done: null, updatedAt: at + 9 }]); assert.deepEqual(live('tasks').map((t) => t.text), ['Thesis', 'Milk']); // Undo on the phone
 });
 
+test('iPhone: a session for a habit runs on both, and the phone has the habit once, as a habit', async () => {
+  const [stretch] = live('habits'); timer.startTask(stretch.id); await until(async () => (await has('running', 'running')).taskId === stretch.id);
+  const names = (await opened()).filter(([, r]) => r.id === stretch.id || (r.name ?? r.text) === 'Stretch').map(([kind]) => kind); assert.deepEqual(names, ['habit']);
+  const there = await has('running', 'running'); await phone(['running', { ...there, pausedAt: Date.now(), updatedAt: Date.now() + 9 }]);
+  assert.ok(my.engine.s.pausedAt); assert.equal(my.engine.s.taskId, stretch.id); // it is still for the habit
+});
+
 test('iPhone: a session started there runs here, and ends the same on both', async () => {
   let asked = 0; bus.on('changed', () => { asked += 1; }); my.phone.phones = 1;
   await phone(running()); assert.equal(my.engine.s.phase, 'focus'); assert.equal(my.engine.s.tagId, 'reading'); assert.ok(asked); assert.equal(ringsHere(), false);

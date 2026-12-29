@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isFind } from '../shared/finds.js';
 import { fmtTime } from '../shared/stats.js';
+import { subject } from '../shared/tasks.js';
 import { bus, canQuiet, changed, focusing, inState, isMac, isWin, my, send, settings } from './core.js';
 import { ANSWER_SEC, Engine, MIN_SAVE_SEC } from './engine.js';
 import { ringsHere, savedAt, watchHands } from './iphone.js';
@@ -67,7 +68,7 @@ function onEngine(event, info) {
 /** After an hour on a task: is the person still working on it? The card for it is drawn from `askedAt`. */
 let askedOver = null; // set while Ripen came forward to ask: { app }, the one that was in front
 async function askStill() {
-  const task = my.store.data.tasks.find((t) => t.id === my.engine.s.taskId && !t.deleted);
+  const task = subject(my.engine.s.taskId, my.store.data);
   // OPEN QUESTION: the question makes no sound. Should the alarm of the theme play once with it? Then send('bell') here.
   notify('Are you still working on this?', `${task ? `${task.text}\n` : ''}Without an answer by ${fmtTime(my.engine.s.askedAt + ANSWER_SEC * 1000, settings().hour24)}, the session stops.`);
   if (my.win?.isFocused() && my.win.isVisible()) { askedOver = null; return; }

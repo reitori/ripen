@@ -14,6 +14,7 @@ import { Engine } from '../src/main/engine.js';
 import { syncDrive } from '../src/main/mac.js';
 import { Store } from '../src/main/store.js';
 import { dayKey } from '../src/shared/ratings.js';
+import { subject } from '../src/shared/tasks.js';
 
 const MIN = 60000;
 let now; let told; let n;
@@ -49,6 +50,15 @@ test('commands: a task starts a stopwatch with the tag it had before, and ends w
   now += 10 * MIN; timer.finish(); timer.skipBreak(); timer.start({ tagId: 'design' }); timer.giveUp(); timer.start({ taskId: id });
   assert.equal(my.engine.s.tagId, 'music'); now += MIN; timer.finish(); assert.equal(live('tasks')[0].extraSec, 60);
   assert.throws(() => timer.startTask('gone'), /no longer there/);
+});
+
+test('commands: a session can be for a habit, which stays as it was', () => {
+  habits.saveHabit({ name: 'Read ten pages' }); const [habit] = live('habits'); const day = dayKey(now); habits.markHabit({ habit: habit.id, day, kept: true }); const before = structuredClone(live('habits'));
+  timer.start({ tagId: 'music' }); timer.giveUp(); timer.start({ taskId: habit.id }); assert.deepEqual([my.engine.s.mode, my.engine.s.taskId], ['stopwatch', habit.id]);
+  now += 10 * MIN; timer.finish(); assert.equal(live('sessions')[0].taskId, habit.id); assert.deepEqual(live('habits'), before); assert.deepEqual(live('tasks'), []);
+  assert.equal(subject(habit.id, my.store.data).text, 'Read ten pages'); assert.equal(subject(`${day}|${habit.id}`, my.store.data), undefined); assert.equal(subject(null, my.store.data), undefined);
+  assert.throws(() => timer.startTask(`${day}|${habit.id}`), /no longer there/); // a day on which it was kept is not a habit
+  habits.deleteHabit(habit.id); assert.equal(subject(habit.id, my.store.data), undefined); assert.throws(() => timer.startTask(habit.id), /no longer there/);
 });
 
 test('commands: whatever is deleted comes back whole, once', () => {

@@ -8,6 +8,7 @@ import { fmtClock, fmtDur, fmtTime } from '../shared/stats.js';
 import { drawLive, lookOf, nameOf, pieceImg, rareLabel } from './pieces.js';
 import { tasksButton } from './tasks.js';
 import { clockArt, endings, one, quotes, tagColor, word } from './theme.js';
+import { subject } from '../shared/tasks.js';
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const PRESETS = [15, 25, 30, 45, 60, 90, 120, 180];
@@ -33,7 +34,7 @@ export function askGiveUp() {
   const e = app.s.engine;
   const early = elapsedMs() / 1000 < app.s.minSaveSec;
   if (e.mode === 'stopwatch' || e.extending) {
-    if (early && !e.extending) confirmSheet('Stop now?', `Sessions under five minutes are not saved.${e.taskId ? ' The time still counts for your task.' : ''}`, 'Stop', () => cmd('giveUp'), { cancel: 'Keep Going' });
+    if (early && !e.extending) confirmSheet('Stop now?', `Sessions under five minutes are not saved.${app.s.tasks.some((t) => t.id === e.taskId) ? ' The time still counts for your task.' : ''}`, 'Stop', () => cmd('giveUp'), { cancel: 'Keep Going' });
     else cmd('finish');
     return;
   }
@@ -92,7 +93,7 @@ export function drawHome(go) {
       h('div', { class: 'under' },
         e.phase === 'idle' && !st.focusTimeSet && h('button', { class: 'bubble', onclick: timeSheet }, 'Choose Your Time'),
         e.phase === 'idle' && st.focusTimeSet && h('button', { class: 'tag-label', title: 'Choose a tag', onclick: tagOverlay }, tagOf(st.lastTagId).name, icon('right', 14)),
-        run && tagPill(e.tagId, e.extending ? 'Extra time' : e.pausedAt ? 'Paused' : app.s.tasks.find((t) => t.id === e.taskId)?.text),
+        run && tagPill(e.tagId, e.extending ? 'Extra time' : e.pausedAt ? 'Paused' : subject(e.taskId, app.s)?.text),
         e.phase === 'break' && h('span', { class: 'pill' }, h('i', { class: 'swatch', style: { background: 'var(--calm)' } }), e.breakKind === 'long' ? 'Long Break' : 'Short Break'),
         e.phase !== 'idle' && dots(), tools),
     ],

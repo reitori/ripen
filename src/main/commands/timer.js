@@ -1,4 +1,5 @@
 // Starting and ending sessions and breaks.
+import { subject } from '../../shared/tasks.js';
 import { liveTags, my, settings } from '../core.js';
 
 export const timer = {
@@ -12,10 +13,9 @@ export const timer = {
     Object.assign(s, { lastTagId: tag?.id ?? null, lastMode: how, ...(how === 'countdown' ? { lastMinutes: m } : {}) });
     my.engine.start({ tagId: tag?.id ?? null, minutes: m, mode: how });
   },
-  /** Start a stopwatch for a task or a weekly goal. A session that is running ends first, and is kept as if the person had stopped it. */
+  /** Start a stopwatch for a task, a weekly goal or a habit. A session that is running ends first, and is kept as if the person had stopped it. */
   startTask(id) {
-    const task = my.store.data.tasks.find((t) => t.id === id && !t.deleted);
-    if (!task) throw new Error('That task is no longer there.');
+    if (!subject(id, my.store.data)) throw new Error('That is no longer there.');
     if (my.engine.s.phase === 'focus') my.engine.finish();
     // OPEN QUESTION: a session needs a tag, so this takes the tag of the task's last session, or else the one chosen on the home screen. Should a task have a tag of its own?
     const last = my.store.data.sessions.filter((s) => s.taskId === id && !s.deleted).sort((a, b) => b.start - a.start)[0];

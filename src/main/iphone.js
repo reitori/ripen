@@ -108,8 +108,8 @@ const TAKE = {
     return ['sessions', whole({ ...r, ...known(r) }, old)];
   },
 };
-/** The tag and the task of a session, if they are there. */
-const known = ({ tagId, taskId }) => ({ tagId: find('tags', tagId) ? tagId : null, ...(taskId === undefined ? {} : { taskId: find('tasks', taskId) ? taskId : null }) });
+/** The tag of a session and the task or habit it was started from, if they are there. */
+const known = ({ tagId, taskId }) => ({ tagId: find('tags', tagId) ? tagId : null, ...(taskId === undefined ? {} : { taskId: find('tasks', taskId) || find('habits', taskId) ? taskId : null }) });
 
 let soon;
 /** Returns whether something has changed here, or null for what the phone has no business with. */

@@ -85,7 +85,7 @@ const typeSheet = () => sheet('Session Type', (close) => h('div', { class: 'choi
 
 function drawTimer() {
   const s = state(); const now = phase(); const type = typeOf(s.tagId);
-  const task = s.taskId && db.tasks.find((t) => t.id === s.taskId)?.text;
+  const on = s.taskId && [...db.tasks, ...db.habits].find((r) => r.id === s.taskId); const task = on && (on.text ?? on.name);
   const views = {
     idle() {
       const [less, more] = stepper(); const t = chosen(); const watch = db.mode === 'stopwatch';
