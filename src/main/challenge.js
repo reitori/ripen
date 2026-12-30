@@ -4,14 +4,15 @@
 //
 // links.js tells it about the page that is open (`look`), and everything else about it is
 // in this file, so that the branch `challenge` can take in each new version of Ripen.
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import path from 'node:path';
 import { EARLY_WAIT, canQuit, closes, endOf, isIts, readDays, readOpen } from '../shared/challenge.js';
 import { videoOf } from '../shared/links.js';
 import { addDays } from '../shared/stats.js';
+import { isWin } from './core.js';
 import { tool } from './mac.js';
 import { browserAt, isBlank } from './pages.js';
+import { nameOf } from './system.js';
 import { readTitle } from './titles.js';
 
 const run = (cmd, args) => new Promise((done) => { execFile(tool(cmd), args, { timeout: 8000 }, (err, out) => done(err ? null : out.trim())); });
@@ -94,11 +95,11 @@ export class Challenge {
     this.busy = true;
     const b = browserAt(app);
     let end = await this.pages.close(app, page.url);
-    if (end === 'open') end = await run('osascript', ['-e', leaving(b), page.url]) || 'open';
+    if (end === 'open' && !isWin) end = await run('osascript', ['-e', leaving(b), page.url]) || 'open';
     this.busy = false;
     page.restUntil = Date.now() + (end === 'open' ? LATER : AGAIN);
     if (end !== 'moved') {
-      this.problem = end === 'open' ? `Ripen could not close a page in ${path.basename(app, '.app')}. Please close it yourself.` : null;
+      this.problem = end === 'open' ? `Ripen could not close a page in ${nameOf(app)}. Please close it yourself.` : null;
       if (end !== 'open') this.count(page, app, found);
       this.changed();
     }
@@ -151,7 +152,8 @@ export class Challenge {
       this.data.open = [...new Set([...this.data.open, it.opens])];
       this.recent = this.recent.filter((r) => r !== it);
       this.changed();
-      await run('open', ['-a', it.app, it.url]);
+      if (isWin) spawn(it.app, [it.url], { detached: true, stdio: 'ignore' }).on('error', () => {}).unref();
+      else await run('open', ['-a', it.app, it.url]);
     },
   };
 }
