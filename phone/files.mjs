@@ -11,7 +11,7 @@ const THEME = 'src/themes/regular';
 const SHARED = ['base64', 'phone-link', 'phone-records', 'habits', 'ratings', 'stats'];
 
 /** The modules of the service, all side by side. The first is where it starts. */
-export const service = () => new Map(['phone/service/worker.js', 'phone/service/push.js', 'src/shared/base64.js'].map((p) => [path.basename(p), read(p, 'utf8').replaceAll("'../../src/shared/", "'./")]));
+export const service = () => new Map(['phone/service/worker.js', 'phone/service/push.js', 'phone/service/daily.js', 'src/shared/base64.js'].map((p) => [path.basename(p), read(p, 'utf8').replaceAll("'../../src/shared/", "'./")]));
 
 /** The colors and words of the Regular theme, dark and light like the phone. */
 function look() {

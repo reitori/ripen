@@ -7,8 +7,11 @@
 //     buckets,                                  from period() in stats.js
 //     range: [0.5, 10.5], ticks: [2, 4, 6],     the vertical axis, with its name in `axis`
 //     format: (v) => '7.5',                     how a value is written
-//     average: 6.2,                             a dashed line, or null for none
-//     only: 'reading', pick: (id) => {},        the series that stands out, and a click in the legend
+//     average: { id, name, value },             a dashed line, or null for none
+//     main: { id, name, values },               a thick line over the others, or null for none
+//     only: 'reading', pick: (id) => {},        the line that stands out, and a click in the legend
+//     hidden: new Set(['design']),              lines that are not drawn, and see-through in the legend. With this, a
+//                                               click in the legend is a switch. It changes nothing but the drawing
 //     head: (i) => 'Mon, Dec 28', note: (i) =>  the first and last line of what a bucket says when pointed at
 //     open: (i) => {}, none: 'not rated',       a click on a bucket, and what an empty one is called
 //   })
@@ -41,18 +44,21 @@ export function spark(s, [low, high], { width = 150, height = 28 } = {}) {
 let tip;
 export const hidePlotTip = () => { tip?.remove(); tip = null; };
 
-export function plot({ series, buckets, range: [low, high], ticks, format = String, axis = '', average = null, only, pick, head = (i) => buckets[i].title, note = () => '', open, none = 'nothing' }) {
+export function plot({ series, buckets, range: [low, high], ticks, format = String, axis = '', average = null, main = null, only, pick, hidden, head = (i) => buckets[i].title, note = () => '', open, none = 'nothing' }) {
   const n = buckets.length; const now = Date.now();
   const all = series.map((s, i) => ({ shape: i, ...s }));
   const dense = n > 14; const r = dense ? 3 : 4.2;
-  const at = (i) => all.filter((s) => s.values[i] !== null);
+  const drawn = all.filter((s) => !hidden?.has(s.id));
+  const at = (i) => drawn.filter((s) => s.values[i] !== null);
+  const over = main && !hidden?.has(main.id); const dashed = average && !hidden?.has(average.id);
   const M = { left: axis ? 41 : 25, right: average === null ? 8 : 27, top: 7, bottom: 25 };
   const paper = svg('svg', { class: 'paper', 'aria-hidden': 'true' });
-  let groups = []; let over = [];
+  let groups = []; let markers = [];
   let y = () => 0;
 
   /** Bring one series forward, or all of them when there is none given. */
-  const light = (id) => { for (const [s, g] of groups) { g.classList.toggle('faint', id !== undefined && s.id !== id); g.classList.toggle('lit', id !== undefined && s.id === id); if (s.id === id) g.parentNode.append(g); } };
+  const light = (id) => { for (const [s, g] of groups) { g.classList.toggle('faint', id !== undefined && s.id !== id); g.classList.toggle('lit', id !== undefined && s.id === id); if (s.id === id) g.parentNode.append(g); }
+    paper.querySelector('.main')?.classList.toggle('faint', id !== undefined && id !== main.id); };
 
   function draw(width, height) {
     const [x0, x1, y0, y1] = [M.left, width - M.right, height - M.bottom, M.top].map((v) => Math.round(v) + 0.5);
@@ -65,7 +71,7 @@ export function plot({ series, buckets, range: [low, high], ticks, format = Stri
     const lines = (list) => list.map((d) => svg('path', { d }));
     const named = buckets.map((b, i) => [b, i]).filter(([b]) => b.label);
 
-    groups = all.map((s) => {
+    groups = drawn.map((s) => {
       const p = s.values.map((v, i) => v !== null && [...spot(s, i), i]).filter(Boolean);
       // The line goes on over buckets without a value, but lighter.
       const [whole, gaps] = [[], []];
@@ -74,41 +80,55 @@ export function plot({ series, buckets, range: [low, high], ticks, format = Stri
       return [s, tone('g', s, { class: 'series' }, svg('path', { class: 'under', d: area }), svg('path', { class: 'line gap', d: gaps.join('') }), svg('path', { class: 'line', d: whole.join('') }),
         ...p.map(([px, py, i]) => { const m = svg('path', { class: 'dot-of', d: shape(s.shape, r), transform: `translate(${f(px)} ${f(py)})` }); m.dataset.i = i; return m; }))];
     });
-    over = buckets.map((_, i) => groups.flatMap(([, g]) => [...g.querySelectorAll(`[data-i="${i}"]`)]));
+    const thick = [[], [], []]; // its line, the lighter parts over buckets without a value, and a dot at every value
+    let last = -1;
+    if (over) main.values.forEach((v, i) => {
+      if (v === null) return;
+      if (last >= 0) thick[i - last > 1 ? 1 : 0].push(`M${f(x(last))} ${f(y(main.values[last]))}L${f(x(i))} ${f(y(v))}`);
+      thick[2].push(`M${f(x(i))} ${f(y(v))}h0`); last = i;
+    });
+    const [whole, gaps, dots] = thick.map((d) => d.join(''));
+    markers = buckets.map((_, i) => groups.flatMap(([, g]) => [...g.querySelectorAll(`[data-i="${i}"]`)]));
     paper.setAttribute('viewBox', `0 0 ${width} ${height}`);
     paper.replaceChildren(
       svg('rect', { class: 'face', x: x0, y: y1, width: x1 - x0, height: y0 - y1 }),
       svg('g', { class: 'grid' }, ...lines([...ticks.map((v) => `M${x0} ${f(y(v))}H${x1}`), ...named.map(([, i]) => `M${f(x(i))} ${y0}V${y1}`)])),
-      ...(average === null ? [] : [svg('path', { class: 'average', d: `M${x0} ${f(y(average))}H${x1}` })]),
+      ...(dashed ? [svg('path', { class: 'average', d: `M${x0} ${f(y(average.value))}H${x1}` })] : []),
       svg('g', {}, ...groups.map(([, g]) => g)),
+      ...(over ? [svg('g', { class: 'main' }, svg('path', { class: 'edge', d: whole }), svg('path', { class: 'edge dots', d: dots }), svg('path', { class: 'gap', d: gaps }), svg('path', { d: whole }), svg('path', { class: 'dots', d: dots }))] : []),
       svg('path', { class: 'spines', d: `M${x0} ${y1}H${x1}V${y0}` }), svg('path', { class: 'axes', d: `M${x0} ${y1}V${y0}H${x1}` }),
       svg('g', { class: 'ticks' }, ...lines([...ticks.map((v) => `M${x0} ${f(y(v))}h-4.5`), ...buckets.map((b, i) => `M${f(x(i))} ${y0}v${b.label ? 4.5 : 2.5}`)])),
       svg('g', { class: 'words' }, ...ticks.map((v) => text(x0 - 8, y(v) + 3.6, format(v), 'v')), ...named.map(([b, i]) => text(x(i), y0 + 17, b.label, now >= b.start && now < b.end ? 'h now' : 'h')),
         ...(axis ? [svg('text', { class: 'axis-name', transform: `translate(11 ${f((y0 + y1) / 2)}) rotate(-90)` }, axis)] : []),
-        ...(average === null ? [] : [text(x1 + 5, y(average) + 3.8, format(average), 'mean')])));
+        ...(dashed ? [text(x1 + 5, y(average.value) + 3.8, format(average.value), 'mean')] : [])));
     light(only);
   }
 
   function show(i, el) {
     hidePlotTip();
-    if (!at(i).length) return;
-    for (const m of over[i] || []) m.classList.add('near');
+    if (all.every((s) => s.values[i] === null)) return;
+    for (const m of markers[i] || []) m.classList.add('near');
     tip = h('div', { class: 'tip glass' }, h('b', {}, head(i)), at(i).sort((a, b) => b.values[i] - a.values[i]).map((s) => h('div', {}, mark(s), s.name, h('em', {}, format(s.values[i])))), note(i) && h('p', {}, note(i)));
     document.body.append(tip);
     const b = el.getBoundingClientRect(); const t = tip.getBoundingClientRect();
-    const top = paper.getBoundingClientRect().top + Math.min(...at(i).map((s) => y(s.values[i])));
+    const top = paper.getBoundingClientRect().top + Math.min(...[...at(i), ...(over ? [main] : [])].map((s) => y(s.values[i])), y(low));
     tip.style.left = `${Math.max(8, Math.min(innerWidth - t.width - 8, b.left + b.width / 2 - t.width / 2))}px`;
     tip.style.top = `${Math.max(8, top - t.height - 12)}px`;
   }
-  const hide = (i) => { hidePlotTip(); for (const m of over[i] || []) m.classList.remove('near'); };
+  const hide = (i) => { hidePlotTip(); for (const m of markers[i] || []) m.classList.remove('near'); };
   const box = h('div', { class: `plot${dense ? ' dense' : ''}` }, paper, h('div', { class: 'bars', style: { left: `${M.left}px`, right: `${M.right}px`, top: `${M.top}px`, bottom: `${M.bottom}px` } }, buckets.map((b, i) => {
-    const says = at(i).map((s) => `${s.name} ${format(s.values[i])}`).join(', ') || none;
+    const says = all.filter((s) => s.values[i] !== null).map((s) => `${s.name} ${format(s.values[i])}`).join(', ') || none;
     const el = h('button', { 'aria-label': `${b.title}: ${says}`, disabled: b.start > now, onmouseenter: () => show(i, el), onfocus: () => show(i, el), onmouseleave: () => hide(i), onblur: () => hide(i), onclick: () => open?.(i) });
     return el;
   })));
   new ResizeObserver(([{ contentRect: { width, height } }]) => { if (width && height) draw(width, height); }).observe(box);
-  const legend = all.length > 0 && h('div', { class: 'legend', role: 'group', 'aria-label': 'Lines' },
-    all.map((s) => h('button', { class: only === s.id ? 'on' : '', 'aria-pressed': String(only === s.id), onclick: () => pick?.(s.id), onmouseenter: () => light(s.id), onmouseleave: () => light(only) }, mark(s, true), s.name)),
-    average !== null && h('span', {}, svg('svg', { viewBox: '0 0 26 14', width: 26, height: 14, 'aria-hidden': 'true' }, svg('path', { class: 'average', d: 'M0 7H26' })), 'Average'));
+  const entry = ({ id, name }, sample) => {
+    const off = hidden?.has(id);
+    return h('button', { class: off ? 'off' : only === id ? 'on' : '', 'aria-pressed': String(hidden ? !off : only === id), title: hidden && `${off ? 'Show' : 'Hide'} ${name}`, onclick: () => pick?.(id), onmouseenter: () => { if (!off) light(id); }, onmouseleave: () => light(only) }, sample, name);
+  };
+  const sample = (cls, ...kids) => svg('svg', { class: cls, viewBox: '0 0 26 14', width: 26, height: 14, 'aria-hidden': 'true' }, ...kids);
+  const legend = all.length > 0 && h('div', { class: 'legend', role: 'group', 'aria-label': 'Lines' }, all.map((s) => entry(s, mark(s, true))),
+    main && entry(main, sample('main', svg('path', { d: 'M2 7H24' }), svg('path', { class: 'dots', d: 'M13 7h0' }))),
+    average && entry(average, sample(null, svg('path', { class: 'average', d: 'M0 7H26' }))));
   return [box, legend && h('div', { class: 'legend-place' }, legend)];
 }

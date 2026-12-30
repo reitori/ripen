@@ -1,6 +1,7 @@
 // Talks to the service. Changes go by POST, with `keepalive`, so that they still arrive when the phone is locked right
 // after a tap. News from the Mac comes over a WebSocket while the app is on screen.
 import { clear, db, save, take, tidy, wasAway } from './db.js';
+import { ASK_EVERY_SEC } from './ripen/engine.js';
 import { keysOf, open, ringOf, seal } from './ripen/phone-link.js';
 import { only } from './ripen/phone-records.js';
 
@@ -52,7 +53,7 @@ export async function sync() {
     const k = await ready();
     const records = await Promise.all(out.map(async ([name, r]) => {
       const kind = name.split('|')[0]; const sealed = await seal(k, kind, r);
-      return kind === 'running' ? { ...sealed, ring: ringOf(r, db.settings?.cycle) } : sealed;
+      return kind === 'running' ? { ...sealed, ring: ringOf(r, db.settings?.cycle, ASK_EVERY_SEC) } : sealed;
     }));
     const anew = wasAway();
     const got = await call('sync', { since: anew ? 0 : db.rev, records }, { quick: records.length > 0 });

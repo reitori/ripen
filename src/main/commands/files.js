@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { TAG_COLORS } from '../../shared/colors.js';
 import { readSessions, writeSessions } from '../../shared/csv.js';
+import { subject } from '../../shared/tasks.js';
 import { changed, inState, isMac, liveTags, my, tagName } from '../core.js';
 import { openFile, save } from '../dialogs.js';
 import { isData } from '../store.js';
@@ -26,7 +27,7 @@ export const files = {
     fs.writeFileSync(file, png(data));
     new electron.ShareMenu({ filePaths: [file] }).popup(my.win ? { window: my.win } : {});
   },
-  exportCSV: () => save(`Ripen ${stamp()}.csv`, writeSessions(my.store.data.sessions.filter((s) => !s.deleted), tagName, (id) => my.store.data.tasks.find((t) => t.id === id)?.text)),
+  exportCSV: () => save(`Ripen ${stamp()}.csv`, writeSessions(my.store.data.sessions.filter((s) => !s.deleted), tagName, (id) => subject(id, my.store.data)?.text)),
   backup: () => save(`Ripen backup ${stamp()}.json`, JSON.stringify({ version: 1, ...my.store.lists() }, null, 1)),
   async restore() {
     const text = await pickFile(['json']);

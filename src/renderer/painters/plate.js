@@ -3,7 +3,8 @@
 // "abandoned". A finished session is fully colored. One that was given up is
 // colored from the ground up, as far as it got, and the top always stays bare
 // so the two are easy to tell apart.
-import { picturesFor } from '../theme.js';
+import { picturesFor, theme } from '../theme.js';
+import { kindsAt } from '../../shared/finds.js';
 
 const BARE = 0.55; // how far up the color can reach before the session is finished
 const FILL = 1.14; // half the picture's size, in radii
@@ -85,8 +86,8 @@ export const plate = {
   pictures: true, // uses the pictures listed in the theme
   everyKind: true, // small icons in lists show each session's own picture too
   faces: () => Math.max(1, picturesFor('done').length),
-  draw(c, r, style, kind, { seed, face, progress, live }) {
-    const at = live ? seed % plate.faces() : face;
+  draw(c, r, style, kind, { seed, face, progress, live, at: start }) {
+    const at = live ? seed % kindsAt(plate.faces(), theme.t.pieces.added, start) : face;
     const color = picturesFor('done')[at];
     const line = picturesFor('abandoned')[at];
     if (!color) return;

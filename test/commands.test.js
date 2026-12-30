@@ -6,6 +6,7 @@ import path from 'node:path';
 import test, { beforeEach } from 'node:test';
 import { bus, changed, inState, my, settings, snapshot } from '../src/main/core.js';
 import { habits } from '../src/main/commands/habits.js';
+import { marks } from '../src/main/commands/marks.js';
 import { records } from '../src/main/commands/records.js';
 import { skills } from '../src/main/commands/skills.js';
 import { tasks } from '../src/main/commands/tasks.js';
@@ -13,7 +14,9 @@ import { timer } from '../src/main/commands/timer.js';
 import { Engine } from '../src/main/engine.js';
 import { syncDrive } from '../src/main/mac.js';
 import { Store } from '../src/main/store.js';
+import { markedIn } from '../src/shared/marks.js';
 import { dayKey } from '../src/shared/ratings.js';
+import { subject } from '../src/shared/tasks.js';
 
 const MIN = 60000;
 let now; let told; let n;
@@ -49,6 +52,15 @@ test('commands: a task starts a stopwatch with the tag it had before, and ends w
   now += 10 * MIN; timer.finish(); timer.skipBreak(); timer.start({ tagId: 'design' }); timer.giveUp(); timer.start({ taskId: id });
   assert.equal(my.engine.s.tagId, 'music'); now += MIN; timer.finish(); assert.equal(live('tasks')[0].extraSec, 60);
   assert.throws(() => timer.startTask('gone'), /no longer there/);
+});
+
+test('commands: a session can be for a habit, which stays as it was', () => {
+  habits.saveHabit({ name: 'Read ten pages' }); const [habit] = live('habits'); const day = dayKey(now); habits.markHabit({ habit: habit.id, day, kept: true }); const before = structuredClone(live('habits'));
+  timer.start({ tagId: 'music' }); timer.giveUp(); timer.start({ taskId: habit.id }); assert.deepEqual([my.engine.s.mode, my.engine.s.taskId], ['stopwatch', habit.id]);
+  now += 10 * MIN; timer.finish(); assert.equal(live('sessions')[0].taskId, habit.id); assert.deepEqual(live('habits'), before); assert.deepEqual(live('tasks'), []);
+  assert.equal(subject(habit.id, my.store.data).text, 'Read ten pages'); assert.equal(subject(`${day}|${habit.id}`, my.store.data), undefined); assert.equal(subject(null, my.store.data), undefined);
+  assert.throws(() => timer.startTask(`${day}|${habit.id}`), /no longer there/); // a day on which it was kept is not a habit
+  habits.deleteHabit(habit.id); assert.equal(subject(habit.id, my.store.data), undefined); assert.throws(() => timer.startTask(habit.id), /no longer there/);
 });
 
 test('commands: whatever is deleted comes back whole, once', () => {
@@ -131,4 +143,19 @@ test('two Macs: of two changes from the same moment both pick the same', () => {
   const drive = fs.mkdtempSync(path.join(os.tmpdir(), 'ripen-')); const other = new Store(fs.mkdtempSync(path.join(os.tmpdir(), 'ripen-')));
   my.store.upsertTask({ id: 't', text: 'Here' }, 50); other.upsertTask({ id: 't', text: 'There' }, 50);
   for (const s of [my.store, other, my.store]) syncDrive(s, drive); assert.equal(my.store.data.tasks[0].text, other.data.tasks[0].text);
+});
+
+test('commands: a kind is marked once, stays through a change of theme, and the mark comes off again', () => {
+  const at = Date.now; let tick = 1000; Date.now = () => (tick += 1);
+  try {
+    marks.mark({ theme: 'field-guide', name: 'Wine cap', on: true }); marks.mark({ theme: 'field-guide', name: 'Lion’s mane', on: true }); marks.mark({ theme: 'my:Copy', name: 'Wine cap', on: true });
+    assert.deepEqual(told, ['data', 'data', 'data']); marks.mark({ theme: 'field-guide', name: 'Wine cap', on: true }); marks.mark({ theme: 'field-guide', name: 'Jelly ear', on: false });
+    assert.equal(told.length, 3); // nothing changed
+    settings().theme = 'zen'; changed(); assert.deepEqual(markedIn(saved().marks, 'field-guide'), ['Lion’s mane', 'Wine cap']);
+    marks.mark({ theme: 'field-guide', name: 'Lion’s mane', on: false }); assert.deepEqual(markedIn(saved().marks, 'field-guide'), ['Wine cap']); assert.deepEqual(markedIn(snapshot().marks, 'my:Copy'), ['Wine cap']);
+    marks.mark({ theme: 'field-guide', name: 'Lion’s mane', on: true }); assert.deepEqual(markedIn(my.store.data.marks, 'field-guide'), ['Lion’s mane', 'Wine cap']);
+    for (const bad of [{}, { theme: 'zen', on: true }, { name: 'Wine cap', on: true }]) assert.throws(() => marks.mark(bad), /nothing to mark/);
+    // A backup or another Mac without marks takes none away.
+    const before = structuredClone(my.store.data.marks); const { marks: _, ...older } = my.store.lists(); my.store.merge(older); assert.deepEqual(my.store.data.marks, before);
+  } finally { Date.now = at; }
 });

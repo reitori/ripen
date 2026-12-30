@@ -11,6 +11,7 @@ export const rules = () => ({ ...DEFAULTS, ...db.settings });
 let acting = 0; // the time of the tap that is being carried out
 const hear = new Set();
 export const onClock = (f) => hear.add(f);
+export const say = (event) => { for (const f of hear) f(event); };
 
 const engine = new Engine({
   now: Date.now, newId: () => crypto.randomUUID(), getSettings: rules, saved: strip(db.running),
@@ -20,7 +21,7 @@ const engine = new Engine({
     held = { note: '', ...s, updatedAt: db.running?.updatedAt || 0 };
   },
   onDrop() { /* under five minutes on a task: the Mac counts them */ },
-  onEvent(event) { for (const f of hear) f(event); },
+  onEvent: say,
 });
 function strip(r) { if (!r) return null; const { id, updatedAt, device, bell, ...s } = r; return s; }
 
@@ -41,6 +42,8 @@ export const breakKind = () => engine.nextBreakKind();
 export const tooShort = () => elapsed() < MIN_SAVE_SEC;
 /** A finished session from a while ago is no news any more. */
 export const phase = () => (engine.s.phase === 'done' && Date.now() - engine.s.completedAt > HOUR ? 'idle' : engine.s.phase);
+/** Is the clock running for this task or habit? */
+export const working = (id) => engine.s.phase === 'focus' && engine.s.taskId === id;
 
 /** Carry out what the person tapped, and make it the state on both devices. */
 export function act(what, ...args) {

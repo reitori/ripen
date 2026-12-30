@@ -2,10 +2,14 @@
 // AppleScript, so there is nothing to install in it. macOS asks the person once for
 // each browser. One `osascript` runs while a browser is in front during a session,
 // looks a few times a second and says something only when the page has changed.
+// On Windows, pc-pages.js does the asking.
 import { execFile, spawn } from 'node:child_process';
 import path from 'node:path';
 import { plain, readLink } from '../shared/links.js';
+import { isWin } from './core.js';
 import { tool } from './mac.js';
+import * as pc from './pc-pages.js';
+import { nameOf } from './system.js';
 
 const chromium = (id) => ({ id, tab: 'active tab', title: 'title', scripts: true });
 const webkit = (id) => ({ id, tab: 'current tab', title: 'name', scripts: false });
@@ -31,8 +35,8 @@ const BROWSERS = {
 };
 /** Browsers built on Firefox have no way to ask them for the page. */
 const SILENT = ['Firefox.app', 'Firefox Developer Edition.app', 'Firefox Nightly.app', 'Zen.app', 'Zen Browser.app', 'LibreWolf.app', 'Waterfox.app', 'Floorp.app', 'Tor Browser.app', 'Mullvad Browser.app'];
-export const browserAt = (app) => BROWSERS[path.basename(app || '')];
-export const isSilent = (app) => SILENT.includes(path.basename(app || ''));
+export const browserAt = (app) => (isWin ? pc.BROWSERS[pc.keyOf(app)] : BROWSERS[path.basename(app || '')]);
+export const isSilent = (app) => (isWin ? pc.SILENT.includes(pc.keyOf(app)) : SILENT.includes(path.basename(app || '')));
 export const browserApps = Object.keys(BROWSERS);
 
 // `is running` comes first, because telling an app something would open it. It ends by
@@ -148,7 +152,6 @@ export function readLine(line) {
   // Without a window there is no page (-1719, -1728), and while the browser closes or is busy there is no answer. Both are fine.
   return { error: { '-1743': 'denied', '-1719': 'none', '-1728': 'none', '-600': 'none', '-609': 'none', '-1712': 'none' }[error[1]] || 'old', code: error[1] };
 }
-const nameOf = (app) => path.basename(app, '.app');
 export const explain = ({ error, code }, app) => ({
   denied: `Allow Ripen to use ${nameOf(app)} in System Settings > Privacy & Security > Automation.`,
   silent: `${nameOf(app)} has no way to tell other apps which page is open, so Ripen can’t step in there.`,
@@ -161,6 +164,36 @@ export function isBlank({ url, title }) {
   return !t || /^(untitled|new tab|start page|loading|missing value|https?:|about:)/.test(t) || (!!site && (t === site || t.startsWith(`${site} - `) || t.replace(/^www\./, '').startsWith(host)));
 }
 
+const script = {
+  watch(app, hear, over, calm) {
+    const child = spawn(tool('osascript'), ['-e', watching(browserAt(app), 1800, calm)], { stdio: ['ignore', 'ignore', 'pipe'] });
+    let rest = '';
+    child.stderr.setEncoding('utf8').on('data', (text) => {
+      const lines = (rest + text).split('\n');
+      rest = lines.pop();
+      for (const line of lines) hear(readLine(line));
+    });
+    child.on('error', () => over(true)).on('exit', (code) => over(!!code));
+    return child;
+  },
+  close: (app, url) => new Promise((done) => {
+    execFile(tool('osascript'), ['-e', closing(browserAt(app)), url], { timeout: 8000 }, (err, out) => done(err ? 'open' : out.trim()));
+  }),
+  async about(app, id) {
+    const b = browserAt(app);
+    if (!b?.scripts) return { why: 'none' };
+    return new Promise((done) => {
+      execFile(tool('osascript'), ['-e', asking(b)], { timeout: 6000 }, (err, out, said) => done(err ? { why: said.match(/\((-?\d+)\)\s*$/)?.[1] || 'none' } : readVideo(out, id) || {}));
+    });
+  },
+  peek: (app) => new Promise((done) => {
+    execFile(tool('osascript'), ['-e', watching(browserAt(app), 1)], { timeout: 120000 }, (err, _out, said) => {
+      done(said.split('\n').map(readLine).find(Boolean) || (err ? { error: 'old' } : null));
+    });
+  }),
+};
+const way = isWin ? pc : script;
+
 export class Pages {
   /** `changed(page)` hears about each new page, as { url, title }, and about null when there is none to go by. */
   constructor({ changed }) { Object.assign(this, { changed, app: null, child: null, page: null, since: 0, stale: false, error: null, restAt: 0 }); }
@@ -171,19 +204,12 @@ export class Pages {
     if (app !== this.app || calm !== this.calm) this.stop();
     if (this.child || Date.now() < this.restAt) return;
     Object.assign(this, { app, calm });
-    const child = this.child = spawn(tool('osascript'), ['-e', watching(browserAt(app), 1800, calm)], { stdio: ['ignore', 'ignore', 'pipe'] });
-    let rest = '';
-    child.stderr.setEncoding('utf8').on('data', (text) => {
-      const lines = (rest + text).split('\n');
-      rest = lines.pop();
-      if (this.child === child) for (const line of lines) this.hear(readLine(line));
-    });
     const over = (failed) => {
       if (this.child !== child) return;
       this.child = null;
       if (failed) { this.restAt = Date.now() + 60000; this.hear({ error: 'old' }); }
     };
-    child.on('error', () => over(true)).on('exit', (code) => over(!!code));
+    const child = this.child = way.watch(app, (said) => { if (this.child === child) this.hear(said); }, over, calm);
   }
 
   hear(said) {
@@ -213,27 +239,11 @@ export class Pages {
   }
 
   /** Close the page in `app`, if it is still the one open there. Resolves to 'closed', 'moved' when another page is open by now, or 'open' when it is still there. */
-  close(app, url) {
-    return new Promise((done) => {
-      execFile(tool('osascript'), ['-e', closing(browserAt(app)), url], { timeout: 8000 }, (err, out) => done(err ? 'open' : out.trim()));
-    });
-  }
+  close(app, url) { return way.close(app, url); }
 
   /** What YouTube says about the video `id` that is open in `app`, as soon as the page knows, or {} when it can't be read. `why` is the number of the error. */
-  about(app, id) {
-    const b = browserAt(app);
-    if (!b?.scripts) return Promise.resolve({ why: 'none' });
-    return new Promise((done) => {
-      execFile(tool('osascript'), ['-e', asking(b)], { timeout: 6000 }, (err, out, said) => done(err ? { why: said.match(/\((-?\d+)\)\s*$/)?.[1] || 'none' } : readVideo(out, id) || {}));
-    });
-  }
+  about(app, id) { return way.about(app, id); }
 
   /** Look once, for trying it out. Resolves to { page }, { error } or null when the browser isn't open. */
-  peek(app) {
-    return new Promise((done) => {
-      execFile(tool('osascript'), ['-e', watching(browserAt(app), 1)], { timeout: 120000 }, (err, _out, said) => {
-        done(said.split('\n').map(readLine).find(Boolean) || (err ? { error: 'old' } : null));
-      });
-    });
-  }
+  peek(app) { return way.peek(app); }
 }

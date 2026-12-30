@@ -2,6 +2,8 @@
 // How well they are going, and deleting one with its history, is for the Mac only.
 import { db } from './db.js';
 import { filler, h, icon, sheet } from './ui.js';
+import { rowEnd } from './begin.js';
+import { working } from './clock.js';
 import { put } from './talk.js';
 import { later } from './ripen/phone-link.js';
 import { COLORS, shade } from './ripen/look.js';
@@ -11,8 +13,8 @@ import { addDays, dayName, shortDate } from './ripen/stats.js';
 
 const list = h('ul', { class: 'lines' });
 const empty = h('p', { class: 'empty' }, 'Something you want to do every day, such as getting up before 7');
-export const habits = h('section', { id: 'habits', class: 'card', 'aria-label': 'Habits' },
-  h('header', {}, h('h2', {}, 'Habits'), h('button', { class: 'round small', 'aria-label': 'Add a habit', onclick: () => habitSheet() }, icon('plus'))), empty, list);
+export const habits = h('section', { id: 'habits', class: 'part', 'aria-label': 'Daily Habits' },
+  h('header', {}, h('h2', {}, 'Daily Habits'), h('button', { class: 'round small', 'aria-label': 'Add a habit', onclick: () => habitSheet() }, icon('plus'))), empty, list);
 
 /** Write a record as the Mac does: a new copy, or only the mark that it is gone. */
 const write = (r) => put('habit', { ...r, updatedAt: later(db.habits.find((x) => x.id === r.id)) });
@@ -22,12 +24,12 @@ function row(a) {
   const today = dayKey(Date.now()); const kept = a.days.has(today);
   return h('li', { class: kept ? 'kept' : '', style: { '--c': shade(a.color) } },
     h('button', { class: 'tick', role: 'checkbox', 'aria-checked': String(kept), 'aria-label': a.name, onclick: () => { mark(a.id, today, !kept); drawHabits(); } }, icon('check', 16)),
-    h('button', { class: 'words', 'aria-label': `Change: ${a.name}`, onclick: () => habitSheet(a) }, a.name));
+    h('button', { class: 'words', 'aria-label': `Change: ${a.name}`, onclick: () => habitSheet(a) }, a.name), rowEnd(a.id, a.name));
 }
 const fill = filler(list);
 export function drawHabits() {
   const all = habitsOf(db.habits); const today = dayKey(Date.now());
-  fill(all, (a) => [a.updatedAt, today, a.days.has(today)].join('|'), row);
+  fill(all, (a) => [a.updatedAt, today, a.days.has(today), working(a.id)].join('|'), row);
   empty.hidden = all.length > 0;
 }
 

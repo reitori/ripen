@@ -23,6 +23,9 @@ export function chanceOf(sessions, now) {
 }
 export const isFind = (s, earlier, now = Date.now(), random = Math.random) => s.status === 'done' && s.focusSec >= LEAST_SEC && random() < chanceOf(earlier, now);
 
+/** How many of a theme's kinds there were at a time. `added` says when more of them came, and how many there were until then. */
+export const kindsAt = (count, added, at) => Math.min(count, ...(added || []).filter((a) => at < a.since).map((a) => a.after));
+
 /** Which of the theme's rare pieces a session has. One that carries a `since` leaves the earlier sessions alone. */
 export function findOf(rares, seed, at) {
   let best = null; let top = -1;

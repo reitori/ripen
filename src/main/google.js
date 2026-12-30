@@ -6,6 +6,7 @@ import path from 'node:path';
 import { TAG_COLORS } from '../shared/colors.js';
 import { plansBetween, readAddress, readEvents, readFeed } from './feed.js';
 import { Account } from './google-account.js';
+import { calendarColor } from './google-colors.js';
 import { writeAtomic } from './store.js';
 
 const FRESH = 5 * 60000; // how long the plans count as new
@@ -37,7 +38,7 @@ export class Google {
   news() { this.stamp += 1; this.changed(); }
 
   state() {
-    return { stamp: this.stamp, account: this.account.state(), calendars: this.list.map(({ id, gid, name, color, on, at }) => ({ id, name, color, on, at, account: !!gid, error: this.errors.get(id) || null })) };
+    return { stamp: this.stamp, account: this.account.state(), calendars: this.list.map(({ id, gid, name, color, theirs, on, at }) => ({ id, name, color, theirs, on, at, account: !!gid, error: this.errors.get(id) || null })) };
   }
 
   /** Connect a calendar, or give one that is already here its new address. */
@@ -81,14 +82,18 @@ export class Google {
     try { await this.account.signIn(); await this.listCalendars(); } finally { this.news(); }
     await this.refresh(true);
   }
-  /** Follow the calendars that are in the account now. Which are on at first is what the person sees at Google. */
+  /** Follow the calendars that are in the account now. Which are on at first is what the person sees at Google. The color stays Google's until somebody picks another one here. */
   async listCalendars() {
     this.listed = Date.now();
     const there = await this.account.calendars();
     for (const g of there) {
-      const me = g.id.toLowerCase(); const old = this.list.find((c) => c.gid === g.id || c.me === me);
-      if (!old) this.list.push({ id: randomUUID(), gid: g.id, me, name: (g.summaryOverride || g.summary || g.id).slice(0, 60), color: /^#[0-9a-f]{6}$/i.test(g.backgroundColor) ? g.backgroundColor : COLORS[0], on: !!(g.primary || g.selected) });
-      else if (!old.gid) { this.forget(old); delete old.url; old.gid = g.id; } // its address isn't needed any more
+      const me = g.id.toLowerCase(); const color = calendarColor(g.backgroundColor) || COLORS[0]; const old = this.list.find((c) => c.gid === g.id || c.me === me);
+      if (!old) this.list.push({ id: randomUUID(), gid: g.id, me, name: (g.summaryOverride || g.summary || g.id).slice(0, 60), color, theirs: color, on: !!(g.primary || g.selected) });
+      else {
+        if (!old.gid) { this.forget(old); delete old.url; old.gid = g.id; } // its address isn't needed any more
+        if (!old.theirs || old.color === old.theirs) old.color = color;
+        old.theirs = color;
+      }
     }
     for (const c of this.list.filter((x) => x.gid && !there.some((g) => g.id === x.gid))) this.drop(c);
     this.save(); this.news();
@@ -125,7 +130,7 @@ export class Google {
       this.reach = { from: Math.min(this.reach.from, from - 60 * DAY), to: Math.max(this.reach.to, to + 60 * DAY) };
       for (const c of this.list) if (c.gid) this.tried.delete(c.id); // the next look is at once
     }
-    return this.list.filter((c) => c.on).flatMap((c) => plansBetween(this.feedOf(c), from, to).map((p) => ({ ...p, id: `${c.id}|${p.id}`, color: c.color, calendar: c.name })));
+    return this.list.filter((c) => c.on).flatMap((c) => plansBetween(this.feedOf(c), from, to).map((p) => ({ ...p, id: `${c.id}|${p.id}`, color: p.color || c.color, calendar: c.name })));
   }
 
   edit({ id, name, color, on }) {

@@ -1,6 +1,7 @@
 // What rings when a session ends that was started on this phone. A web app can't ring by itself once the phone is
 // locked, so the service sends a notification at the right moment. An alarm sounds once: when the notification is on
-// its way, the page itself stays silent.
+// its way, the page itself stays silent. The daily reminder to rate the day comes from the service as well, so it needs
+// neither this app nor the computer. Rating is done on the computer: nothing about it is ever here or in the service.
 import { db, save } from './db.js';
 import { fromBase64 } from './ripen/base64.js';
 import { call } from './talk.js';
@@ -12,6 +13,13 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').cat
 export const permission = () => (!can ? 'never' : { granted: 'on', denied: 'no' }[Notification.permission] || 'ask');
 export const on = () => permission() === 'on' && !!db.signedAt;
 
+// OPEN QUESTION: the reminder comes at 9 PM, also on a day that you have rated already, because the service must not
+// know about ratings. Is that all right?
+const daily = () => (db.reminds ? { minute: db.remind, zone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' } : null);
+const wanted = () => JSON.stringify(daily()); let sending = null;
+/** Whether the service still has another time for the reminder, or another time zone after a journey. */
+export const changed = () => on() && ![db.signedFor, sending].includes(wanted());
+
 /** Tell the service where to send notifications. Done again now and then, because iOS drops a sign-up at times. */
 export async function signUp(force = false) {
   if (permission() !== 'on' || !db.code || !db.key) return false;
@@ -19,10 +27,11 @@ export async function signUp(force = false) {
   let sub = await worker.pushManager.getSubscription();
   if (sub && db.signedKey !== db.key) { await sub.unsubscribe(); sub = null; } // the service was set up anew
   sub ||= await worker.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromBase64(db.key) });
-  if (!force && db.signedTo === sub.endpoint && Date.now() - db.signedAt < 864e5) return true;
-  const { endpoint, keys: { p256dh, auth } } = sub.toJSON();
-  await call('phone', { endpoint, p256dh, auth });
-  Object.assign(db, { signedKey: db.key, signedTo: endpoint, signedAt: Date.now() }); save();
+  if (!force && !changed() && db.signedTo === sub.endpoint && Date.now() - db.signedAt < 864e5) return true;
+  const { endpoint, keys: { p256dh, auth } } = sub.toJSON(); const now = wanted();
+  sending = now;
+  try { await call('phone', { endpoint, p256dh, auth, daily: JSON.parse(now) }); } finally { sending = null; }
+  Object.assign(db, { signedKey: db.key, signedTo: endpoint, signedAt: Date.now(), signedFor: now }); save();
   return true;
 }
 /** Must be called straight from a tap. */

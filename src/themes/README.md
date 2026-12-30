@@ -36,6 +36,8 @@ Everything is optional. Whatever you leave out gets Ripen's own colors, tomatoes
 - `names`: a list of `["Name", "Second name"]`, one for each picture and in the
   same order. The finished card then shows them, and so does pointing at a piece
   in the pile.
+- `added`: `[{ "since": "2027-01-31", "after": 12 }]` when you add pictures later. Put them at the end of the list.
+  Sessions from before that day then choose among the first 12 and keep the piece they have.
 - **Plates that are painted as you go:** use `"draw": "plate"` in both `done` and
   `abandoned`, with the same subjects in the same order: in color in `done`,
   and as bare drawings in `abandoned`. A session you gave up is colored from the
@@ -104,6 +106,11 @@ Any CSS color works. The names are:
 
 `tagColors` is a list of eleven colors that replaces the eleven tag colors, in order.
 
+Plans from Google Calendar keep their own hue, but take over how strong and how
+light your `tagColors` are, so they fit any theme by themselves. On a light page
+they are pastels, on a dark page deep colors with white words. `"soft": true`
+gives a dark page pastels too, as in Regular.
+
 ## The skill tree
 
 It takes its look from the colors above, so a theme needs nothing extra for it:
@@ -124,7 +131,8 @@ more), and `onAccent` from `accentDeep` (4.5 to 1).
 ## Line plots
 
 Plots take the theme's colors too: `text` for the axes, `ink` for the grid,
-`average` for the dashed line and the tag colors for the lines. A `theme.css`
+`average` for the dashed line, `text` for the thick one and the tag colors for
+the lines. A `theme.css`
 can restyle them with these variables, for example
 `:root { --plot-font: 'Theme clock', serif; --plot-dash: 1 5; }`:
 
@@ -153,6 +161,9 @@ can restyle them with these variables, for example
   clock. They show the pieces of the two latest finished sessions, and a click
   leafs through the others. Until there are two, the pieces named here fill in.
   Needs `images` for `done`, and `names` for the captions
+- `marks`: `{ "title": "Mushrooms of Interest", "row": "Cultivated" }` lets people mark a kind of piece, in the session
+  panel and on the `plates`, and lists what they marked. `title` stands above that list. `row` is the line from `facts` that
+  it shows beside each name. Needs `names`. Everything else in a theme only changes how Ripen looks
 - `platePictures`: other pictures for those two plates, when the pieces are not what they should show, as in Tea:
   `{ "one": "plant", "images": ["mint.webp", "rice.webp"], "names": [["Mint", "Mentha viridis"], ["Rice", "Oryza sativa"]], "of": [0, 1, -1] }`.
   `of` has one number for each kind of piece: which picture goes with it, or -1 for none. `plates` then names two of these

@@ -98,7 +98,7 @@ export function readEvents(items) {
     const allDay = !!e.start?.date; const zone = allDay ? HERE : UTC;
     const [wall, until] = [e.start, e.end].map((t) => Date.parse(allDay ? `${t?.date}T00:00:00Z` : t?.dateTime));
     if (!Number.isFinite(wall)) continue;
-    plans.push({ id: e.id, title: e.summary?.trim() || '(No title)', place: e.location?.trim() || '', note: plain(e.description), allDay, wall, zone, until: { wall: Math.max(wall + (allDay ? DAY : 0), until || 0), zone } });
+    plans.push({ id: e.id, title: e.summary?.trim() || '(No title)', place: e.location?.trim() || '', note: plain(e.description), color: e.color, allDay, wall, zone, until: { wall: Math.max(wall + (allDay ? DAY : 0), until || 0), zone } });
   }
   return { plans };
 }
@@ -139,7 +139,7 @@ export function plansBetween({ plans }, from, to) {
       const start = plan.zone.at(wall);
       const end = plan.allDay ? plan.zone.at(wall + long) : start + Math.max(0, lasts);
       if (start >= to || Math.max(end, start + 1) <= from || plan.skip?.has(plan.allDay ? wall : start)) continue;
-      out.push({ id: `${plan.id}|${wall}`, title: plan.title, place: plan.place, note: plan.note, allDay: plan.allDay, start, end });
+      out.push({ id: `${plan.id}|${wall}`, title: plan.title, place: plan.place, note: plan.note, color: plan.color, allDay: plan.allDay, start, end });
     }
   }
   return out.sort((x, y) => x.start - y.start || y.end - x.end || x.title.localeCompare(y.title));

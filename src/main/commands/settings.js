@@ -8,7 +8,7 @@ import { morningSwitched } from '../morning.js';
 import { notify } from '../notices.js';
 import { quietNow } from '../session.js';
 import { DEFAULT_SETTINGS } from '../store.js';
-import { matchWallpaper, setHotkey, setLogin, swapMain, updateFloat } from '../windows.js';
+import { barFor, matchWallpaper, setHotkey, setLogin, swapMain, updateFloat, wantsDesk } from '../windows.js';
 
 const KEYS = new Set(Object.keys(DEFAULT_SETTINGS));
 
@@ -24,12 +24,14 @@ export const choices = {
     if ('linkMode' in patch || 'morning' in patch) { letLinksGo(); pages.error = null; }
     if ('morning' in patch) morningSwitched(patch.morning);
     if ('morningMinutes' in patch) settings().morningMinutes = Math.min(MAX_MORNING, Math.max(MIN_MORNING, Math.round(Number(patch.morningMinutes)) || 30));
-    if (settings().desktop !== my.desk) swapMain();
+    if (wantsDesk() !== my.desk) swapMain();
     matchWallpaper();
     if (!told && settings().reminder) notify('Notifications are on', 'This is where Ripen tells you that a session or a break is over.'); // macOS asks for permission now, not at the end of a session
     changed({ data: patch.icloud || patch.calendarSync });
     rotate();
   },
+  /** The page has become light or dark. */
+  barFor,
   /** Choose the tag to focus on. Its own time comes with it. */
   pickTag(id) {
     const tag = liveTags().find((t) => t.id === id);

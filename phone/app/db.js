@@ -8,11 +8,12 @@ const fresh = () => ({
   code: null, // from the Mac, once, and never shown
   used: null, // the code from the Mac's screen that let this phone in. The Home Screen icon still has it in its address
   lost: false, // whether the Mac has locked this phone out
-  rev: 0, syncedAt: 0, key: null, signedKey: null, signedTo: null, signedAt: 0,
+  rev: 0, syncedAt: 0, key: null, signedKey: null, signedTo: null, signedAt: 0, signedFor: null,
   tags: [], tasks: [], habits: [], settings: null, running: null,
   out: {}, // what has not reached the service yet, by kind and id
   saved: null, // the last session that ended by itself here, so that it is sent once
   tagId: null, minutes: null, mode: 'countdown', clock: false,
+  remind: 21 * 60, reminds: true, // when to be reminded of rating the day, in minutes from midnight, and whether at all
 });
 
 const read = () => { try { return { ...fresh(), ...JSON.parse(localStorage.getItem(KEY)) }; } catch { return fresh(); } };
@@ -20,8 +21,8 @@ export const db = read();
 export function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { /* it still works until it is closed */ } }
 /** Forget everything but how the person likes it. `lost` when it was the Mac that ended it. */
 export function reset(lost = false) {
-  const { minutes, mode, clock, used } = db;
-  Object.assign(db, fresh(), { minutes, mode, clock, used, lost });
+  const { minutes, mode, clock, remind, reminds, used } = db;
+  Object.assign(db, fresh(), { minutes, mode, clock, remind, reminds, used, lost });
   save();
 }
 

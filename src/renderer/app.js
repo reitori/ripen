@@ -14,6 +14,8 @@ import { clearSprites } from './pieces.js';
 import { SCENES } from './scenes.js';
 import { drawPlates, watchPlates } from './plates.js';
 import { refreshPanel, savePanel } from './panel.js';
+import { refreshMarked } from './marks.js';
+import { refreshGallery } from './gallery.js';
 import { offerRecap } from './recap.js';
 import { hopTasks, refreshTasks, saveTasks, tasksPopup, tickTasks, wantHop } from './tasks.js';
 import { refreshFiles } from './goal-files.js';
@@ -95,7 +97,7 @@ const plain = () => (seen && view === 'home' && !overlayOpen() && !document.quer
 function drawAll() {
   draw();
   refreshChooser();
-  refreshPanel();
+  refreshPanel(); refreshMarked(); refreshGallery();
   refreshTasks();
   refreshGoogle(); refreshPhone();
   refreshFiles();
@@ -109,6 +111,14 @@ async function changeTheme() {
   change.ready.catch(() => { /* it was skipped, and the new theme is there all the same */ });
   await change.updateCallbackDone;
 }
+/** Windows draws the buttons of the window over the page, dark on a light one. */
+let barMode;
+function fitBar() {
+  const { mode } = document.documentElement.dataset;
+  if (!app.s.bar || mode === barMode) return;
+  barMode = mode; cmd('barFor', mode === 'light');
+  document.body.classList.add('pc'); document.body.style.setProperty('--bar-height', `${app.s.bar}px`);
+}
 let queue = Promise.resolve();
 function update(s) {
   queue = queue.then(async () => {
@@ -118,6 +128,7 @@ function update(s) {
     document.body.classList.toggle('desk', !!s.desk);
     for (const [side, px] of Object.entries(s.desk || {})) document.body.style.setProperty(`--e-${side}`, `${px}px`);
     if (themeChanged()) await changeTheme(); else drawAll();
+    fitBar();
     tintNow();
     sound();
     askLink(); askStill();

@@ -1,14 +1,15 @@
-// The one screen of the phone app: the session at the top, today's tasks and habits below.
+// The one screen of the phone app: the session at the top, today's habits and tasks below, as in the Mac's task list.
 import { db, reset, save } from './db.js';
 import { confirm, filler, h, icon, sheet, toast, toggle } from './ui.js';
-import { act, breakKind, elapsed, limit, onClock, phase, state, tick, tooShort } from './clock.js';
+import { act, breakKind, elapsed, limit, onClock, phase, state, tick, tooShort, working } from './clock.js';
+import { begin, big, minutes, rowEnd, start, swatch, timeSheet, typePill } from './begin.js';
 import { hangUp, line, listen, onNews, put, sync } from './talk.js';
 import * as bell from './bell.js';
 import { connect } from './connect.js';
 import { drawHabits, habits } from './habits.js';
 import { later } from './ripen/phone-link.js';
 import { tomato } from './ripen/tomato.js';
-import { PIECES, RIPE, shade } from './ripen/look.js';
+import { PIECES, RIPE } from './ripen/look.js';
 
 const app = document.getElementById('app');
 const timer = h('section', { id: 'timer', 'aria-label': 'Session' });
@@ -17,11 +18,7 @@ const add = h('input', { id: 'add', type: 'text', placeholder: 'Add a task', 'ar
 const hint = h('div', { id: 'hint' });
 
 // ---- Session types ----
-const types = () => db.tags.filter((t) => !t.deleted && !t.archived).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 const typeOf = (id) => db.tags.find((t) => t.id === id);
-const swatch = (t) => h('i', { class: 'swatch', style: { background: t ? shade(t.color) : 'var(--dim)' } });
-const chosen = () => { const all = types(); return all.find((t) => t.id === (db.tagId ?? db.settings?.lastTagId)) || all[0]; };
-const minutes = () => db.minutes ?? db.settings?.lastMinutes ?? 25;
 
 // ---- The clock ----
 const two = (n) => String(n).padStart(2, '0');
@@ -43,21 +40,9 @@ function picture(kind, size) {
   return cv;
 }
 
-const big = (text, run, extra = '') => h('button', { class: `big ${extra}`, onclick: run }, text);
 const round = (name, label, run) => h('button', { class: 'round', 'aria-label': label, onclick: run }, icon(name));
 const face = () => h('time', { id: 'clock', role: 'timer' });
 
-/** Ring once, and only for a session that this phone started. */
-function begin(what, ...args) {
-  bell.warmUp();
-  act(what, ...args);
-  const s = state();
-  if (db.clock && s.mode === 'countdown') bell.startClock((s.phase === 'break' ? s.breakSec : s.plannedSec) / 60);
-}
-function start() {
-  const type = chosen();
-  begin('start', { tagId: type?.id ?? null, minutes: minutes(), mode: db.mode });
-}
 function stop() {
   const s = state();
   if (s.mode === 'stopwatch' || s.extending) {
@@ -77,24 +62,19 @@ function stepper() {
   };
   return [h('button', { class: 'round', 'aria-label': 'Five minutes less', ...hold(-5) }, icon('minus')), h('button', { class: 'round', 'aria-label': 'Five minutes more', ...hold(5) }, icon('plus'))];
 }
-const PRESETS = [15, 25, 30, 45, 60, 90, 120, 180];
-const timeSheet = () => sheet('How Long?', (close) => h('div', { class: 'grid' },
-  PRESETS.map((m) => h('button', { class: `tile${m === minutes() ? ' on' : ''}`, onclick: () => { db.minutes = m; db.mode = 'countdown'; save(); close(); drawTimer(); } }, `${m} min`))));
-const typeSheet = () => sheet('Session Type', (close) => h('div', { class: 'choices' },
-  types().map((t) => h('button', { class: t === chosen() ? 'on' : '', onclick: () => { db.tagId = t.id; save(); close(); drawTimer(); } }, swatch(t), h('span', {}, t.name), t === chosen() && icon('check')))));
 
 function drawTimer() {
   const s = state(); const now = phase(); const type = typeOf(s.tagId);
-  const task = s.taskId && db.tasks.find((t) => t.id === s.taskId)?.text;
+  const on = s.taskId && [...db.tasks, ...db.habits].find((r) => r.id === s.taskId); const task = on && (on.text ?? on.name);
   const views = {
     idle() {
-      const [less, more] = stepper(); const t = chosen(); const watch = db.mode === 'stopwatch';
+      const [less, more] = stepper(); const watch = db.mode === 'stopwatch';
       const modes = [['countdown', 'Timer'], ['stopwatch', 'Stopwatch']].map(([id, name]) => h('button', { class: id === db.mode ? 'on' : '', 'aria-pressed': String(id === db.mode), onclick: () => { db.mode = id; save(); drawTimer(); } }, name));
       return [
-        h('button', { class: 'pill', onclick: typeSheet, 'aria-label': `Session type: ${t?.name || 'none'}` }, swatch(t), t?.name || 'Focus', icon('down', 16)),
-        h('div', { class: 'dial' }, !watch && less, h('button', { class: 'plain', 'aria-label': 'Choose your time', disabled: watch, onclick: timeSheet }, face()), !watch && more),
+        typePill(),
+        h('div', { class: 'dial' }, !watch && less, h('button', { class: 'plain', 'aria-label': 'Choose your time', disabled: watch, onclick: () => timeSheet() }, face()), !watch && more),
         h('div', { class: 'modes', role: 'group', 'aria-label': 'Timer or stopwatch' }, modes),
-        big('Start Focus', start),
+        big('Start Focus', () => start()),
       ];
     },
     focus() {
@@ -109,7 +89,7 @@ function drawTimer() {
     done() {
       return [
         picture('done', 104), h('h1', {}, RIPE),
-        h('p', { id: 'sub' }, `${Math.round(elapsed() / 60)} minutes of ${type?.name || 'focus'}`),
+        h('p', { id: 'sub' }, `${Math.round(elapsed() / 60)} minutes of ${type?.name || 'focus'}`), task && h('p', { class: 'task-name' }, task),
         big(breakKind() === 'long' ? 'Start Long Break' : 'Start Break', () => begin('startBreak')),
         h('div', { class: 'row' }, big('Keep Going', () => act('extend'), 'quiet'), big('Skip Break', () => act('skipBreak'), 'quiet')),
       ];
@@ -163,7 +143,7 @@ let editing = null;
 function row(t) {
   const li = h('li', { class: t.done ? 'done' : '' },
     h('button', { class: 'tick', role: 'checkbox', 'aria-checked': String(!!t.done), 'aria-label': t.text, onclick: () => change(t, { done: t.done ? null : Date.now() }) }, icon('check', 16)));
-  if (editing !== t.id) { li.append(h('button', { class: 'words', 'aria-label': `Change: ${t.text}`, onclick: () => { editing = t.id; drawTasks(); } }, t.text)); return li; }
+  if (editing !== t.id) { li.append(h('button', { class: 'words', 'aria-label': `Change: ${t.text}`, onclick: () => { editing = t.id; drawTasks(); } }, t.text)); if (!t.done || working(t.id)) li.append(rowEnd(t.id, t.text)); return li; }
   let gone = false;
   const end = () => { if (gone) return; gone = true; editing = null; const text = field.value.trim(); if (text && text !== t.text) change(t, { text }); else if (!text) remove(t); else drawTasks(); };
   const field = h('input', { type: 'text', value: t.text, 'aria-label': 'Task', enterkeyhint: 'done', autocomplete: 'off', maxlength: 500, onblur: end, onkeydown: (e) => { if (e.key === 'Enter' && !e.isComposing) field.blur(); if (e.key === 'Escape') { field.value = t.text; field.blur(); } } });
@@ -172,7 +152,7 @@ function row(t) {
 }
 const fillTasks = filler(list);
 function drawTasks() {
-  fillTasks([...waiting(), ...finished()], (t) => (editing === t.id ? 'editing' : t.updatedAt), row); // the words stay while somebody writes in them
+  fillTasks([...waiting(), ...finished()], (t) => (editing === t.id ? 'editing' : `${t.updatedAt}|${working(t.id)}`), row); // the words stay while somebody writes in them
   const field = editing && list.querySelector('input'); if (field && document.activeElement !== field) { field.focus(); field.setSelectionRange(field.value.length, field.value.length); }
 }
 let night;
@@ -184,7 +164,7 @@ function drawDay() {
 
 // ---- What needs a word ----
 function drawHint() {
-  const about = phase() === 'idle' && db.key && bell.permission() === 'ask' ? { text: 'Hear when a session is over, also with the phone locked.', button: 'Turn On', run: turnOn } : null;
+  const about = phase() === 'idle' && db.key && bell.permission() === 'ask' ? { text: 'Hear when a session is over, also with the phone locked, and be reminded to rate your day.', button: 'Turn On', run: turnOn } : null;
   hint.replaceChildren(...(about ? [h('p', {}, about.text), h('button', { onclick: about.run }, about.button)] : []));
   hint.hidden = !about;
 }
@@ -195,6 +175,14 @@ async function turnOn() {
 
 // ---- Settings ----
 let again = null;
+let soon;
+/** The person may still be turning the wheel, so the service hears of it a moment later. */
+const remindMe = () => { save(); clearTimeout(soon); soon = setTimeout(() => bell.signUp().catch(() => toast('No connection. This is sent later.')), 600); };
+function reminder() {
+  const shown = () => [Math.floor(db.remind / 60), db.remind % 60].map((n) => String(n).padStart(2, '0')).join(':');
+  const field = h('input', { class: 'time', type: 'time', value: shown(), 'aria-label': 'Time of the reminder', oninput: () => { const [hour, minute] = field.value.split(':').map(Number); if (minute >= 0) { db.remind = hour * 60 + minute; remindMe(); } }, onblur: () => { field.value ||= shown(); } }); // the iPhone's wheel can also clear it
+  return [db.reminds && field, toggle(db.reminds, 'Remind me to rate the day', (yes) => { db.reminds = yes; remindMe(); again(); })];
+}
 const since = () => (line === 'off' ? 'No connection. Changes are sent later.' : db.syncedAt ? `Up to date since ${timeOf(db.syncedAt)}` : 'Not synced yet');
 function settings() {
   const item = (title, text, ...right) => h('div', { class: 'item' }, h('div', {}, h('strong', {}, title), h('small', {}, text)), right);
@@ -203,6 +191,7 @@ function settings() {
     return [
       item('Notifications', { on: 'When a session or a break is over that you started here. For Do Not Disturb, allow Ripen in Settings > Focus.', ask: 'Off', no: 'Turned off. Open the iPhone’s Settings > Notifications > Ripen.', never: 'Add Ripen to the Home Screen first' }[p],
         p === 'ask' && h('button', { class: 'small', onclick: turnOn }, 'Turn On'), p === 'on' && h('button', { class: 'small', onclick: () => bell.signUp(true).then(bell.test).then(() => toast('A test is on its way'), () => toast('That did not work. Try again in a moment.')) }, 'Test')),
+      item('Rate the Day', p === 'on' ? 'A reminder every day' : 'A reminder every day, once notifications are on', p === 'on' && reminder()),
       item('Ring in Silent Mode', 'With a timer of the iPhone’s Clock', toggle(db.clock, 'Ring in Silent Mode', (on) => { if (on) { clockSheet(); return; } db.clock = false; save(); again(); })),
       item('Your Mac', since(), h('button', { class: 'small', onclick: () => { sync().then(() => again()); } }, 'Sync')),
       h('button', { class: 'big quiet', onclick: () => confirm('Disconnect this phone?', 'Your tasks, habits and sessions stay on the Mac.', 'Disconnect', async () => { await bell.signOff().catch(() => {}); hangUp(); reset(); location.reload(); }, 'Cancel') }, 'Disconnect'),
@@ -223,12 +212,12 @@ function draw() {
   app.replaceChildren(
     h('header', { id: 'top' }, h('button', { class: 'round', 'aria-label': 'Settings', onclick: settings }, icon('gear'))),
     timer, hint,
-    h('section', { id: 'tasks', class: 'card', 'aria-label': 'Today' }, h('h2', {}, 'Today'), h('div', { class: 'adding' }, icon('plus'), add), list), habits);
+    h('div', { class: 'card' }, habits, h('section', { id: 'tasks', class: 'part', 'aria-label': 'Tasks' }, h('header', {}, h('h2', {}, 'Tasks')), h('div', { class: 'adding' }, icon('plus'), add), list)));
   drawTimer(); drawDay(); listen(); sync();
 }
 
 onClock((event) => {
-  drawTimer();
+  drawTimer(); drawTasks(); drawHabits(); // a row says when the clock runs for it
   // Not for a session that ended while nobody was looking, and only where it was started.
   const s = state(); const ended = event === 'completed' ? s.completedAt : Date.now();
   if ((event === 'completed' || event === 'breakEnded') && db.running?.device === 'phone' && Date.now() - ended < 3000) bell.ring();
@@ -244,7 +233,7 @@ onNews(({ any, line: to, synced, phones }) => {
   if (!db.code) return;
   if (to === 'code') { lockedOut(); return; }
   if (any) { drawTimer(); drawDay(); }
-  if (synced && (!signed || phones === 0)) { signed = true; drawHint(); bell.signUp(phones === 0).catch(() => {}); }
+  if (synced && (!signed || phones === 0 || bell.changed())) { signed = true; drawHint(); bell.signUp(phones === 0).catch(() => {}); }
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { hangUp(); return; }

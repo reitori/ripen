@@ -66,9 +66,12 @@ export const later = (old, now = Date.now()) => Math.max(now, (old?.updatedAt ||
  * `runs` is the record of the running session, the engine's state with `device`, `id` and `updatedAt`. With `bell: 'clock'`
  * a timer of the iPhone's own Clock rings instead. That one knows nothing of a pause, so after a pause the service rings after all.
  */
-export function ringOf(runs, cycle = 4) {
-  if (runs.device !== 'phone' || runs.pausedAt || runs.extending || (runs.bell === 'clock' && !runs.pausedMs)) return null;
+export function ringOf(runs, cycle = 4, askEvery = 0) {
+  if (runs.device !== 'phone' || runs.pausedAt) return null;
   const at = (sec) => runs.startedAt + runs.pausedMs + sec * 1000;
+  // A session on a task or a habit without an end asks now and then whether somebody is there, as in main/engine.js.
+  if (askEvery && runs.phase === 'focus' && runs.taskId && (runs.mode === 'stopwatch' || runs.extending)) return { at: at((runs.asked + 1) * askEvery), say: 'still' };
+  if (runs.extending || (runs.bell === 'clock' && !runs.pausedMs)) return null;
   if (runs.phase === 'break') return { at: at(runs.breakSec), say: 'break' };
   if (runs.phase !== 'focus' || runs.mode !== 'countdown') return null;
   return { at: at(runs.plannedSec), say: (runs.cyclePos + 1) % cycle === 0 ? 'long' : 'short' };

@@ -1,5 +1,6 @@
 // Applies a theme to a window: colours, fonts, background, pieces and words.
 import { TAG_COLORS } from '../shared/colors.js';
+import { fitting } from '../shared/fit-color.js';
 import { ENDINGS, QUOTES } from './quotes.js';
 
 export const theme = { t: null };
@@ -7,6 +8,7 @@ const sheetCSS = new CSSStyleSheet();
 document.adoptedStyleSheets = [sheetCSS];
 const kebab = (s) => s.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 let applied = [];
+let fit = null; let fits = new Map();
 let faces = [];
 
 /** A theme with a `light` section follows macOS, or the choice in Settings. */
@@ -25,6 +27,7 @@ export async function applyTheme(t, appearance = 'dark') {
   applied.forEach((k) => root.style.removeProperty(k));
   applied = [];
   const set = (k, v) => { root.style.setProperty(k, v); applied.push(k); };
+  fits = new Map(); fit = fitting({ tagColors: t.tagColors, light, soft: t.soft, bg: colors.bg, text: colors.text });
   root.dataset.mode = light ? 'light' : 'dark';
   root.dataset.theme = t.id;
   set('color-scheme', light ? 'light' : 'dark');
@@ -90,3 +93,8 @@ export const word = (key, normal) => theme.t.words[key] ?? normal;
 export const quotes = () => (theme.t.quotes.length ? theme.t.quotes : QUOTES);
 export const endings = () => (theme.t.endings.length ? theme.t.endings : ENDINGS);
 export const tagColor = (hex) => theme.t?.tagColors[TAG_COLORS.findIndex((c) => c.toLowerCase() === String(hex).toLowerCase())] || hex;
+/** A color that isn't from Ripen, such as Google's, in the way of this theme: { c, fill, edge, ink }, see shared/fit-color.js. */
+export function fitted(hex) {
+  if (!fits.has(hex)) fits.set(hex, fit(hex));
+  return fits.get(hex);
+}

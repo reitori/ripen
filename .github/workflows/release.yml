@@ -1,0 +1,50 @@
+# Builds the two Mac zips and the installer for Windows, and puts them on the releases page.
+# It starts when a version tag such as v1.14.7 is pushed. What the page says is in release-notes.md.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Get what signs the Mac apps and what makes the installer
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq nsis
+          curl -fsSL --retry 3 -o rcodesign.tgz "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz"
+          echo "dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002  rcodesign.tgz" | sha256sum -c
+          mkdir "$RUNNER_TEMP/bin"
+          tar xzf rcodesign.tgz -C "$RUNNER_TEMP/bin" --strip-components=1
+          rm rcodesign.tgz
+
+      - run: npm ci
+      - run: npm test
+
+      - name: Build
+        env:
+          RCODESIGN: ${{ runner.temp }}/bin/rcodesign
+        run: |
+          npm run package
+          npm run package-windows
+          mkdir release
+          mv "dist/Ripen for Apple silicon Macs.zip" release/Ripen-Apple-silicon.zip
+          mv "dist/Ripen for Intel Macs.zip" release/Ripen-Intel.zip
+          mv "dist-win/Ripen Setup.exe" release/Ripen-Windows-Setup.exe
+          ls -l release
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" release/* --verify-tag --latest --title "Ripen ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md

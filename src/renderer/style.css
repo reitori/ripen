@@ -64,6 +64,10 @@ button:disabled { opacity: .4; }
 .desk .tag-pills { top: var(--e-top); bottom: var(--e-bottom); }
 .desk .tag-tools { top: calc(var(--e-top) + 40px); }
 .desk #toasts { top: calc(var(--e-top) + 48px); }
+/* On Windows, the buttons of the window lie on the right end of this strip. */
+.pc #titlebar { height: var(--bar-height); }
+.pc .set-bar { height: 84px; padding-top: 35px; }
+.pc .set { padding-top: 74px; }
 
 [data-mode=light] .toggle i { box-shadow: 0 1px 3px rgba(0,0,0,.25); }
 .glass { background: var(--glass); backdrop-filter: blur(22px) saturate(1.3); box-shadow: inset 0 0 0 1px rgba(var(--ink),.12), 0 14px 40px rgba(0,0,0,.35); }
@@ -106,6 +110,15 @@ button:disabled { opacity: .4; }
 .plate img { left: 9.5cqw; top: 13cqw; width: 81cqw; height: 81cqw; object-fit: contain; }
 .plate-second { top: 102cqw; font-size: max(10.5px, 6.9cqw); line-height: 1.2; white-space: nowrap; }
 .plate-name { top: 113cqw; font-size: max(8px, 4.3cqw); line-height: 1.3; white-space: nowrap; }
+/* The bookmark in the corner of each plate, and the line below the left one (see marks.js). */
+.plate-mark, .plate-marks { --w: clamp(150px, 19.5vw, 270px); --top: calc(.19 * (100% - 1.27 * var(--w))); position: absolute; pointer-events: auto; color: rgb(var(--ink)); }
+.plate-mark { top: calc(var(--top) + 5px); width: 26px; height: 28px; display: grid; place-items: center; opacity: .5; transition: opacity .2s; }
+.plate-mark.left { left: calc(.07 * (100% - var(--w)) + 6px); }
+.plate-mark.right { right: calc(.07 * (100% - var(--w)) + var(--w) - 32px); }
+.plate-mark:is(.over, .on, :hover, :focus-visible) { opacity: 1; }
+.plate-marks { top: calc(var(--top) + 1.27 * var(--w) + 5px); left: calc(.07 * (100% - var(--w))); width: var(--w); text-align: center; font-size: 13px; font-weight: 400; opacity: .75; }
+.plate-marks:is(.over, :hover, :focus-visible) { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
+.on > .icon-bookmark, .on > .icon-bookmark path { fill: var(--accent-deep); color: var(--accent-deep); }
 #home-ui { position: absolute; inset: 0; pointer-events: none; }
 #home-ui button, #home-ui textarea, #home-ui .pill { pointer-events: auto; }
 .clock-area { position: absolute; left: 0; right: 0; top: 34.1%; transform: translateY(-50%); display: grid; justify-items: center; height: 120px; align-content: center; }
@@ -222,6 +235,51 @@ input[type=range]::-webkit-slider-thumb { appearance: none; width: 20px; height:
 .facts small { color: var(--mid); font-size: 11px; line-height: 1.4; }
 .facts blockquote { font-size: 18px; line-height: 1.45; white-space: pre-line; text-wrap: pretty; }
 .facts cite { font-style: normal; color: var(--mid); font-size: 12px; }
+/* A kind that is of interest: the bookmark in the panel, and the list of all of them. */
+.mark-row { display: flex; align-items: center; justify-content: center; margin-top: 9px; }
+.mark { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px 0 9px; border-radius: 14px; font-size: 12px; font-weight: 700; color: var(--mid); box-shadow: inset 0 0 0 1px rgba(var(--ink),.2); }
+.mark:hover, .mark.on { color: var(--text); background: rgba(var(--ink),.06); }
+.marked { list-style: none; margin: 0 -9px; padding: 0; }
+.marked li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 8px; border-top: 1px solid rgba(var(--ink),.12); }
+.marked li:first-child { border-top: 0; }
+.marked .kind { display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: center; gap: 13px; text-align: left; padding: 8px 9px; border-radius: 14px; font-weight: 550; }
+.marked .kind:hover { background: rgba(var(--ink),.05); }
+.marked img { width: 74px; height: 74px; object-fit: contain; }
+.marked span { display: grid; gap: 1px; }
+.marked i { color: var(--mid); }
+.marked small { font-size: 12.5px; line-height: 1.4; margin-top: 3px; color: var(--soft); }
+.marked em { font-style: normal; color: var(--mid); margin-right: 7px; }
+.marked .mark { width: 30px; height: 30px; padding: 0; justify-content: center; box-shadow: none; margin-right: 9px; }
+.marked .facts { grid-column: 1 / -1; border: 0; padding: 4px 14px 17px 96px; }
+.marked .facts dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; font-size: 12.5px; }
+.marked .facts dt { color: var(--mid); }
+.marked + .always { display: block; margin-top: 12px; color: var(--mid); font-size: 11px; line-height: 1.4; }
+
+/* The gallery: every kind of piece in the theme, and one of them up close. */
+.gallery .sheet-body { min-height: min(300px, calc(100vh - 150px)); max-height: min(560px, calc(100vh - 150px)); scrollbar-width: none; }
+.gallery-page.tall { min-height: min(534px, calc(100vh - 176px)); }
+.gallery .segmented { margin-bottom: 14px; }
+.kepts { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px 6px; margin: 0 -8px; }
+.kept { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 8px 5px 10px; border-radius: 16px; text-align: center; }
+button.kept:hover { background: rgba(var(--ink),.06); }
+.kept b { font-size: 12.5px; font-weight: 750; line-height: 1.2; text-wrap: balance; overflow-wrap: anywhere; }
+.kept small { color: var(--mid); font-size: 11.5px; font-weight: 600; }
+.kept .rare { position: absolute; top: 6px; right: 6px; padding: 1px 8px 2px; font-size: 10px; }
+.missing .pic { filter: grayscale(1); opacity: .38; }
+.missing b, .secret b { color: var(--mid); }
+.secret .pic { display: grid; place-items: center; color: var(--mid); opacity: .5; }
+.gallery .back { display: inline-flex; align-items: center; gap: 5px; margin: -3px 0 4px -12px; }
+.closer { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 26px; align-items: start; }
+.closer .who { display: grid; justify-items: center; gap: 2px; text-align: center; }
+.closer h2 { font-size: 20px; line-height: 1.2; text-wrap: balance; }
+.closer .who p { color: var(--mid); }
+.closer .who .rare { margin-top: 9px; }
+.closer .says { display: grid; gap: 16px; padding-top: 14px; }
+.closer dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; font-size: 12.5px; }
+.closer dt { color: var(--mid); }
+.closer dd { overflow-wrap: anywhere; user-select: text; }
+.every { border-top: 1px solid rgba(var(--ink),.12); margin-top: 20px; padding-top: 15px; }
+.every h3 { font-size: 13px; font-weight: 800; margin-bottom: 12px; }
 .badge { justify-self: start; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 750; background: color-mix(in srgb, var(--tone) 17%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 55%, transparent); --tone: rgb(var(--ink)); }
 .badge.good { --tone: var(--calm); }
 .badge.care { --tone: var(--average); }
@@ -315,18 +373,19 @@ input[type=range]::-webkit-slider-thumb { appearance: none; width: 20px; height:
 .cal[data-over][data-view=two] { --peek: 34%; }
 .cal[data-over][data-view=day] { --peek: 30%; }
 .cal[data-over]:not([data-view=week])[data-main=focus] .both .lay.plans .solo, .cal[data-over]:not([data-view=week])[data-main=plans] .both .lay.focus .solo { padding-left: calc(100% - var(--peek) + 12px); }
-.plan { --tint: color-mix(in srgb, var(--c) 30%, transparent); background: linear-gradient(var(--tint), var(--tint)), var(--bg); color: var(--text); box-shadow: inset 3px 0 0 var(--c), inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent); }
+/* Their colors come from Google and are fitted to the theme, see shared/fit-color.js. */
+.plan { background: var(--fill); color: var(--ink-on); box-shadow: inset 3px 0 0 var(--edge), inset 0 0 0 1px color-mix(in srgb, var(--edge) 45%, transparent); }
 .block.plan { padding-left: 10px; }
 .block.plan b { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines); hyphens: auto; text-overflow: clip; }
 .block.plan:not(.solo) { padding-right: 3px; }
-.block.plan span { color: color-mix(in srgb, var(--text) 72%, transparent); font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.block.plan span { color: color-mix(in srgb, var(--ink-on) 82%, transparent); font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .block.plan.tight b { white-space: nowrap; display: block; text-overflow: ellipsis; max-width: 100%; }
 .block.plan.tight span { flex: 0 1 auto; min-width: 0; }
 .whole-days { grid-column: 1 / -1; display: grid; gap: 3px 7px; margin: -4px 0 0; transition: opacity .28s; }
 .cal[data-main=focus] .whole-days { display: none; }
 .cal[data-over][data-main=focus] .whole-days { display: grid; opacity: var(--behind); }
 .days .whole-days button { height: 20px; border-radius: 6px; padding: 0 7px 0 9px; display: block; min-width: 0; text-align: left; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.days .whole-days .plan, .days .whole-days .plan:hover { background: linear-gradient(var(--tint), var(--tint)), var(--bg); color: var(--text); }
+.days .whole-days .plan, .days .whole-days .plan:hover { background: var(--fill); color: var(--ink-on); }
 .days .whole-days .plan:hover { filter: brightness(1.09); }
 .days .whole-days .more { background: none; color: var(--mid); }
 .layer-bar { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 3; display: grid; justify-items: center; gap: 7px; }
@@ -539,6 +598,14 @@ div.qr { display: grid; place-items: center; background: none; box-shadow: inset
 .words .now { fill: var(--text); }
 .words .mean { fill: var(--average); }
 .average { stroke: var(--average); stroke-width: 1.4; stroke-dasharray: 5.5 3; }
+/* The line that sums up the others lies over them, with an edge that keeps it apart. */
+.main path { fill: none; stroke: var(--text); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.main .dots { stroke-width: 8; }
+.dense .main .dots { stroke-width: 6.4; }
+.main .edge { stroke: var(--sheet); stroke-width: 6.2; }
+.main .edge.dots { stroke-width: 11; }
+.dense .main .edge.dots { stroke-width: 9; }
+.main .gap { opacity: .5; }
 /* Tag colors are made to lie under text. As thin lines they need more light in a dark theme, and more color in a light one. */
 .tone { --line: oklch(from var(--c) max(l + .07, .68) calc(c * 1.15) h); }
 [data-mode=light] .tone { --line: oklch(from var(--c) clamp(.44, l + .05, .64) calc(c * 1.4) h); }
@@ -548,8 +615,8 @@ div.qr { display: grid; place-items: center; background: none; box-shadow: inset
 .dense .tone .line { stroke-width: calc(var(--plot-line) * .8); }
 .dense .tone .dot-of { stroke-width: 1; }
 .tone .under { fill: var(--line); opacity: 0; }
-.series { transition: opacity .15s; }
-.series.faint { opacity: .13; }
+.series, .main { transition: opacity .15s; }
+.series.faint, .main.faint { opacity: .13; }
 .series.lit .under { opacity: .1; }
 .series.lit .gap { opacity: .7; }
 .plot .series .near { stroke: var(--line); stroke-width: 3px; }
@@ -562,6 +629,8 @@ div.qr { display: grid; place-items: center; background: none; box-shadow: inset
 .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 1px 3px; padding: 3px 5px; border: 1px solid rgba(var(--ink),.2); border-radius: 6px; font: 650 11px var(--plot-font); color: var(--soft); }
 .legend > * { display: flex; align-items: center; gap: 5px; padding: 3px 6px; border-radius: 4px; white-space: nowrap; }
 .legend button:hover { background: rgba(var(--ink),.07); color: var(--text); }
+.legend .off { opacity: .36; }
+.legend .off:hover { opacity: .7; }
 .legend .on, .legend button.on:hover { background: rgba(var(--ink),.13); color: var(--text); }
 .report .tag-line.on { box-shadow: inset 0 0 0 1.5px rgba(var(--ink),.3); }
 .report .tag-line strong { width: 32px; text-align: right; font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -863,6 +932,17 @@ html:has(body.float) { background: none; }
 .task:is(:hover, :has(:focus-visible)) .away { opacity: 1; }
 .task.done textarea { color: var(--mid); text-decoration: line-through; }
 .task.done .tick-off i { background: var(--accent-deep); color: var(--on-accent); box-shadow: none; }
+/* Today has two sections, the habits and the tasks, each with a line under its heading. */
+.task-list .part { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 7px 5px 9px; padding: 0 0 6px; border-bottom: 1.5px solid rgba(var(--ink),.17); color: var(--text); font-size: 13px; font-weight: 750; }
+.task-list .part:first-child { margin-top: 4px; }
+.part small { color: var(--mid); font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* A habit in it: a circle in its color, and one button from the circle to the end of its name. */
+.task.daily .tick-off { flex: 1; min-width: 0; width: auto; height: auto; min-height: 30px; display: flex; align-items: flex-start; gap: 11.5px; padding: 6px 4px 5px 3.5px; text-align: left; }
+.task.daily .tick-off i { flex: none; margin-top: 1px; box-shadow: inset 0 0 0 1.5px var(--c); }
+.task.daily .tick-off:hover i { box-shadow: inset 0 0 0 2px var(--c); }
+.task.daily .tick-off span { min-width: 0; overflow-wrap: anywhere; font-weight: 550; line-height: 1.4; }
+.task.daily.done .tick-off i { background: var(--c); color: var(--block-text); box-shadow: none; }
+.task.daily.done .tick-off span { color: var(--mid); }
 .task .more { color: var(--mid); opacity: .55; }
 .task:is(:hover, :has(:focus-visible)) .more { opacity: 1; }
 .task .more:hover { color: var(--text); background: rgba(var(--ink),.1); }

@@ -6,6 +6,7 @@ import { app, tagOf } from './state.js';
 import { fmtTime } from '../shared/stats.js';
 import { readRule } from '../shared/links.js';
 import { TOPICS } from '../shared/link-topics.js';
+import { computer, here } from './words.js';
 
 // ---- The card ---------------------------------------------------------------
 let card = null; let shown = null;
@@ -81,12 +82,12 @@ export function linkSheet() {
         h('div', { class: 'group topics' }, TOPICS.map((t) => h('div', { class: 'row' }, h('span', { class: 'grow' }, h('b', {}, t.name), h('small', {}, t.about)), toggle(st.linkTopics.includes(t.id), t.name, (on) => pick(t.id, on))))),
         rules('Also Ask About', 'A word counts when it is in the title of a page or in what you search for.', 'linkBlock', me, drafts),
         rules('Always Leave Open', 'These win over everything above, and over the morning block. For a YouTube channel, add its link, such as youtube.com/@3blue1brown.', 'linkAllow', me, drafts),
-        h('div', { class: 'field' }, h('span', {}, 'Try It'), h('p', { class: 'empty' }, 'Open any page in your browser, then press this. The first time, macOS asks if Ripen may use the browser. It works in Dia, Safari, Chrome, Brave, Edge, Vivaldi and Opera. Firefox and Zen can’t be asked.'),
+        h('div', { class: 'field' }, h('span', {}, 'Try It'), h('p', { class: 'empty' }, here('Open any page in your browser, then press this. The first time, macOS asks if Ripen may use the browser. It works in Dia, Safari, Chrome, Brave, Edge, Vivaldi and Opera. Firefox and Zen can’t be asked.', 'Open any page in your browser, then press this. It works in Chrome, Edge, Brave, Opera and Firefox. Vivaldi can’t be asked.')),
           Array.isArray(tried) && (tried.length ? h('div', { class: 'group' }, tried.map((r) => h('div', { class: 'row' }, h('span', { class: 'grow' }, h('b', {}, r.title || r.browser), h('small', { class: r.error ? 'bad' : '' }, verdict(r))))))
             : h('p', { class: 'empty' }, 'None of these browsers is open.')),
           h('div', {}, h('button', { class: 'btn', disabled: tried === 'busy', onclick: async () => { tried = 'busy'; me.redraw(); try { tried = await cmd('tryLinks'); } catch { tried = null; } me.redraw(); } }, tried === 'busy' ? 'Looking…' : 'Check the Open Page'))),
       ],
-      h('p', { class: 'empty' }, 'Ripen looks at the link and the title of the open tab, and for a YouTube video also at its category and channel, if the browser shows them. It does so only during a session or the morning block. Nothing is saved or sent. Only what you always allow is kept, on your Mac.'),
+      h('p', { class: 'empty' }, `Ripen looks at the link and the title of the open tab${here(', and for a YouTube video also at its category and channel, if the browser shows them', '')}. It does so only during a session or the morning block. Nothing is saved or sent. Only what you always allow is kept, on your ${computer()}.`),
     ];
   }, { width: 480 });
 }

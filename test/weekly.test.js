@@ -85,6 +85,11 @@ test('the hourly question: a pause is an answer, paused time does not count, and
   c.go(48); assert.equal(c.events[2], 'ask'); c.go(1); c.engine.finish(); assert.equal(c.sessions[0].focusSec, 121 * 60);
 });
 
+test('the hourly question: not in a countdown, which ends by itself, but after Keep Going', () => {
+  const c = clockwork(); c.engine.start({ mode: 'countdown', minutes: 150, taskId: 't' }); c.go = (m) => { for (let i = 0; i < m * 12; i += 1) { c.now += 5000; c.engine.tick(); } }; c.go(150);
+  assert.deepEqual(c.events, ['started', 'completed']); assert.equal(c.sessions[0].focusSec, 9000); c.engine.extend(); c.go(29); assert.equal(c.events.length, 2); c.go(1); assert.equal(c.events[2], 'ask');
+});
+
 test('the hourly question: a Mac that slept through it finds the session stopped, and a restart keeps the question open', () => {
   const c = onTask(50); c.now += 3 * 60 * MIN; c.engine.tick(); assert.deepEqual(c.events, ['started', 'unanswered']); assert.equal(c.sessions[0].focusSec, 3600); assert.equal(c.sessions[0].end, c.start + 60 * MIN);
   const a = onTask(61); const b = clockwork(JSON.parse(JSON.stringify(a.engine.s))); b.now = a.now + MIN; b.engine.tick(); assert.ok(b.engine.s.askedAt); b.now += 4 * MIN; b.engine.tick(); assert.deepEqual(b.events, ['unanswered']);

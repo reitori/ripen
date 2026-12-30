@@ -1,13 +1,13 @@
 // The Ratings tab of the summary: how weeks, months and years compare. One line
 // for each type of session, the averages, and what good days have in common.
-import { h, icon } from './ui.js';
+import { cmd, h, icon } from './ui.js';
 import { hidePlotTip, mark, plot, spark } from './plot.js';
 import { app, tagOf } from './state.js';
 import { dayStart, dayName, fmtHour, shortDate } from '../shared/stats.js';
 import { NEEDS, PATTERN_DAYS, fmtMean, isWorkout, patterns, report } from '../shared/ratings.js';
 
 let kind = 'W';
-let only; // one tag, or undefined for all of them
+let only; // the tag that was picked in the list, or undefined for all of them
 let allNotes = false;
 let key = '';
 
@@ -19,12 +19,24 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const seriesOf = (id, values = []) => ({ id, name: tagOf(id).name, color: tagOf(id).color, shape: Math.max(0, app.s.tags.findIndex((t) => t.id === id)), values });
 const RANGE = [0.5, 10.5]; // from 1 to 10, with a little room at both ends
 export const hideReportTip = hidePlotTip;
-/** One line for each type. */
-function chart(rep, avg, show, pick) {
+const [DAYS, PERIOD] = [' days', ' period']; // the two averages. No tag has these ids
+/**
+ * One line for each type, and one for the average of all that was rated on a day. In a year that is a month, as the mean of its days.
+ * A click in the legend switches a line off or on, for every week, month and year. The averages count what is switched off all the same.
+ */
+function chart(rep, avg, show) {
+  const off = new Set(app.s.settings.chartOff);
+  const lit = rep.tags.some((t) => t.tagId === only) ? only : undefined;
+  const hidden = new Set([...off].filter((id) => id !== lit)); // the picked one is always drawn
+  const flip = (id) => {
+    if (id === lit) { off.add(id); only = undefined; } else if (!off.delete(id)) off.add(id);
+    cmd('settings', { chartOff: [...off] });
+  };
+  const main = rep.tags.length > 1 ? { id: DAYS, name: kind === 'Y' ? 'Monthly Average' : 'Daily Average', values: rep.buckets.map((b) => b.mean) } : null; // with a single type the two lines would be the same
   const score = (v) => (kind === 'Y' ? fmtMean(v) : String(v));
   return plot({
     series: rep.tags.map((t) => seriesOf(t.tagId, t.bars)).sort((a, b) => a.shape - b.shape), buckets: rep.buckets, range: RANGE, ticks: [2, 4, 6, 8, 10], axis: 'Rating',
-    format: (v) => (v === avg ? fmtMean(v) : Number.isInteger(v) ? String(v) : score(v)), average: avg, only, pick, none: 'not rated',
+    format: (v) => (v === avg ? fmtMean(v) : Number.isInteger(v) ? String(v) : score(v)), average: avg === null ? null : { id: PERIOD, name: { W: 'Week Average', M: 'Month Average', Y: 'Year Average' }[kind], value: avg }, main, only: lit, pick: flip, hidden, none: 'not rated',
     head: (i) => `${rep.buckets[i].title}: ${fmtMean(rep.buckets[i].mean)}`, note: (i) => (kind === 'Y' ? '' : rep.buckets[i].days[0]?.note), open: (i) => show(kind === 'Y' ? 'M' : 'D', rep.buckets[i].start),
   });
 }
@@ -91,7 +103,7 @@ export function ratingReport(p, before, show, redraw) {
     h('section', {}, h('div', { class: 'card' }, h('div', { class: 'stats' },
       h('div', {}, h('div', { class: 'label' }, only === undefined ? 'Average' : `${tagOf(only).name}, Average`), h('strong', {}, fmtMean(rep.mean), h('small', {}, 'of 10')), change(rep.mean, was.mean)),
       h('div', {}, h('div', { class: 'label' }, 'Days Rated'), h('strong', {}, String(rep.days.length), h('small', {}, `of ${focused.size}`)), h('div', { class: 'delta' }, focused.size ? 'days with sessions' : ''))),
-    chart(full, rep.mean, show, pick)),
+    chart(full, rep.mean, show)),
     tags.length > 0 && h('h3', {}, 'By Type'),
     tags.map((t) => h('button', { class: `tag-line${only === t.tagId ? ' on' : ''}`, 'aria-pressed': String(only === t.tagId), title: only === t.tagId ? 'Show every type' : `Show only ${tagOf(t.tagId).name}`, onclick: () => pick(t.tagId) },
       h('span', { class: 'grow' }, h('b', {}, mark(seriesOf(t.tagId)), tagOf(t.tagId).name), h('small', {}, `${plural(t.days, 'day')} rated`)),

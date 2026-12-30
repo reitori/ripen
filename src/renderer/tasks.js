@@ -1,21 +1,26 @@
-// The tasks of the day and the goals of the week: a small popup over its button
-// in the corner of the home screen, for those who want it. The logbook keeps
-// what was finished, day by day.
+// The tasks of the day with today's habits, and the goals of the week: a small
+// popup over its button in the corner of the home screen, for those who want it.
+// The logbook keeps what was finished, day by day.
 import { cmd, confirmSheet, h, icon, segmented, slideIn, toast } from './ui.js';
 import { app, elapsedMs } from './state.js';
 import { lines } from './lines.js';
+import { habitLines } from './habits.js';
 import { askGiveUp } from './home.js';
 import { files, goalFiles } from './goal-files.js';
 import { sprout } from './cheer.js';
 import { swipes } from './swipe.js';
 import { goalsOf, isDaily, timeSpent, weekKey } from '../shared/tasks.js';
-import { addDays, fmtDur, shortDate, weekStartOf } from '../shared/stats.js';
+import { runAt } from '../shared/habits.js';
+import { dayKey } from '../shared/ratings.js';
+import { addDays, dayStart, fmtDur, shortDate, weekStartOf } from '../shared/stats.js';
 
 let me = null; // the open popup
 let tab = 'day'; // or 'week'
 let week = null; // any moment in the week on show, or null for this week
-let top; let list; let none; let add; let bar; let count;
+let top; let list; let none; let add; let bar; let count; let title;
 const rows = lines(() => (tab === 'week' ? 'Goal' : 'Task'), { finished: (_task, at) => sprout(at), beside: spent, more: choices });
+const habits = habitLines({ beside: habitToday, more: choices });
+let drawnOn = ''; // the day that the list was drawn for
 
 const waiting = () => app.s.tasks.filter((t) => isDaily(t) && !t.done).sort((a, b) => a.created - b.created);
 const finished = () => app.s.tasks.filter((t) => isDaily(t) && t.done && !t.away).sort((a, b) => b.done - a.done);
@@ -24,20 +29,35 @@ const weekStart = (t = week ?? Date.now()) => weekStartOf(t, app.s.settings.week
 // ---- Sessions on a task ----
 const working = (task) => app.s.engine.phase === 'focus' && app.s.engine.taskId === task.id;
 let sumOf = () => 0; // how long each task took so far
-const addUp = () => { sumOf = timeSpent(app.s.sessions, app.s.engine, elapsedMs() / 1000); };
+let todayOf = () => 0; // and each habit since this morning
+function addUp() {
+  const { sessions, engine } = app.s; const running = elapsedMs() / 1000; const from = dayStart(Date.now());
+  sumOf = timeSpent(sessions, engine, running); todayOf = timeSpent(sessions.filter((s) => s.start >= from), engine, running);
+}
 /** How long the person has spent on it, at the end of its line. */
 function spent(task, place) {
-  const sec = sumOf(task); const now = working(task);
-  const text = sec >= 60 || now ? fmtDur(sec - (sec % 60), ' ') : '';
+  const text = time(sumOf(task), working(task));
+  write(place, text, working(task), text && `${text} spent on this so far`);
+}
+/** A habit begins anew each day, so its line has the time of today, and the days in a row as in the logbook. */
+function habitToday(habit, place) {
+  const text = time(todayOf(habit), working(habit)); const run = runAt(habit, dayKey(Date.now())); const days = run > 1 && `${run} days`;
+  write(place, [text, days].filter(Boolean).join(' · '), working(habit), [text && `${text} spent on this today`, days && `${days} in a row`].filter(Boolean).join('\n'));
+}
+const time = (sec, now) => (sec >= 60 || now ? fmtDur(sec - (sec % 60), ' ') : '');
+function write(place, text, now, title) {
   if (place.textContent !== text) place.textContent = text;
   place.classList.toggle('on', now);
-  place.title = now ? 'You are working on this now' : text && `${text} spent on this so far`;
+  place.title = now ? 'You are working on this now' : title;
 }
-/** Each second while the clock runs. */
+/** Each second while the clock runs, and otherwise each minute. */
 export function tickTasks() {
-  if (!me || !app.s.engine.taskId || app.s.engine.phase !== 'focus') return;
-  addUp(); rows.touch(app.s.engine.taskId);
+  if (!me) return;
+  if (drawnOn !== dayKey(Date.now())) refreshTasks(); // midnight: no habit is ticked off any more
+  if (!app.s.engine.taskId || app.s.engine.phase !== 'focus') return;
+  addUp(); rows.touch(app.s.engine.taskId); habits.touch(app.s.engine.taskId);
 }
+/** For a task, a goal or a habit. */
 function choices(task) {
   if (working(task)) return [['stop', 'Finish Session', askGiveUp]];
   const from = tab === 'week' && !task.done && weekStart() < weekStart(Date.now());
@@ -49,7 +69,7 @@ function begin(task) {
   const { phase, mode, extending } = app.s.engine;
   if (phase !== 'focus') { start(); return; }
   const early = !extending && elapsedMs() / 1000 < app.s.minSaveSec;
-  confirmSheet('Switch to this task?', `Your session ends here${early ? '. It is under five minutes, so it is not saved' : mode === 'stopwatch' || extending ? ' and is saved' : ' and is kept as given up'}. Then a stopwatch starts for “${task.text}”.`, 'Switch', start, { danger: false, cancel: 'Keep Going' });
+  confirmSheet(`Switch to this ${task.name ? 'habit' : 'task'}?`, `Your session ends here${early ? '. It is under five minutes, so it is not saved' : mode === 'stopwatch' || extending ? ' and is saved' : ' and is kept as given up'}. Then a stopwatch starts for “${task.text ?? task.name}”.`, 'Switch', start, { danger: false, cancel: 'Keep Going' });
 }
 
 // ---- Asking for attention ----
@@ -96,6 +116,7 @@ function land(at = mouse) {
 window.addEventListener('pointermove', (e) => { mouse = { x: e.clientX, y: e.clientY }; land(); });
 for (const [where, gone] of [[document.documentElement, 'pointerleave'], [window, 'blur']]) where.addEventListener(gone, () => { mouse = null; });
 
+// OPEN QUESTION: the number on the button, and its hopping, are only for tasks. Habits come back every day, so with them it would never be quiet in the morning. Should they count too? Then add those of today that are still open to `waiting` for both.
 export function tasksButton() {
   const n = waiting().length;
   const since = Date.now() - hopAt; const hops = since < HOPS && app.s.engine.phase !== 'focus' && n > 0; // goes on when the screen is drawn again
@@ -162,7 +183,7 @@ function byFile(goals) {
 
 export function refreshTasks() {
   if (!me) return;
-  drawTop(); addUp();
+  drawTop(); addUp(); drawnOn = dayKey(Date.now());
   if (tab === 'week') {
     const all = goalsOf(app.s.tasks, weekStart(), app.s.settings.weekStart);
     rows.fill(list, byFile(all));
@@ -170,7 +191,8 @@ export function refreshTasks() {
   } else {
     const done = finished();
     count.textContent = `${done.length} done`;
-    rows.fill(list, [...waiting(), ...(done.length ? [bar, ...done] : [])]);
+    const daily = habits.today(); const mine = [...waiting(), ...(done.length ? [bar, ...done] : [])];
+    rows.fill(list, [...daily, ...(daily.length && mine.length ? [title] : []), ...mine]); // without habits there is nothing to tell the tasks from
   }
   none.hidden = tab === 'day' || !!list.children.length;
   list.hidden = !list.children.length;
@@ -196,6 +218,7 @@ export function tasksPopup() {
   top = h('div', { class: 'tasks-top' });
   list = h('div', { class: 'task-list' });
   none = h('p', { class: 'empty' });
+  title = h('h3', { class: 'part' }, 'Tasks');
   count = h('span');
   bar = h('div', { class: 'tasks-done' }, count, h('button', { title: 'They stay in your logbook', onclick: clear }, 'Clear'));
   add = h('input', { type: 'text', maxlength: 500,
@@ -204,7 +227,7 @@ export function tasksPopup() {
       const id = await saveNew();
       if (me) rows.boxOf(id)?.scrollIntoView({ block: 'nearest' });
     } });
-  slideIn('Tasks', () => [top, list, none, add], { side: 'left tasks', me, onClose: () => { saveTasks(); me = null; rows.clear(); } });
+  slideIn('Tasks', () => [top, list, none, add], { side: 'left tasks', me, onClose: () => { saveTasks(); me = null; rows.clear(); habits.clear(); } });
   me.box.addEventListener('wheel', (e) => { if (!e.ctrlKey) swipe(e.timeStamp, e.deltaX, e.deltaY); }, { passive: true });
   refreshTasks();
   add.focus();

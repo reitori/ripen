@@ -7,7 +7,7 @@ export const app = { s: null };
 let lists = null;
 export async function follow(update) {
   const whole = (s) => {
-    if (s.sessions && !(lists?.at > s.at)) { const { at, tags, sessions, ratings, tasks, skills, habits } = s; lists = { at, tags, sessions, ratings, tasks, skills, habits }; }
+    if (s.sessions && !(lists?.at > s.at)) { const { at, tags, sessions, ratings, tasks, skills, habits, marks } = s; lists = { at, tags, sessions, ratings, tasks, skills, habits, marks }; }
     return lists && { ...s, ...lists };
   };
   const all = async () => update(whole(await window.ripen.get()));

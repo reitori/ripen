@@ -1,10 +1,14 @@
 // Google Calendar on the calendar page: the plans, the switch between them and the focus sessions, and the list of calendars.
 import { cmd, h, icon, roundButton, segmented, sheet, toast, toggle } from './ui.js';
 import { app } from './state.js';
-import { tagColor } from './theme.js';
+import { fitted } from './theme.js';
 import { connectSheet, signInSheet } from './connect.js';
 import { TAG_COLORS } from '../shared/colors.js';
 import { addDays, fmtTime, lanes, longDate, shortDate } from '../shared/stats.js';
+
+/** The color of a plan or a calendar, as the theme shows it. */
+const paint = (color) => { const { c, fill, edge, ink } = fitted(color); return { '--c': c, '--fill': fill, '--edge': edge, '--ink-on': ink }; };
+const dot = (color) => h('i', { class: 'swatch', style: { background: fitted(color).c } });
 
 export const connected = () => app.s.google.calendars.length > 0;
 
@@ -38,7 +42,7 @@ function span({ start, end }) {
   return `${a.slice(-2) === b.slice(-2) && !hour24 ? a.slice(0, -3) : a} – ${b}`;
 }
 const label = (p) => `${p.title}, ${isLong(p) ? 'all day' : span(p)}${p.place ? `, ${p.place}` : ''}`;
-export const planBlock = (p, { size, lines, solo, style }) => h('button', { class: `block plan ${size} ${solo}`, title: label(p), onclick: () => planSheet(p), style: { ...style, '--c': tagColor(p.color), '--lines': String(Math.max(1, lines)) } },
+export const planBlock = (p, { size, lines, solo, style }) => h('button', { class: `block plan ${size} ${solo}`, title: label(p), onclick: () => planSheet(p), style: { ...style, ...paint(p.color), '--lines': String(Math.max(1, lines)) } },
   h('b', {}, p.title), h('span', {}, size === 'tight' ? short(p.start) : span(p)), p.place && lines > 1 ? h('span', {}, p.place) : null);
 
 /** The row for plans that last whole days. Gives its rows and how many there are. */
@@ -52,7 +56,7 @@ export function wholeDays(plans, days, open) {
   const fit = all > most ? most - 1 : all;
   const more = all > most ? days.map((d, i) => [d, i, list.filter((x) => x.lane >= fit && x.top <= i && x.bottom > i).length]).filter(([, , n]) => n) : [];
   return { rows: Math.min(all, most), items: [
-    ...list.filter((x) => x.lane < fit).map(({ p, top, bottom, lane }) => h('button', { class: 'plan', title: label(p), onclick: () => planSheet(p), style: { '--c': tagColor(p.color), 'grid-area': `${lane + 1} / ${top + 2} / auto / ${bottom + 2}` } }, p.title)),
+    ...list.filter((x) => x.lane < fit).map(({ p, top, bottom, lane }) => h('button', { class: 'plan', title: label(p), onclick: () => planSheet(p), style: { ...paint(p.color), 'grid-area': `${lane + 1} / ${top + 2} / auto / ${bottom + 2}` } }, p.title)),
     ...more.map(([d, i, n]) => h('button', { class: 'more', title: 'Show this day', onclick: () => open(d), style: { 'grid-area': `${fit + 1} / ${i + 2}` } }, `${n} more`))] };
 }
 
@@ -62,7 +66,7 @@ function planSheet(p) {
     : isLong(p) ? `${shortDate(p.start)}, ${fmtTime(p.start, app.s.settings.hour24)} to ${shortDate(p.end)}, ${fmtTime(p.end, app.s.settings.hour24)}` : `${longDate(p.start)}, ${span(p)}`;
   sheet(p.title, (me) => [
     h('p', { class: 'prose' }, when), p.place && h('p', { class: 'prose' }, p.place), p.note && h('p', { class: 'prose plan-text' }, p.note),
-    h('p', { class: 'empty plan-from' }, h('i', { class: 'swatch', style: { background: tagColor(p.color) } }), p.calendar),
+    h('p', { class: 'empty plan-from' }, dot(p.color), p.calendar),
     h('footer', {}, h('button', { class: 'btn push', onclick: () => cmd('openGoogle', p.start) }, 'Open Google Calendar'), h('button', { class: 'btn primary', autofocus: true, onclick: () => me.close() }, 'Close'))], { width: 420 });
 }
 
@@ -94,7 +98,7 @@ export function googleSheet() {
     return [account.on && h('div', { class: 'group account' }, h('div', { class: 'row' }, h('span', { class: 'grow' }, h('b', {}, account.email || 'Google'), h('small', { class: out ? 'bad' : '' }, out ? 'Signed out by Google' : 'Signed in with Google')),
       out && h('button', { class: 'btn primary', onclick: () => { me.close(); signInSheet(); } }, 'Sign In Again'), h('button', { class: 'btn', onclick: () => cmd('signOutGoogle') }, 'Sign Out'))),
     h('div', { class: 'group' }, calendars.map((c) => h('div', { class: 'row' },
-      h('button', { class: 'grow plan-row', title: 'Change its name or color', onclick: () => calendarSheet(c) }, h('i', { class: 'swatch', style: { background: tagColor(c.color) } }), h('span', {}, h('b', {}, c.name), h('small', { class: bad(c) ? 'bad' : '' }, bad(c) || read(c)))),
+      h('button', { class: 'grow plan-row', title: 'Change its name or color', onclick: () => calendarSheet(c) }, dot(c.color), h('span', {}, h('b', {}, c.name), h('small', { class: bad(c) ? 'bad' : '' }, bad(c) || read(c)))),
       toggle(c.on, `Show ${c.name}`, (on) => cmd('editGoogle', { id: c.id, on }))))),
     h('p', { class: 'empty' }, 'While the calendar page is open, Ripen looks for new plans every five minutes.'),
     h('footer', {}, h('button', { class: 'btn push', onclick: () => cmd('refreshGoogle') }, 'Look Now'), h('button', { class: 'btn', onclick: () => { me.close(); connectSheet(); } }, 'Add Another'), h('button', { class: 'btn primary', autofocus: true, onclick: () => me.close() }, 'Done'))];
@@ -106,7 +110,7 @@ function calendarSheet(c) {
     const box = h('input', { type: 'text', maxlength: 60, value: name, 'aria-label': 'Name', oninput: () => { name = box.value; } });
     const done = async (command, arg) => { await cmd(command, arg); me.close(); };
     return [h('label', { class: 'field' }, h('span', {}, 'Name'), box),
-      h('div', { class: 'field' }, h('span', {}, 'Color'), h('div', { class: 'colors', role: 'radiogroup', 'aria-label': 'Color' }, TAG_COLORS.map((x, i) => h('button', { class: x === color ? 'on' : '', role: 'radio', 'aria-checked': String(x === color), 'aria-label': `Color ${i + 1}`, style: { background: tagColor(x) }, onclick: () => { color = x; me.redraw(); } })))),
+      h('div', { class: 'field' }, h('span', {}, 'Color'), h('div', { class: 'colors', role: 'radiogroup', 'aria-label': 'Color' }, [...(c.theirs ? [c.theirs] : []), ...TAG_COLORS].map((x, i) => { const name = c.theirs && i === 0 ? 'The color from Google' : `Color ${c.theirs ? i : i + 1}`; return h('button', { class: x === color ? 'on' : '', role: 'radio', 'aria-checked': String(x === color), 'aria-label': name, title: c.theirs && i === 0 ? name : null, style: { background: fitted(x).c }, onclick: () => { color = x; me.redraw(); } }); }))),
       h('footer', {}, c.account ? null : h('button', { class: 'btn quiet bad push', onclick: () => done('removeGoogle', c.id) }, 'Disconnect'), h('button', { class: 'btn', onclick: () => me.close() }, 'Cancel'), h('button', { class: 'btn primary', onclick: () => done('editGoogle', { id: c.id, name, color }) }, 'Save'))];
-  });
+  }, { width: 480 }); // room for all colors in one line
 }

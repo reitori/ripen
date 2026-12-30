@@ -47,6 +47,9 @@ function rares(dir, all) {
   }));
 }
 
+/** When more kinds were added to a theme. Sessions from before keep choosing among the kinds that were there. */
+const additions = (all) => list(all).map((a) => ({ since: day(a?.since), after: Math.max(1, Math.floor(Number(a?.after)) || 1) }));
+
 /** `background` is one picture for the home screen; `backgrounds` has layers for any screen. */
 function layers(dir, t) {
   const all = { ...t.backgrounds };
@@ -87,11 +90,11 @@ export function readTheme(dir, id, builtIn, pictureDir) {
   if (own) for (const l of slots) Object.assign(l, { opacity: undefined, repeat: undefined }, own);
   return {
     id, builtIn, name: String(t.name || id).slice(0, 40), description: String(t.description || '').slice(0, 160), order: Number.isFinite(t.order) ? t.order : 99,
-    mode: t.mode === 'light' ? 'light' : 'dark', colors: t.colors || {}, light: t.light?.colors || null, tagColors: list(t.tagColors), corners: t.corners,
+    mode: t.mode === 'light' ? 'light' : 'dark', soft: t.soft === true, colors: t.colors || {}, light: t.light?.colors || null, tagColors: list(t.tagColors), corners: t.corners,
     backgrounds, pictureSlot: slots.length > 0, ownPicture: !!own, clockArt: t.clockArt || null, plates: list(t.plates).map(String), platePictures: plateSet(dir, t.platePictures),
     fonts: Object.fromEntries(Object.entries(t.fonts || {}).map(([k, f]) => [k, f.file ? { ...f, file: embed(dir, f.file) } : f])),
-    pieces: { one: 'tomato', many: 'tomatoes', ...t.pieces, done: piece(dir, t.pieces?.done), abandoned: piece(dir, t.pieces?.abandoned), rare: rares(dir, t.pieces?.rare) },
-    scene: scene(dir, t.scene), words: t.words || {}, quotes: list(t.quotes), endings: list(t.endings), facts: facts(dir, t.facts),
+    pieces: { one: 'tomato', many: 'tomatoes', ...t.pieces, done: piece(dir, t.pieces?.done), abandoned: piece(dir, t.pieces?.abandoned), rare: rares(dir, t.pieces?.rare), added: additions(t.pieces?.added) },
+    scene: scene(dir, t.scene), words: t.words || {}, marks: t.marks ? { title: String(t.marks.title || 'Marked').slice(0, 40), row: String(t.marks.row || '').slice(0, 40) } : null, quotes: list(t.quotes), endings: list(t.endings), facts: facts(dir, t.facts),
     sound: t.sound?.file ? { file: embed(dir, t.sound.file), name: String(t.sound.name || 'Theme Sound').slice(0, 20) } : null,
     css: fs.existsSync(css) ? fs.readFileSync(css, 'utf8') : '',
   };

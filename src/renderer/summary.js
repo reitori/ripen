@@ -38,7 +38,7 @@ const stat = (label, value, d) => h('div', {}, h('div', { class: 'label' }, labe
 
 /** Few pieces are drawn large, many are drawn small. */
 const grids = new Map(); // the last grid of each kind, reused while nothing changed
-function pieceGrid(sessions, width, { full = false, name = full } = {}) {
+export function pieceGrid(sessions, width, { full = false, name = full } = {}) {
   const n = sessions.length;
   const size = (n <= 35 ? 38 : n <= 100 ? 27 : n <= 220 ? 19.5 : 15) * (full ? 1.45 : 1);
   const per = Math.max(1, Math.floor(width / size));

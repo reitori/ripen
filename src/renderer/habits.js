@@ -1,8 +1,8 @@
 // Habits: things to do every day. They have a page of their own above the timer,
 // next to the logbook: a month as a spreadsheet, with a row for each habit and a
 // column for each day, and below it a calendar or a line for each. The logbook
-// has a small row to tick off the day on show.
-import { cmd, h, icon, roundButton, segmented, sheet, toast } from './ui.js';
+// has a small row to tick off the day on show, and the task list has today's.
+import { actions, cmd, h, icon, roundButton, segmented, sheet, toast } from './ui.js';
 import { app } from './state.js';
 import { tagColor } from './theme.js';
 import { hidePlotTip, mark as shape, plot } from './plot.js';
@@ -63,6 +63,47 @@ export function habitRow(day, see) {
         h('i', {}, icon('check', 11)), h('span', {}, a.name), run > 1 && h('small', {}, `${run} days`));
     }),
     h('button', { class: 'habit-see', onclick: see }, 'See All Days'));
+}
+
+// ---- In the task list ----------------------------------------------------------
+/**
+ * Today's habits as the first section of the task list. They are drawn from the habits and the days
+ * on which they were kept, and are never tasks themselves. So a new day begins with none of them ticked off, nothing
+ * is carried over or piles up, and the phone, which has a list for each, never gets one twice.
+ * `beside(habit, place)` fills the end of a line, and `more(habit)` gives its first actions.
+ */
+export function habitLines({ beside, more }) {
+  const rows = new Map(); // kept while the list is up, as in lines.js
+  const count = h('small'); const top = h('h3', { class: 'part' }, 'Daily Habits', count);
+  function make() {
+    const name = h('span');
+    const tick = h('button', { class: 'tick-off', role: 'checkbox', onclick: () => flip(row.habit, row.day, tick.firstChild) }, h('i', {}, icon('check', 11)), name);
+    const extra = h('span', { class: 'beside-line' });
+    const dots = h('button', { class: 'more', 'aria-label': 'More', title: 'More', 'aria-haspopup': 'menu', onclick: () => actions(dots, [...more(row.habit), ['pencil', 'Edit', () => habitSheet(row.habit)]]) }, icon('more', 16));
+    const row = { habit: null, day: '', name, tick, extra, box: h('div', { class: 'task daily' }, tick, extra, dots) };
+    return row;
+  }
+  return {
+    clear: () => rows.clear(),
+    touch(id) { const row = rows.get(id); if (row) beside(row.habit, row.extra); },
+    /** The heading and a line for each habit, for `fill` in lines.js. Nothing at all without a habit. */
+    today() {
+      const day = dayKey(Date.now()); const list = all();
+      for (const id of rows.keys()) if (!list.some((a) => a.id === id)) rows.delete(id);
+      const boxes = list.map((a) => {
+        if (!rows.has(a.id)) rows.set(a.id, make());
+        const row = rows.get(a.id); const kept = a.days.has(day);
+        Object.assign(row, { habit: a, day });
+        row.box.classList.toggle('done', kept); row.box.style.setProperty('--c', a.color);
+        row.tick.setAttribute('aria-checked', String(kept));
+        if (row.name.textContent !== a.name) row.name.textContent = a.name;
+        beside(a, row.extra);
+        return row.box;
+      });
+      count.textContent = `${list.filter((a) => a.days.has(day)).length} of ${list.length}`;
+      return boxes.length ? [top, ...boxes] : [];
+    },
+  };
 }
 
 // ---- As a calendar --------------------------------------------------------------

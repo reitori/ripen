@@ -1,8 +1,8 @@
 {
   "name": "ripen",
   "productName": "Ripen",
-  "version": "1.13.2",
-  "description": "A quiet focus timer for the Mac that grows something for every session you finish",
+  "version": "1.14.6",
+  "description": "A quiet focus timer for Mac and Windows that grows something for every session you finish",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -11,6 +11,7 @@
     "start": "electron .",
     "test": "node --test test/*.test.js",
     "package": "node build/package-mac.mjs",
+    "package-windows": "node build/package-win.mjs",
     "app": "node build/install-mac.mjs"
   },
   "engines": {

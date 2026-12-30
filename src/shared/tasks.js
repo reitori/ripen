@@ -26,6 +26,12 @@ export function goalsOf(tasks, week, first = 0) {
     .sort((a, b) => !!a.done - !!b.done || a.created - b.created);
 }
 
+/** What a session was started from, by its `taskId`, with its words in `text`: a task, a goal, or a habit from shared/habits.js. */
+export function subject(id, { tasks, habits }) {
+  const r = id && (tasks.find((t) => t.id === id && !t.deleted) || habits.find((a) => a.id === id && a.name && !a.deleted));
+  return r ? { ...r, text: r.text ?? r.name } : undefined;
+}
+
 /** How long each task took so far, as a function of the task. The running session counts with the `running` seconds it has. */
 export function timeSpent(sessions, engine = null, running = 0) {
   const live = engine?.phase === 'focus' ? engine.sessionId : null; // with Keep Going, an earlier part of it is saved already

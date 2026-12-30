@@ -2,6 +2,7 @@
   "name": "Regular",
   "description": "Cheerful tomatoes on a soft evening, or a soft morning.",
   "order": 0,
+  "soft": true,
   "sound": {
     "file": "alarm.mp3",
     "name": "Counter Bell"

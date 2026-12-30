@@ -5,15 +5,16 @@ import { fileURLToPath } from 'node:url';
 import { NOISES } from '../../shared/noises.js';
 import { changed, my } from '../core.js';
 import { answerLink, tryLinks } from '../links.js';
-import { installedApps } from '../mac.js';
 import { addQuietShortcut, answerStill } from '../session.js';
 import { syncNow } from '../sync.js';
+import { installedApps } from '../system.js';
 import { challenge } from './challenge.js';
 import { desktop } from './desktop.js';
 import { files } from './files.js';
 import { goalFiles } from './goal-files.js';
 import { habits } from './habits.js';
 import { iphone } from './iphone.js';
+import { marks } from './marks.js';
 import { plans } from './plans.js';
 import { records } from './records.js';
 import { choices } from './settings.js';
@@ -35,7 +36,7 @@ const others = {
 };
 
 export const commands = {};
-for (const part of [timer, choices, records, tasks, goalFiles, skills, habits, files, themes, plans, iphone, desktop, challenge, others]) {
+for (const part of [timer, choices, records, tasks, goalFiles, skills, habits, marks, files, themes, plans, iphone, desktop, challenge, others]) {
   for (const [name, run] of Object.entries(part)) {
     if (name in commands) throw new Error(`Two commands are called ${name}`);
     commands[name] = run;

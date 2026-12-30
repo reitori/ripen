@@ -65,6 +65,35 @@ test('iPhone: tasks and habits from the phone, and what it deletes', async () =>
   await phone(['task', { id: 'new', text: 'Milk', created: at, done: null, updatedAt: at + 9 }]); assert.deepEqual(live('tasks').map((t) => t.text), ['Thesis', 'Milk']); // Undo on the phone
 });
 
+test('iPhone: a session for a habit runs on both, and the phone has the habit once, as a habit', async () => {
+  const [stretch] = live('habits'); timer.startTask(stretch.id); await until(async () => (await has('running', 'running')).taskId === stretch.id);
+  const names = (await opened()).filter(([, r]) => r.id === stretch.id || (r.name ?? r.text) === 'Stretch').map(([kind]) => kind); assert.deepEqual(names, ['habit']);
+  const there = await has('running', 'running'); await phone(['running', { ...there, pausedAt: Date.now(), updatedAt: Date.now() + 9 }]);
+  assert.ok(my.engine.s.pausedAt); assert.equal(my.engine.s.taskId, stretch.id); // it is still for the habit
+});
+
+test('iPhone: a session for a task or a habit is started there, and its time counts here', async () => {
+  const [read] = live('tasks'); const [stretch] = live('habits'); my.phone.phones = 1;
+  await phone(running({ taskId: read.id })); assert.equal(my.engine.s.taskId, read.id);
+  ahead = 26 * MIN; my.engine.tick(); assert.equal(live('sessions')[0].taskId, read.id); assert.equal(live('sessions')[0].focusSec, 1500);
+  await phone(running({ taskId: stretch.id, sessionId: 'two', mode: 'stopwatch', plannedSec: 0 })); assert.equal(my.engine.s.taskId, stretch.id);
+  ahead += 9 * MIN; await phone(['session', { id: 'two', tagId: 'reading', start: my.engine.s.startedAt, end: Date.now(), focusSec: 540, plannedSec: 0, mode: 'stopwatch', status: 'done', taskId: stretch.id, updatedAt: Date.now() }]);
+  assert.equal(my.store.data.sessions.find((s) => s.id === 'two').taskId, stretch.id);
+  await until(async () => !/"(focusSec|extraSec)"/.test(JSON.stringify(await opened()))); // how long it took is only here, once the phone's own word of it has arrived
+});
+
+test('iPhone: it can only name what is on its screen', async () => {
+  const goal = live('tasks').find((t) => t.week); const [stretch] = live('habits'); const today = dayKey(Date.now()); habits.markHabit({ habit: stretch.id, day: today, kept: true }); assert.ok(my.store.data.habits.some((r) => r.id === `${today}|${stretch.id}`));
+  tasks.saveTask({ text: 'Old' }); const old = live('tasks').find((t) => t.text === 'Old'); my.store.put('tasks', { ...old, done: Date.now() - 9 * 24 * 60 * MIN }); tasks.saveTask({ text: 'Gone' }); const gone = live('tasks').find((t) => t.text === 'Gone'); tasks.deleteTasks([gone.id]);
+  let i = 0; for (const taskId of [goal.id, old.id, gone.id, `${today}|${stretch.id}`, 'reading', 'made-up']) {
+    i += 1; ahead += MIN; await phone(running({ taskId, sessionId: `s${i}` })); assert.equal(my.engine.s.sessionId, `s${i}`); assert.equal(my.engine.s.taskId, null, taskId);
+    await phone(['session', { id: `t${i}`, tagId: 'reading', start: Date.now() - 20 * MIN, end: Date.now(), focusSec: 1200, plannedSec: 1200, mode: 'countdown', status: 'done', taskId, updatedAt: Date.now() }]); assert.equal(my.store.data.sessions.find((s) => s.id === `t${i}`).taskId, null, taskId);
+  }
+  // But one that was started here for a goal is still for that goal after a pause on the phone
+  ahead += MIN; my.engine.giveUp(); timer.startTask(goal.id); const there = await until(async () => { const r = await has('running', 'running'); return r.sessionId === my.engine.s.sessionId && r; });
+  ahead += MIN; await phone(['running', { ...there, pausedAt: Date.now(), updatedAt: Date.now() }]); assert.ok(my.engine.s.pausedAt); assert.equal(my.engine.s.taskId, goal.id);
+});
+
 test('iPhone: a session started there runs here, and ends the same on both', async () => {
   let asked = 0; bus.on('changed', () => { asked += 1; }); my.phone.phones = 1;
   await phone(running()); assert.equal(my.engine.s.phase, 'focus'); assert.equal(my.engine.s.tagId, 'reading'); assert.ok(asked); assert.equal(ringsHere(), false);

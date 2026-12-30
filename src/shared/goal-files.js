@@ -14,13 +14,13 @@ const MOST = 5000; // goals in one file
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 const howTo = (first) => [
-  'This file holds weekly goals for Ripen, a focus timer for the Mac. A person or any AI assistant can fill it in.',
+  'This file holds weekly goals for Ripen, a focus timer. A person or any AI assistant can fill it in.',
   'If you are an assistant: ask what the goals are about and which weeks they cover, unless you know. Then write the weeks and give back the whole file as valid JSON, with a name that ends in .json.',
   '"name" is the label of this file in Ripen, such as "2027 goals" or "Semester weekly goals".',
   `"weeks" has one entry for each week. "week" is its first day, a ${DAYS[first]}, written as year-month-day. Add as many weeks as you need, and leave out weeks without goals.`,
   '"goals" are short lines, each with one thing that can be finished in that week. Two to five are easy to keep up with.',
   'When Ripen exports a file, a goal can also look like {"goal": "...", "done": "2027-01-06", "minutes": 95}, with the day it was finished and the minutes spent on it. Leave these as they are. New goals only need their text.',
-  'To bring the file into Ripen, open the tasks with Command T, choose Week, press the folder and then Import File.',
+  'To bring the file into Ripen, open the tasks with Command T (Ctrl+T on Windows), choose Week, press the folder and then Import File.',
 ];
 const write = (name, weeks, first) => `${JSON.stringify({ read_me_first: howTo(first), name, weeks }, null, 2)}\n`;
 

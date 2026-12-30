@@ -141,15 +141,31 @@ test('the phone is told when a session ends, once, and not after a pause', async
   assert.ok(Math.abs(pushes[0].at - end) < 400, `${pushes[0].at - end} ms off`);
   pushes.length = 0; await run(2, { at: Date.now() + 500, say: 'long' }); await run(3, null); await wait(900); assert.equal(pushes.length, 0);
   await run(4, { at: Date.now() - 3600e3, say: 'long' }); await wait(300); assert.equal(pushes.length, 0); // long over
+  await run(5, { at: Date.now() + 200, say: 'still' }); await wait(700); assert.match(pushes[0].message.notification.title, /still working/); assert.equal((await run(6, { at: Date.now() + 200, say: 'whatever' })).status, 400);
 });
 
 test('a phone that has signed off is forgotten, and a busy push server is asked again', async () => {
   const run = (at, ring) => ask(mine, 'sync', { since: 1e6, records: [rec('run', at, { ring })] });
   assert.equal((await ask(mine, 'phone', { ...phone('b'), off: true })).phones, 1);
-  pushes.length = 0; answer = [503, 201]; await run(5, { at: Date.now() + 100, say: 'break' }); await wait(3800);
+  pushes.length = 0; answer = [503, 201]; await run(7, { at: Date.now() + 100, say: 'break' }); await wait(3800);
   assert.equal(pushes.length, 2); assert.equal((await ask(mine, 'sync', { since: 1e6 })).phones, 1);
-  answer = [410]; await run(6, { at: Date.now() + 100, say: 'break' }); await wait(600);
+  answer = [410]; await run(8, { at: Date.now() + 100, say: 'break' }); await wait(600);
   assert.equal((await ask(mine, 'sync', { since: 1e6 })).phones, 0); answer = [201];
+});
+
+test('a phone is reminded once a day at its own time, and hears nothing after it has turned that off', async () => {
+  const day = (t) => new Date(t).getUTCHours() * 60 + new Date(t).getUTCMinutes();
+  for (const daily of [7, 'x', {}, { minute: -1, zone: 'UTC' }, { minute: 1440, zone: 'UTC' }, { minute: 1.5, zone: 'UTC' }, { minute: 5 }, { minute: 5, zone: 'x'.repeat(65) }]) assert.equal((await ask(mine, 'phone', { ...phone('a'), daily })).status, 400, JSON.stringify(daily));
+  assert.equal((await ask(mine, 'phone', { ...phone('a'), daily: { minute: 5, zone: 'Mars/Base' } })).phones, 1); // still signed up for the rest
+  if (Date.now() % 60e3 > 50e3) await wait(11e3); // so that the minute doesn't end while this is set up
+  pushes.length = 0; answer = [201]; const soon = Math.floor(Date.now() / 60e3) * 60e3 + 60e3; const daily = { minute: day(soon), zone: 'UTC' };
+  await ask(mine, 'phone', { ...phone('a'), daily }); await ask(mine, 'phone', { ...phone('b'), daily: { minute: day(soon), zone: 'Asia/Tokyo' } }); await ask(mine, 'phone', { ...phone('c'), daily }); await ask(mine, 'phone', { ...phone('c'), daily: null });
+  const end = Date.now() + 1500; await ask(mine, 'sync', { since: 1e6, records: [rec('run', 20, { ring: { at: end, say: 'break' } })] }); await wait(2200); // a session ends before that, and rings as ever
+  assert.deepEqual(pushes.map((p) => p.message.notification.tag), ['ripen', 'ripen', 'ripen']); pushes.length = 0; answer = [503, 201];
+  await wait(soon - Date.now() + 1500); assert.deepEqual(pushes.map((p) => p.to), ['/a']); assert.ok(Math.abs(pushes[0].at - soon) < 700, `${pushes[0].at - soon} ms off`);
+  await ask(mine, 'phone', phone('a')); await ask(mine, 'phone', { ...phone('a'), daily }); // signing up again changes nothing
+  await wait(61e3); assert.deepEqual(pushes.map((p) => p.to), ['/a', '/a']); assert.match(pushes[1].message.notification.title, /your day/); assert.equal(pushes[1].headers.topic, 'rate'); // the push server was busy, so once more
+  for (const n of ['a', 'b', 'c']) await ask(mine, 'phone', { ...phone(n), off: true }); answer = [201];
 });
 
 test('starting over leaves nothing behind', async () => {
