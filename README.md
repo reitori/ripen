@@ -1,13 +1,15 @@
 # Ripen
 
-A quiet focus timer for the Mac. Every session you finish grows something: a tomato,
+A quiet focus timer for Mac and Windows. Every session you finish grows something: a tomato,
 a mushroom, a mended tea bowl, a galaxy. They pile up on your home screen until the
 month is over.
 
 **This is the `challenge` branch.** It is Ripen with one more feature: for as many days as you
-choose, it closes YouTube and Reddit in your browser, except for lectures and courses. Start it in
-Settings > Challenge. The app takes the place of the ordinary Ripen and keeps your sessions and
-settings. The latest release is the ordinary Ripen, so [build this one yourself](#build-it-yourself).
+choose, it closes YouTube and Reddit in your browser, except for educational videos and
+workouts to follow along with. It also hides YouTube's home feed, suggestions, Shorts and
+comments if your browser lets it. Start it in Settings > Challenge. The app takes the place of
+the ordinary Ripen and keeps your sessions and settings. It was made for a Mac and not tried on
+Windows. The downloads are the ordinary Ripen, so [build this one yourself](#build-it-yourself).
 
 ![Ripen's home screen with a heap of tomatoes](docs/regular.jpg)
 
@@ -23,26 +25,36 @@ settings. The latest release is the ordinary Ripen, so [build this one yourself]
   next to your focus sessions, or one over the other. Read only: paste a calendar's address, or sign in
   with a key of your own that Ripen helps you make.
 - **A logbook** with big goals, a score for each day, and habits to tick off.
-- **Tasks for today and goals for the week.** Start a session right from one, and see how much time went into it. Goals for a whole semester or year come in from a file.
+- **A gallery** of everything you have collected in each theme, and what is still to find.
+- **Tasks for today and goals for the week**, with your daily habits beside them. Start a session right from one, and see how much time went into it. Goals for a whole semester or year come in from a file.
 - **A skill tree** to plan how you get to a big goal: add the skills it takes, connect them, and mark each one as you learn it.
-- **Fewer distractions:** Do Not Disturb while you focus, app blocking, and a pop-up that asks "Are you on track?" on distracting pages. It stays quiet during workouts.
-- **Ripen as your desktop**, if you like: it sits behind your windows, and a still picture of it
+- **Fewer distractions:** app blocking, a pop-up that asks "Are you on track?" on distracting pages, and on a Mac
+  Do Not Disturb while you focus. The pop-up stays quiet during workouts.
+- **Ripen as your desktop**, on a Mac and only if you like: it sits behind your windows, and a still picture of it
   becomes your wallpaper. Your own comes back when you quit Ripen, or turn off **Match the
   Wallpaper** or **Use Ripen as My Desktop** under Settings > Your Mac.
 - **On your iPhone, too:** the timer, today's tasks and your habits, in a small web app that you add to the
-  Home Screen. Ripen puts it into your own free Cloudflare account, see Settings > iPhone. Your statistics,
-  ratings and notes stay on the Mac.
+  Home Screen. It can remind you to rate your day. Ripen puts it into your own free Cloudflare account, see Settings > iPhone. Your statistics,
+  ratings and notes stay on your computer.
 - **White noise** from real recordings of rain, waves, a campfire and more.
-- **Yours alone:** no ads, no tracking, and no account with us. Everything stays on your Mac, unless you turn on
+- **Yours alone:** no ads, no tracking, and no account with us. Everything stays on your computer, unless you turn on
   your own iCloud Drive or the iPhone app.
 
-Ripen needs macOS 13 or later.
+Ripen needs macOS 13 or later, or 64-bit Windows 10 or 11.
 
 ## Download
 
-1. Get the zip for your Mac from the [latest release](../../releases/latest).
-   Choose **Ripen-Apple-silicon.zip** for an M1 or newer, or **Ripen-Intel.zip** for an
-   older Mac. Apple menu > About This Mac shows which one you have.
+| For | File |
+| --- | --- |
+| Mac with an M1 or newer | [Ripen-Apple-silicon.zip](../../releases/latest/download/Ripen-Apple-silicon.zip) |
+| Mac with an Intel chip | [Ripen-Intel.zip](../../releases/latest/download/Ripen-Intel.zip) |
+| Windows PC | [Ripen-Windows-Setup.exe](../../releases/latest/download/Ripen-Windows-Setup.exe) |
+
+What is new in each version is on the [releases page](../../releases).
+
+### On a Mac
+
+1. Get the zip for your Mac. Apple menu > About This Mac shows which chip it has.
 2. Double-click the zip, then drag Ripen into your Applications folder.
 3. Open Ripen. The first time, macOS says that it could not verify the app, because Ripen
    isn't registered with Apple. Click **Done**.
@@ -56,9 +68,22 @@ damaged, paste this into Terminal and open Ripen again:
 xattr -dr com.apple.quarantine /Applications/Ripen.app
 ```
 
+### On Windows
+
+1. Get **Ripen-Windows-Setup.exe**. If your browser warns that it isn't commonly downloaded, choose to keep it.
+2. Open it. Windows may say that it protected your PC, because Ripen isn't registered with
+   Microsoft. Click **More info**, then **Run anyway**.
+3. Ripen installs just for you, without an administrator, and is then in the Start menu.
+
+If there is no **Run anyway**, that is Windows' Smart App Control. It makes no exceptions for
+single apps, so Ripen can't run on that PC while it is on.
+
+The Windows version is new. It was tested in Wine, a stand-in for Windows, but not yet on a real PC.
+Please [open an issue](../../issues) if something doesn't work.
+
 ## Build it yourself
 
-An app that you build on your own Mac opens without that warning.
+These steps are for a Mac. An app that you build on your own Mac opens without that warning.
 
 1. Install [Node.js](https://nodejs.org) 22.12 or newer. The LTS version is fine.
 2. On this page, click the green **Code** button, then **Download ZIP**. Leave the file in your Downloads folder.
@@ -83,18 +108,25 @@ sessions are kept elsewhere and stay.
 | `npm start` | Runs Ripen without installing it |
 | `npm test` | Runs the tests |
 | `npm run package` | Makes the zips for both kinds of Mac, in `dist` |
+| `npm run package-windows` | Makes the installer for Windows, in `dist-win`. It needs [NSIS](https://nsis.sourceforge.io). |
 
 `npm run package` also works on Linux with
 [rcodesign](https://github.com/indygreg/apple-platform-rs) for the signing.
+
+GitHub builds the downloads by itself when a version tag such as `v1.14.7` is pushed, see
+[release.yml](.github/workflows/release.yml).
 
 [ARCHITECTURE.md](ARCHITECTURE.md) explains how the code is put together, and
 [src/themes/README.md](src/themes/README.md) how to make a theme.
 
 ## Where your data is
 
-In `~/Library/Application Support/Ripen`. To remove Ripen completely, delete the app and
+**On a Mac**, in `~/Library/Application Support/Ripen`. To remove Ripen completely, delete the app and
 that folder. If Ripen is your desktop, turn that off in Settings first and visit each of your
 desktops once, so that your own wallpaper comes back everywhere.
+
+**On Windows**, in `%APPDATA%\Ripen`. Uninstall Ripen under Settings > Apps. Your sessions stay in that
+folder, in case you install it again, so delete it too if you don't need them.
 
 ## License
 
