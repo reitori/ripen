@@ -5,6 +5,7 @@ import { fmtTime } from '../shared/stats.js';
 import { Many, backdrop, many, one, quotes, theme } from './theme.js';
 import { themeSheet } from './theme-picker.js';
 import { rotationLabel, scheduleSheet } from './schedule.js';
+import { galleryCount, gallerySheet } from './gallery.js';
 import { linkMode, linkSheet } from './links.js';
 import { startTour } from './tour.js';
 import { googleSheet } from './plans.js';
@@ -53,6 +54,7 @@ export function drawSettings(go) {
     h('div', { class: 'group' }, link('Extras', 'A floating timer, and a search box for tags', null, labSheet), link('Bring In Your History', 'From Forest, Toggl Track or any CSV file', null, importSheet)),
     h('h3', {}, 'Appearance'),
     h('div', { class: 'group' }, link('Theme', 'Colors, background and the things you grow', theme.t.name, themeSheet),
+      link('Gallery', `The ${many()} you have collected so far, and what is still to find`, galleryCount(), gallerySheet),
       link('Theme Schedule', 'A different theme for each part of the day', rotationLabel(), scheduleSheet),
       theme.t.light && choice('Light or Dark', null, [['auto', here('Same as macOS', 'Same as Windows')], ['light', 'Light'], ['dark', 'Dark']], st.appearance, (v) => set({ appearance: v }))),
     h('h3', {}, 'Alarm and Notifications'),
@@ -105,6 +107,7 @@ function helpSheet() {
     ['What is a rare find?', `Now and then a finished session of 15 minutes or more grows something special. Focusing several days in a row makes it more likely, and after 20 sessions without one, the next is sure to be one.`],
     ['Why are they different sizes?', 'Longer sessions grow bigger ones. You can also drag and throw them.'],
     ['How do I look up a session?', `Double-click any ${one()}, on the home screen or in the summary. A panel slides in with its date, how much you finished and your note, which you can change there.`],
+    ['Where do I see everything I have collected?', `Open Settings and choose Gallery, under Appearance. It shows the ${many()} you have collected in this theme, and how many are still to find. Click one to read about it and to see every session that grew it. Each theme has a gallery of its own, filled by all your finished sessions.`],
     ['Where can I write down tasks?', `Press the button in the bottom left corner of the home screen, or ${command('T')}. Click the circle when a task is done, and click its text to change it. Clear takes finished tasks off the list. They stay in your logbook, on the day you finished them.`],
     ['How do I start a session from a task?', 'Press the three dots next to it, then Start Session. A stopwatch starts, and the time you spend is added up beside the task. After each hour Ripen asks if you are still working on it. Without an answer for five minutes, the session stops.'],
     ['Why are my habits in the task list?', 'So that you can tick them off there too. Every habit stands under Today, above your tasks, and each morning none of them is ticked off. A tick there is the same as one on the Habits page, in the logbook or on your iPhone. If you miss a day, nothing is carried over. The three dots start a session for a habit.'],

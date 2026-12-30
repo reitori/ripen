@@ -15,6 +15,7 @@ import { SCENES } from './scenes.js';
 import { drawPlates, watchPlates } from './plates.js';
 import { refreshPanel, savePanel } from './panel.js';
 import { refreshMarked } from './marks.js';
+import { refreshGallery } from './gallery.js';
 import { offerRecap } from './recap.js';
 import { hopTasks, refreshTasks, saveTasks, tasksPopup, tickTasks, wantHop } from './tasks.js';
 import { refreshFiles } from './goal-files.js';
@@ -96,7 +97,7 @@ const plain = () => (seen && view === 'home' && !overlayOpen() && !document.quer
 function drawAll() {
   draw();
   refreshChooser();
-  refreshPanel(); refreshMarked();
+  refreshPanel(); refreshMarked(); refreshGallery();
   refreshTasks();
   refreshGoogle(); refreshPhone();
   refreshFiles();

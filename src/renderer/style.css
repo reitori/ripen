@@ -254,6 +254,32 @@ input[type=range]::-webkit-slider-thumb { appearance: none; width: 20px; height:
 .marked .facts dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; font-size: 12.5px; }
 .marked .facts dt { color: var(--mid); }
 .marked + .always { display: block; margin-top: 12px; color: var(--mid); font-size: 11px; line-height: 1.4; }
+
+/* The gallery: every kind of piece in the theme, and one of them up close. */
+.gallery .sheet-body { min-height: min(300px, calc(100vh - 150px)); max-height: min(560px, calc(100vh - 150px)); scrollbar-width: none; }
+.gallery-page.tall { min-height: min(534px, calc(100vh - 176px)); }
+.gallery .segmented { margin-bottom: 14px; }
+.kepts { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px 6px; margin: 0 -8px; }
+.kept { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 8px 5px 10px; border-radius: 16px; text-align: center; }
+button.kept:hover { background: rgba(var(--ink),.06); }
+.kept b { font-size: 12.5px; font-weight: 750; line-height: 1.2; text-wrap: balance; overflow-wrap: anywhere; }
+.kept small { color: var(--mid); font-size: 11.5px; font-weight: 600; }
+.kept .rare { position: absolute; top: 6px; right: 6px; padding: 1px 8px 2px; font-size: 10px; }
+.missing .pic { filter: grayscale(1); opacity: .38; }
+.missing b, .secret b { color: var(--mid); }
+.secret .pic { display: grid; place-items: center; color: var(--mid); opacity: .5; }
+.gallery .back { display: inline-flex; align-items: center; gap: 5px; margin: -3px 0 4px -12px; }
+.closer { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 26px; align-items: start; }
+.closer .who { display: grid; justify-items: center; gap: 2px; text-align: center; }
+.closer h2 { font-size: 20px; line-height: 1.2; text-wrap: balance; }
+.closer .who p { color: var(--mid); }
+.closer .who .rare { margin-top: 9px; }
+.closer .says { display: grid; gap: 16px; padding-top: 14px; }
+.closer dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; font-size: 12.5px; }
+.closer dt { color: var(--mid); }
+.closer dd { overflow-wrap: anywhere; user-select: text; }
+.every { border-top: 1px solid rgba(var(--ink),.12); margin-top: 20px; padding-top: 15px; }
+.every h3 { font-size: 13px; font-weight: 800; margin-bottom: 12px; }
 .badge { justify-self: start; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 750; background: color-mix(in srgb, var(--tone) 17%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 55%, transparent); --tone: rgb(var(--ink)); }
 .badge.good { --tone: var(--calm); }
 .badge.care { --tone: var(--average); }

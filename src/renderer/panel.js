@@ -26,7 +26,7 @@ export function refreshPanel() {
 }
 
 const facts = (look, name) => section(entryFor(theme.t.facts, look.seed, name), theme.t.facts || {});
-const rareFacts = ({ rare }) => rare && section(rare.fact || entry({ text: `One of your ${many()} that turn up only now and then. Focusing every day brings them more often.` }), { title: rare.name });
+export const rareFacts = ({ rare }) => rare && section(rare.fact || entry({ text: `One of your ${many()} that turn up only now and then. Focusing every day brings them more often.` }), { title: rare.name });
 
 function contents() {
   const s = app.s.sessions.find((x) => x.id === open.id);

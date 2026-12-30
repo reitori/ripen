@@ -64,6 +64,26 @@ export function lookOf(session) {
   const rare = session.rare && kind === 'done' ? findOf(theme.t.pieces.rare, seed, at) : null;
   return { seed, progress, at, minutes: session.focusSec / 60, face: p.faceOf ? p.faceOf(seed, at) : seed % kindsAt(p.faces(kind), theme.t.pieces.added, at), rare };
 }
+/** How many kinds of pieces the theme on now tells apart: the ones it names, or its pictures. 1 when all are the same kind. */
+export function kindCount() {
+  const { names, added } = theme.t.pieces;
+  const n = names?.length ? painter('done').faces('done') : picturesFor('done').length;
+  return Math.max(1, kindsAt(n, added, Date.now()));
+}
+/** How a kind could look that nobody has grown yet. Some painters choose the kind from the seed, so this tries sessions until one fits. */
+let samples = { key: null, looks: [] };
+export function sampleOf(face) {
+  const key = `${theme.t.id}|${drawings}`;
+  if (samples.key !== key) {
+    samples = { key, looks: [] };
+    const start = Date.now(); const n = kindCount();
+    for (let i = 0, found = 0; found < n && i < 20000; i++) {
+      const look = lookOf({ id: `sample ${i}`, status: 'done', start, focusSec: 1500, plannedSec: 1500, mode: 'countdown' });
+      if (!samples.looks[look.face]) { samples.looks[look.face] = look; found += 1; }
+    }
+  }
+  return samples.looks[face] || { seed: face, progress: 1, minutes: 25, at: Date.now(), face, rare: null };
+}
 /** The same for a list or a grid, where most artwork keeps to its plainest face. */
 export const listLook = (session) => (painter(session.status).everyKind || session.rare ? lookOf(session) : { ...lookOf(session), face: 0 });
 /** What a session's piece is called, as [name, second name], in themes that name theirs. */
