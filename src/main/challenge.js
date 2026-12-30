@@ -10,6 +10,7 @@ import { EARLY_WAIT, canQuit, closes, endOf, isIts, readDays, readOpen } from '.
 import { videoOf } from '../shared/links.js';
 import { addDays } from '../shared/stats.js';
 import { isWin } from './core.js';
+import { Hiding } from './hide.js';
 import { tool } from './mac.js';
 import { browserAt, isBlank } from './pages.js';
 import { nameOf } from './system.js';
@@ -39,7 +40,7 @@ export class Challenge {
    * ended.
    */
   constructor({ store, pages, about, changed, over }) {
-    Object.assign(this, { store, pages, about, changed, over, recent: [], problem: null, busy: false });
+    Object.assign(this, { store, pages, about, changed, over, recent: [], problem: null, busy: false, hiding: new Hiding(changed) });
     const old = store.data.challenge;
     // `run` is the challenge that is on, `past` the ones before, and `open` what the person leaves open besides.
     // `run.quits` is there once the person has asked to end it early: the time when the wait is over.
@@ -48,15 +49,22 @@ export class Challenge {
 
   get on() { return !!this.data.run && Date.now() < endOf(this.data.run); }
 
-  /** For the windows. The titles in `recent` are only kept until Ripen quits. */
-  state() { return { ...this.data, recent: this.recent, problem: this.problem }; }
+  /** For the windows. The titles in `recent` are only kept until Ripen quits. `shown` says why nothing can be hidden on YouTube. */
+  state() { return { ...this.data, recent: this.recent, problem: this.problem, shown: this.hiding.problem }; }
 
   /** Notice that the time is up. Runs every two seconds, because a Mac that sleeps doesn't keep timers. */
   tick() {
+    this.hide();
     const { run } = this.data;
     if (!run || Date.now() < endOf(run)) return;
     this.finish(endOf(run));
     this.over(run, endOf(run) < run.until);
+  }
+
+  /** On YouTube the parts that lead from one video to the next are hidden for as long as it is in front. */
+  hide() {
+    const { page, app } = this.pages || {};
+    if (this.on && page?.url.startsWith('https://www.youtube.com/')) this.hiding.start(app, endOf(this.data.run)); else this.hiding.stop();
   }
 
   finish(at) {
@@ -74,6 +82,7 @@ export class Challenge {
   /** The page that is open in `app`. Closes it when it doesn't belong, as soon as that is certain. */
   look(page, app) {
     clearTimeout(this.again);
+    this.hide();
     if (page.restUntil > Date.now()) { this.wait(page.restUntil - Date.now()); return; }
     const waiting = this.pages.stale || isBlank(page); // the title of the page before, or none
     const found = closes(waiting && page.name ? { ...page, title: page.name } : page, this.data.open, readTitle);

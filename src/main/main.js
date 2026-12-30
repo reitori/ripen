@@ -53,7 +53,7 @@ const online = !RIPEN_PHONE ? cloudflare : {
 app.on('second-instance', (_e, args) => { if (args.includes(QUIT)) app.quit(); else showMain(); });
 app.on('activate', showMain);
 app.on('did-become-active', cameForward);
-app.on('will-quit', () => { globalShortcut.unregisterAll(); pages.stop(); restNow(); my.phone?.stop(); my.wallpaper?.quit(); });
+app.on('will-quit', () => { globalShortcut.unregisterAll(); pages.stop(); my.challenge?.hiding.stop(); restNow(); my.phone?.stop(); my.wallpaper?.quit(); });
 let ready = false; // to quit at once
 app.on('before-quit', (e) => {
   my.quitting = true;

@@ -19,6 +19,7 @@ export function challengeRow() {
 }
 
 const RULES = 'Ripen closes every video on YouTube and all of Reddit, all day long, with or without a session. Educational videos stay open: lectures, tutorials and shows that explain something. So do workouts to follow along with. Vlogs, entertainment and Shorts close.';
+const HIDES = 'On YouTube it also hides the home feed, suggestions, Shorts and comments until the challenge is over. There is no switch for that.';
 /** Links that stay open besides. */
 function openList(me, draft) {
   const { open } = app.s.challenge;
@@ -54,21 +55,21 @@ export function challengeSheet() {
     } }, 'Start Challenge');
     tell(n);
     return [
-      h('p', { class: 'prose' }, RULES), h('p', { class: 'prose' }, 'It only closes the tab. Ripen stays where it is. Ending a challenge early takes a wait of 24 hours.'),
+      h('p', { class: 'prose' }, RULES), !app.s.isWin && h('p', { class: 'prose' }, HIDES), h('p', { class: 'prose' }, 'It only closes the tab. Ripen stays where it is. Ending a challenge early takes a wait of 24 hours.'),
       h('div', { class: 'field' }, h('span', {}, 'How Long'), h('div', { class: 'challenge-length' }, segmented(LENGTHS, pick.typed ? null : pick.days, (v) => { Object.assign(pick, { days: v, typed: '' }); me.redraw(); }, 'How long'), own), end),
       atLogin(me), openList(me, draft),
       h('footer', {}, h('button', { class: 'btn', onclick: () => me.close() }, 'Not Now'), go),
     ];
   };
   const during = (me, run) => {
-    const { recent, problem } = app.s.challenge; const { linkError } = app.s;
+    const { recent, problem, shown } = app.s.challenge; const { linkError } = app.s;
     const done = Math.min(1, (Date.now() - run.start) / (run.until - run.start));
     return [
       h('div', { class: 'challenge-left' }, h('b', {}, `${timeLeft(endOf(run), Date.now())} left`), h('i', { style: { '--p': String(Math.max(0.015, done)) } }),
         h('small', {}, `${run.quits ? 'Ends early on' : 'Until'} ${when(endOf(run))}.${run.closed ? ` ${run.closed === 1 ? 'One page' : `${run.closed} pages`} closed so far.` : ''}`)),
       (linkError || problem) && h('p', { class: 'empty bad' }, linkError || problem),
       run.quits && h('p', { class: 'prose' }, `You asked to end this challenge early. Everything stays closed until then. If you keep it going, it runs until ${when(run.until)}.`),
-      h('p', { class: 'prose' }, RULES),
+      h('p', { class: 'prose' }, RULES), !app.s.isWin && h('p', { class: shown ? 'empty bad' : 'prose' }, shown || HIDES),
       atLogin(me),
       recent.length > 0 && h('div', { class: 'field' }, h('span', {}, 'Just Closed'), h('div', { class: 'group' }, recent.map((r) => h('div', { class: 'row' },
         h('span', { class: 'grow' }, h('b', {}, (r.title || WHY[r.why] || 'A video on YouTube').replace(/ - YouTube$/, '')), h('small', {}, r.channel || WHY[r.why] || 'YouTube')),

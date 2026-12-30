@@ -202,7 +202,6 @@ export function closes(page, open, read) {
   if (videoOf(url)) return isEducational(page, read) || isWorkout(page) ? null : { why: 'video', sure: false };
   if (at.host !== 'youtube.com') return { why: 'video', sure: true }; // YouTube TV and the like
   // The front page, channels, playlists and searches lead to the videos that are allowed, so these stay open, unless they are about games, shows and so on.
-  // OPEN QUESTION: should YouTube's front page close as well? Then videos can only be opened from a link, a playlist or a search.
   const query = searched(url);
   if (query && (isEducational({ title: query }, read) || isWorkout({ title: query }))) return null;
   const found = judge({ url, title }, { linkMode: 'some', linkTopics: ALL_BUT_VIDEOS, linkBlock: [], linkAllow: [] }, new Set(), { read });
