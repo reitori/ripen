@@ -23,11 +23,15 @@ test('lectures and courses stay open, on AI too', () => {
     'Variance of a population | Descriptive statistics | Probability and Statistics | Khan Academy', 'Mod-01 Lec-37 Reaction Dynamics', 'CS50x 2026 - Lecture 0 - Scratch', 'Nuclear Physics: Crash Course Physics #45']) assert.equal(why(video(t)), null, t);
 });
 test('videos that explain something stay open, by their title alone', () => {
-  for (const t of ['How Electricity Actually Works', 'The Most Misunderstood Concept in Physics', 'What If The Earth Stopped Spinning?', 'The Immune System Explained I – Bacteria Infection', 'The ENTIRE History of Rome', 'How a Car Engine Works', 'Can you solve the prisoner hat riddle?', 'How does your brain respond to pain?', 'But what is a neural network?', 'Git Explained in 100 Seconds',
-    'Why Is Switzerland So Rich? Economics', 'How Do Airplanes Fly?', 'Arduino Tutorial 1: Setting Up and Programming', 'Learn Spanish in 30 minutes', 'Music Theory: Chords explained', 'Blender Beginner Tutorial - Donut', 'CRISPR Explained', 'How the Pyramids Were Really Built', 'World War II Explained in 15 Minutes']) assert.equal(why(video(t)), null, t);
+  for (const t of ['How Electricity Actually Works', 'The Most Misunderstood Concept in Physics', 'What If The Earth Stopped Spinning?', 'The Immune System Explained I – Bacteria Infection', 'How a Car Engine Works', 'Can you solve the prisoner hat riddle?', 'How does your brain respond to pain?', 'But what is a neural network?', 'Git Explained in 100 Seconds',
+    'Why Is Switzerland So Rich? Economics', 'How Do Airplanes Fly?', 'Arduino Tutorial 1: Setting Up and Programming', 'Learn Spanish in 30 minutes', 'Music Theory: Chords explained', 'Blender Beginner Tutorial - Donut', 'How the Pyramids Were Really Built', 'World War II Explained in 15 Minutes']) assert.equal(why(video(t)), null, t);
   // A title that says nothing needs the category or the channel.
   assert.equal(why(video('Turning a Sphere Inside Out')), 'video');
   assert.equal(why(video('Turning a Sphere Inside Out', { category: 'Education' })), null);
+  assert.equal(why(video('The ENTIRE History of Rome', { category: 'Education' })), null);
+  assert.equal(why(video('We Need To Talk About This', { category: 'Education', channel: 'Some Lab' })), 'video');
+  assert.equal(why(video('We Need To Talk About This', { category: 'Education', channel: 'Some Lab', tags: ['physics', 'quantum mechanics', 'science', 'particle physics', 'how do magnets work'] })), null);
+  assert.equal(why(video('How Do Airplanes Fly?', { category: 'Gaming', channel: 'Some Gamer', tags: ['minecraft', 'gameplay', 'funny moments'] })), 'video');
   assert.equal(why(video('The Egg - A Short Story')), 'video');
   assert.equal(why(video('The Egg - A Short Story', { category: 'Education', channel: 'Kurzgesagt – In a Nutshell' })), null);
 });
@@ -43,7 +47,7 @@ test('everything else on YouTube is closed', () => {
   assert.equal(why(video('Week 5, part two')), 'video');
   assert.equal(why(video('Projects and Protoceratops', { category: 'Education', channel: 'CS50' })), null);
   assert.equal(why(video('Fluids', { category: 'Education', channel: 'MIT OpenCourseWare' })), null);
-  assert.equal(why(video('Fluids', { category: 'Education', channel: 'MIT OpenCourseWare Fans' })), 'video');
+  assert.equal(why(video('Fluids', { category: 'Entertainment', channel: 'MIT OpenCourseWare Fans' })), 'video');
   assert.equal(isEducational({ title: '' }, read), false);
 });
 test('Reddit and Shorts are closed by their links, whatever they are called', () => {

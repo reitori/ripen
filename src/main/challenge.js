@@ -77,10 +77,10 @@ export class Challenge {
     if (page.restUntil > Date.now()) { this.wait(page.restUntil - Date.now()); return; }
     const waiting = this.pages.stale || isBlank(page); // the title of the page before, or none
     const found = closes(waiting && page.name ? { ...page, title: page.name } : page, this.data.open, readTitle);
+    const video = videoOf(page.url);
+    if (video && !page.asked && !found?.sure) { this.about(page, app, video); return; } // it looks again with the answer
     if (!found) return; // links.js looks again when the link or the title changes
     if (!found.sure) {
-      const video = videoOf(page.url);
-      if (video && !page.asked) { this.about(page, app, video); return; } // it looks again with the answer
       const age = Date.now() - this.pages.since;
       if (video && !page.told && age < SLOW) { this.wait(SLOW - age); return; }
       if (waiting && !page.name && age < SLOW) { this.wait(SLOW - age); return; }

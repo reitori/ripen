@@ -47,7 +47,10 @@ const CHANNELS = words(`mit (?:opencourseware|open learning|ocw) | mitx(?: video
   | brian douglas | steve brunton | 3blue1brown | andrej karpathy | statquest with josh starmer | deeplearningai | abdul bari | flipping physics | socratica | michael penn | dr peyam | brithemathguy | mathologer | stand-up maths | numberphile2? | computerphile | sixty symbols | periodic videos | welch labs | reducible | tyler dewitt | amoeba sisters | ninja nerd | osmosis.* | armando hasudungan | cognito | freesciencelessons
   | corey schafer | sentdex | tech with tim | traversy media | programming with mosh | web dev simplified | the coding train | fireship | the cherno | eevblog2? | greatscott! | afrotechmods | the efficient engineer | sabin civil engineering | lesics | branch education | practical engineering | real engineering
   | veritasium | vsauce | kurzgesagt.* | smartereveryday | ted-ed | scishow(?: space| psych)? | minutephysics | minuteearth | be smart | it's okay to be smart | pbs (?:space time|eons|terra) | nova pbs official | deep look | physics girl | steve mould | looking glass universe | up and atom | domain of science | scienceclic english | real science | astrum | cool worlds | anton petrov | history of the (?:universe|earth) | sabine hossenfelder | two minute papers | nasa goddard
-  | cgp grey | wendover productions | half as interesting | polymatter | economics explained | reallifelore | geography now | tom scott | art of the problem | asianometry | new mind | curious droid | oversimplified | extra history | historia civilis | history matters | kings and generals | epic history(?: tv)? | the armchair historian | langfocus | bbc learning english.* | english with lucy | easy (?:german|spanish|french|italian|japanese|korean)`);
+  | cgp grey | wendover productions | half as interesting | polymatter | economics explained | reallifelore | geography now | tom scott | art of the problem | asianometry | new mind | curious droid | oversimplified | extra history | historia civilis | history matters | kings and generals | epic history(?: tv)? | the armchair historian | langfocus | joe scott | the action lab | networkchuck | megaprojects | sideprojects | startalk | isaac arthur | floatheadphysics | sandrhoman history | historymarche | simple history | geography by geoff | flammable maths | zach star | andy math | how history works
+  | the b1m | today i found out | the operations room | institute of human anatomy | invicta | modern mba | mark felton productions | usefulcharts | big think | religionforbreakfast | money & macro | toldinstone | tierzoo | miniminuteman | the plain bagel | bizarre beasts | alexander bromley | animalogic | languagejones | timeline - world history documentaries | the history guy.* | city beautiful | casual geographic | biographics | geographics | big old boats | drachinifel | indently
+  | nick chapsas | core dumped | low level | upir | dr geoff lindsey | casual navigation | knowledgia | voices of the past | the great war | military (?:aviation history|history visualized) | gdquest | javascript mastery | powercert animated videos | north 02 | olly richards | audio university | brackeys | railways explained | very normal | chronicle - medieval history documentaries | plainly difficult | extinctzoo | tasting history with max miller | stewart hicks | general knowledge | alternatehistoryhub | dan davis history | real time history
+  | undecided with matt ferrell | coldfusion | dr\\. becky | primal space | simon clark | arvin ash | the thought emporium | dr ben miles | plasma channel | lindsay nikole | ziroth | engineezy | chubbyemu | james bruton | learn linux tv | devops toolbox | t\\. folse nuclear | bobbybroccoli | melodysheep | everyday astronaut | tom stanton | journey to the microcosmos | christian lempa | modern software engineering | rational animations | mentour (?:pilot|now!) | robwords | jago hazzard | rmtransit | 12tone | adam neely | bbc learning english.* | english with lucy | easy (?:german|spanish|french|italian|japanese|korean)`);
 const isLessons = (channel) => { const name = plain(channel); return !!name && name.match(CHANNELS)?.[0] === name; };
 
 /** What only a lecture or a course says about itself. MIT's own numbers, such as 6.002, are among them. */
@@ -99,26 +102,35 @@ const FILED = { Education: 1.5, 'Science & Technology': 0.5, 'Howto & Style': -1
 /** Topics that nothing educational comes from, and AI Doom and Feeling Behind, which only a lecture is allowed to be about. */
 const [NEVER, DREAD] = [['games', 'adult', 'shows', 'gossip', 'shopping'], ['doom', 'behind']].map((ids) => TOPICS.filter((t) => ids.includes(t.id) && t.sure));
 
-/**
- * How much a video looks educational. From BAR on it stays open. There are two ways to
- * get there. A lecture says that it is one, or names a subject and sounds like teaching.
- * Anything else has to explain something that there is to know about, and sound like it.
- * `read` is readTitle in main/titles.js.
- */
-export function learnScore({ title, category = null, channel = '' }, read) {
-  const own = title.replace(/ - YouTube$/, ''); const name = plain(own);
-  if (!name) return 0;
-  if (isLessons(channel)) return 9;
+/** What the words of a title say: how much it looks like a lecture, and how much like any other video that explains something. */
+export function hints(own, read) {
+  const name = plain(own);
   const sound = read ? read(own) : { learn: 0, music: 0, games: 0, sports: 0 };
   const [fun, sells, news, loud] = [FUN, SELLS, NEWS, LOUD].map((re) => hits(name, re));
   const against = between(0, sound.games, 3) + between(0, sound.music + 1, 3) + between(0, sound.sports, 3) + (NEVER.some((t) => weigh(t, name)[0] >= 2) ? 3 : 0) + 4 * Math.min(2, fun);
   const says = hits(name, SHOWS) + hits(name, LECTURE) + hits(name, COURSEWORK); const science = hits(name, SCIENCE); const subject = Math.min(3, (SUBJECT.test(name) ? 1 : 0) + science); const numbered = hits(name, NUMBERED) > 0;
   const study = STUDY.test(name); const teaches = hits(name, TEACHES) > 0;
+  // A subject such as Linux or ancient Rome makes no lecture, unless something says that it is taught.
   const lecture = !says && !science && !numbered && !(subject && (study || teaches)) ? -9
     : (says ? 4 : 0) + (says > 1 ? 1 : 0) + subject * 1.5 + (study ? 1 : 0) + (numbered ? 1.5 : 0) + (teaches ? 1 : 0) + between(-2.5, sound.learn * 0.6, 2) - Math.min(4, 2 * (sells + news));
   const explains = hits(name, EXPLAINS) + (study ? 1 : 0); const known = hits(name, KNOWLEDGE) + subject + (hits(name, EXPLAINS) ? Math.min(1, hits(name, PLACES)) : 0);
   const lesson = (explains || known ? 0.1 : -0.75) + 1.25 * Math.min(2, explains) + Math.min(2.5, known) + between(-3, sound.learn * 0.75, 3) - Math.min(6, 2 * sells + 2 * news) - Math.min(1.5, 0.75 * loud) - (DREAD.some((t) => weigh(t, name)[0] >= 2) ? 3 : 0);
-  return Math.max(lecture, lesson) - against + (FILED[category] ?? 0);
+  return { lecture: lecture - against, lesson: lesson - against };
+}
+
+/** Where readTaught() is sure enough: with only the title to go by, and with what YouTube says about the video. */
+const [ALONE, WITH_MORE] = [-0.7, 0];
+/**
+ * How much a video looks educational. From BAR on it stays open. `tags` are the words it was given on YouTube.
+ * `read` is readTitle in main/titles.js. Without it only the lists above count.
+ */
+export function learnScore({ title, category = null, channel = '', tags = [] }, read) {
+  const own = title.replace(/ - YouTube$/, '');
+  if (!plain(own)) return 0;
+  if (isLessons(channel)) return 9;
+  const { lecture, lesson } = hints(own, read);
+  const taught = read?.taught ? BAR + read.taught(own, { lesson, category, channel, tags }) - (category ? WITH_MORE : ALONE) : lesson + (FILED[category] ?? 0);
+  return Math.max(lecture + (FILED[category] ?? 0), taught);
 }
 export const BAR = 2;
 export const isEducational = (video, read) => learnScore(video, read) >= BAR;

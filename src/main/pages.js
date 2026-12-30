@@ -101,20 +101,20 @@ const closing = (b) => `on run argv
 end run`;
 
 // What YouTube says about the video that is open: its id, category, channel, the channel's
-// address and the title, a line each. It only reads what the page already holds, and starts
+// address, the title and its tags, a line each. It only reads what the page already holds, and starts
 // with "early" while the category isn't there yet. The page knows the title before the tab
 // shows it. Browsers that don't let another app do this answer with an error, and then the
 // title of the tab has to do.
 const ABOUT_VIDEO = `(function () { try {
   var id = new URLSearchParams(location.search).get('v') || location.pathname.split('/').pop();
-  var has = function (t) { return t && t.indexOf(id) >= 0; }; var kind = '', by = '', name = '';
+  var has = function (t) { return t && t.indexOf(id) >= 0; }; var kind = '', by = '', name = '', tags = [];
   var p = document.getElementById('movie_player'), r = p && p.getPlayerResponse && p.getPlayerResponse();
-  if (r && r.videoDetails && r.videoDetails.videoId === id) { kind = r.microformat ? r.microformat.playerMicroformatRenderer.category : ''; by = r.videoDetails.author; name = r.videoDetails.title; }
+  if (r && r.videoDetails && r.videoDetails.videoId === id) { kind = r.microformat ? r.microformat.playerMicroformatRenderer.category : ''; by = r.videoDetails.author; name = r.videoDetails.title; tags = r.videoDetails.keywords || []; }
   if (!kind) document.querySelectorAll('script[type=\\"application/ld+json\\"]').forEach(function (s) { try { var d = JSON.parse(s.textContent); if (has(s.textContent) && d.genre) { kind = d.genre; by = d.author || ''; name = d.name || ''; } } catch (e) {} });
   if (!kind) { var m = document.querySelector('meta[itemprop=genre]'), v = document.querySelector('meta[itemprop=identifier], meta[itemprop=videoId]'); if (m && v && v.content === id) kind = m.content; }
   if (!kind) for (var s of document.scripts) { var t = s.textContent; if (t.indexOf('videoDetails\\":{\\"videoId\\":\\"' + id) >= 0) { var c = t.match(/category\\":\\"([^\\"]+)/); if (c) { kind = JSON.parse('\\"' + c[1] + '\\"'); break; } } }
   var a = document.querySelector('ytd-watch-metadata ytd-channel-name a, #owner ytd-channel-name a');
-  return [(kind ? 'video ' : 'early ') + id, kind, by || (a ? a.textContent.trim() : ''), a ? a.getAttribute('href') : '', name].join(String.fromCharCode(10));
+  return [(kind ? 'video ' : 'early ') + id, kind, by || (a ? a.textContent.trim() : ''), a ? a.getAttribute('href') : '', name, tags.slice(0, 15).join(' , ').replace(/\\\\s+/g, ' ').slice(0, 400)].join(String.fromCharCode(10));
 } catch (e) { return 'early'; } })()`.replace(/\n\s*/g, ' ');
 const asking = (b) => `on run
 	repeat 12 times
@@ -132,14 +132,14 @@ const asking = (b) => `on run
 	end repeat
 	return said
 end run`;
-/** { category, channel, channelKey, name } from the answer about the video `id`, or null. */
+/** { category, channel, channelKey, name, tags } from the answer about the video `id`, or null. */
 export function readVideo(said, id) {
   let t = String(said ?? '').trim();
   if (/^".*"$/s.test(t)) try { t = JSON.parse(t); } catch { return null; }
-  const [first, category, channel, link, name] = t.split(/\r\n|\n|\r/).map((x) => x.trim());
+  const [first, category, channel, link, name, tags] = t.split(/\r\n|\n|\r/).map((x) => x.trim());
   if (first !== `video ${id}` && first !== `early ${id}`) return null;
   const at = /^(?:https?:\/\/www\.youtube\.com)?\/(@[^/?#\s]+|channel\/[\w-]+)/.exec(link || '')?.[1];
-  return { category: category || null, channel: channel || '', channelKey: at ? `youtube.com/${at}` : null, name: name || null };
+  return { category: category || null, channel: channel || '', channelKey: at ? `youtube.com/${at}` : null, name: name || null, tags: tags ? tags.split(' , ') : [] };
 }
 
 /** One line from the script: { page }, { error, code } or null. */

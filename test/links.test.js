@@ -45,7 +45,7 @@ test('the category of a video decides when it is known', () => {
   assert.equal(seen('How to Make a Platformer in Unity, full tutorial for beginners', { category: 'Gaming' }), null);
   assert.ok(seen('You Are Wasting Your 20s', { category: 'Education' }));
   // An answer counts for the channel, and so does a link to it on either list.
-  const v = { ...video('one more time'), category: 'Gaming', channel: 'Some Gamer', channelKey: 'youtube.com/@SomeGamer', name: null };
+  const v = { ...video('one more time'), category: 'Gaming', channel: 'Some Gamer', channelKey: 'youtube.com/@SomeGamer', name: null, tags: [] };
   assert.equal(judge(v, st(), new Set(), { read }).key, 'youtube.com/@SomeGamer');
   assert.equal(judge(v, st(), new Set(['youtube.com/@SomeGamer']), { read }), null);
   assert.equal(judge(v, st({ linkAllow: ['youtube.com/@somegamer'] }), new Set(), { read }), null);
@@ -92,10 +92,10 @@ test('the morning starts once a day, with the first use after a rest', () => {
   assert.equal(startsMorning({ used: at(-5), day: '2026-12-26' }, at(2)), false);
 });
 test('what the browser says about a video', () => {
-  const said = { category: 'Gaming', channel: 'Some Gamer', channelKey: 'youtube.com/@SomeGamer', name: null };
+  const said = { category: 'Gaming', channel: 'Some Gamer', channelKey: 'youtube.com/@SomeGamer', name: null, tags: [] };
   assert.deepEqual(readVideo('video abc\nGaming\nSome Gamer\n/@SomeGamer\n', 'abc'), said);
   assert.deepEqual(readVideo(JSON.stringify('video abc\nGaming\nSome Gamer\n/@SomeGamer'), 'abc'), said);
-  assert.deepEqual(readVideo('early abc\n\nSome Gamer\n/@SomeGamer\nhe did it', 'abc'), { category: null, channel: 'Some Gamer', channelKey: 'youtube.com/@SomeGamer', name: 'he did it' });
+  assert.deepEqual(readVideo('early abc\n\nSome Gamer\n/@SomeGamer\nhe did it\nphysics , how magnets work', 'abc'), { category: null, channel: 'Some Gamer', channelKey: 'youtube.com/@SomeGamer', name: 'he did it', tags: ['physics', 'how magnets work'] });
   assert.equal(readVideo('video other\nGaming\nx\n/@x', 'abc'), null); // the page has moved on
   assert.equal(readVideo('missing value', 'abc'), null);
 });

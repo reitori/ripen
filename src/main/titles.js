@@ -34,3 +34,31 @@ export function readTitle(title) {
   }
   return Object.fromEntries(asks.map((ask, k) => [ask, base[k] + sum[k] * scale[k]]));
 }
+
+let taught;
+function loadTaught() {
+  const { title, tags, channel, ...rest } = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '../shared/teach-words.json'), 'utf8'));
+  const table = ({ words, weights }) => { const raw = Buffer.from(weights, 'base64'); return new Map(words.split('|').map((w, i) => [w, raw.readInt8(i)])); };
+  return { ...rest, title: table(title), tags: table(tags), channel: table(channel) };
+}
+/** The words of the tags that a video was given. Those that only repeat the name of its channel say nothing about it. */
+function tagWords(tags, channel) {
+  const own = plain(channel);
+  const about = tags.filter((t) => { const p = plain(t); return p && !own.includes(p) && !(own && p.includes(own)); });
+  return new Set(plain(about.join(' , ').slice(0, 300)).match(/[a-z0-9+#']+/g));
+}
+/**
+ * How much a video looks like it explains something: above 0 when it likely does. `lesson` is
+ * what its title says by itself (see hints() in shared/challenge.js). The category, the tags and
+ * the words in the name of the channel say much more, when they are known.
+ */
+export function readTaught(title, { lesson, category = null, channel = '', tags = [] }) {
+  const { base, filed, scale, ...table } = (taught ||= loadTaught());
+  const within = (n, most) => Math.max(-6, Math.min(most, n));
+  let sum = 0;
+  const add = (from, words) => { for (const w of words) sum += from.get(w) || 0; };
+  add(table.title, features(title));
+  if (category) { add(table.tags, tagWords(tags, channel)); add(table.channel, new Set(plain(channel).match(/[a-z]+/g))); }
+  return base + sum * scale + within(lesson, 8) * table.lesson + within(readTitle(title).learn, 6) * table.learn + (category ? filed[category] || 0 : 0);
+}
+readTitle.taught = readTaught; // what is given readTitle can ask for this too
