@@ -18,7 +18,8 @@ month is over.
   next to your focus sessions, or one over the other. Read only: paste a calendar's address, or sign in
   with a key of your own that Ripen helps you make.
 - **A logbook** with big goals, a score for each day, and habits to tick off.
-- **Tasks for today and goals for the week.** Start a session right from one, and see how much time went into it. Goals for a whole semester or year come in from a file.
+- **A gallery** of everything you have collected in each theme, and what is still to find.
+- **Tasks for today and goals for the week**, with your daily habits beside them. Start a session right from one, and see how much time went into it. Goals for a whole semester or year come in from a file.
 - **A skill tree** to plan how you get to a big goal: add the skills it takes, connect them, and mark each one as you learn it.
 - **Fewer distractions:** app blocking, a pop-up that asks "Are you on track?" on distracting pages, and on a Mac
   Do Not Disturb while you focus. The pop-up stays quiet during workouts.
@@ -26,7 +27,7 @@ month is over.
   becomes your wallpaper. Your own comes back when you quit Ripen, or turn off **Match the
   Wallpaper** or **Use Ripen as My Desktop** under Settings > Your Mac.
 - **On your iPhone, too:** the timer, today's tasks and your habits, in a small web app that you add to the
-  Home Screen. Ripen puts it into your own free Cloudflare account, see Settings > iPhone. Your statistics,
+  Home Screen. It can remind you to rate your day. Ripen puts it into your own free Cloudflare account, see Settings > iPhone. Your statistics,
   ratings and notes stay on your computer.
 - **White noise** from real recordings of rain, waves, a campfire and more.
 - **Yours alone:** no ads, no tracking, and no account with us. Everything stays on your computer, unless you turn on
@@ -38,12 +39,11 @@ Ripen needs macOS 13 or later, or 64-bit Windows 10 or 11.
 
 | For | File |
 | --- | --- |
-| Mac with an M1 or newer | [Ripen-Apple-silicon.zip](../../releases/download/v1.11.0/Ripen-Apple-silicon.zip) (1.11.0) |
-| Mac with an Intel chip | [Ripen-Intel.zip](../../releases/download/v1.11.0/Ripen-Intel.zip) (1.11.0) |
-| Windows PC | [Ripen-Windows-Setup.exe](../../releases/download/v1.14.0/Ripen-Windows-Setup.exe) (1.14.0) |
+| Mac with an M1 or newer | [Ripen-Apple-silicon.zip](../../releases/latest/download/Ripen-Apple-silicon.zip) |
+| Mac with an Intel chip | [Ripen-Intel.zip](../../releases/latest/download/Ripen-Intel.zip) |
+| Windows PC | [Ripen-Windows-Setup.exe](../../releases/latest/download/Ripen-Windows-Setup.exe) |
 
-The Mac files are an older version for now, without habits, weekly goals, Google Calendar and
-the iPhone app. To have those on a Mac, [build it yourself](#build-it-yourself).
+What is new in each version is on the [releases page](../../releases).
 
 ### On a Mac
 
@@ -105,6 +105,9 @@ sessions are kept elsewhere and stay.
 
 `npm run package` also works on Linux with
 [rcodesign](https://github.com/indygreg/apple-platform-rs) for the signing.
+
+GitHub builds the downloads by itself when a version tag such as `v1.14.7` is pushed, see
+[release.yml](.github/workflows/release.yml).
 
 [ARCHITECTURE.md](ARCHITECTURE.md) explains how the code is put together, and
 [src/themes/README.md](src/themes/README.md) how to make a theme.
