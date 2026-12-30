@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { closes, isIts, isLecture, readDays, readOpen, timeLeft } from '../src/shared/challenge.js';
+import { closes, isIts, isEducational, readDays, readOpen, timeLeft } from '../src/shared/challenge.js';
 import { Challenge } from '../src/main/challenge.js';
 import { readTitle as read } from '../src/main/titles.js';
 
@@ -22,16 +22,29 @@ test('lectures and courses stay open, on AI too', () => {
     'Kirchhoff\'s Voltage Law - KVL Circuits, Loop Rule & Ohm\'s Law - Series Circuits, Physics', 'Thevenin\'s theorem explained with solved examples', 'Op-Amp: Gain Bandwidth Product and Frequency Response', 'Physics - Gauss\' Law (5 of 11) Infinite Plane Sheet of a Charge', 'Linear algebra, lecture 1', 'Python for Beginners: Full Course',
     'Variance of a population | Descriptive statistics | Probability and Statistics | Khan Academy', 'Mod-01 Lec-37 Reaction Dynamics', 'CS50x 2026 - Lecture 0 - Scratch', 'Nuclear Physics: Crash Course Physics #45']) assert.equal(why(video(t)), null, t);
 });
+test('videos that explain something stay open, by their title alone', () => {
+  for (const t of ['How Electricity Actually Works', 'The Most Misunderstood Concept in Physics', 'What If The Earth Stopped Spinning?', 'The Immune System Explained I – Bacteria Infection', 'The ENTIRE History of Rome', 'How a Car Engine Works', 'Can you solve the prisoner hat riddle?', 'How does your brain respond to pain?', 'But what is a neural network?', 'Git Explained in 100 Seconds',
+    'Why Is Switzerland So Rich? Economics', 'How Do Airplanes Fly?', 'Arduino Tutorial 1: Setting Up and Programming', 'Learn Spanish in 30 minutes', 'Music Theory: Chords explained', 'Blender Beginner Tutorial - Donut', 'CRISPR Explained', 'How the Pyramids Were Really Built', 'World War II Explained in 15 Minutes']) assert.equal(why(video(t)), null, t);
+  // A title that says nothing needs the category or the channel.
+  assert.equal(why(video('Turning a Sphere Inside Out')), 'video');
+  assert.equal(why(video('Turning a Sphere Inside Out', { category: 'Education' })), null);
+  assert.equal(why(video('The Egg - A Short Story')), 'video');
+  assert.equal(why(video('The Egg - A Short Story', { category: 'Education', channel: 'Kurzgesagt – In a Nutshell' })), null);
+});
+test('sounding clever is not enough', () => {
+  for (const t of ['The Rise and Fall of Vine', 'Why The Marvel Universe Failed', 'What Happened to PewDiePie?', 'The History of Minecraft Speedrunning', 'Elden Ring Lore Explained', 'Oppenheimer (2023) Explained in 10 Minutes', 'How to Get Rich in Your 20s', 'How To Stop Wasting Your Life', 'AI Is About To End Everything', 'Joe Rogan Experience #2100 - Elon Musk', 'Breaking: Ukraine war latest',
+    'I Survived The Deadliest Places On Earth', 'World\'s Strongest Magnet!', 'How Taylor Swift Broke The Internet', '10 Habits That Changed My Life', 'The Deadliest Serial Killer in America', 'Best Laptops of 2026', 'Study With Me 2 Hours', 'Learn Colors with Ice Cream for Kids']) assert.equal(why(video(t)), 'video', t);
+});
 test('everything else on YouTube is closed', () => {
-  for (const t of ['GTA 6 Gameplay', 'he actually did it', 'I Bought The Cheapest House In America', 'What If The Earth Stopped Spinning?', 'The Egg - A Short Story', 'Why Is It So Hard To Make A Movie?', 'lofi hip hop radio - beats to relax/study to', 'One More Time (Official Video)', 'You Are Wasting Your 20s', 'AI will take EVERY job',
-    'My mom lectures me about my grades', 'Prank on my professor during lecture', 'Reacting to MIT lectures', 'Top 10 Craziest Lectures Gone Wrong', 'The ENTIRE History of Rome', 'iPhone 18 Review', 'NBA Finals Highlights', 'I Tried MIT for a Day', 'Day in the Life of an MIT Student']) assert.equal(why(video(t)), 'video', t);
+  for (const t of ['GTA 6 Gameplay', 'he actually did it', 'I Bought The Cheapest House In America', 'The Egg - A Short Story', 'Why Is It So Hard To Make A Movie?', 'lofi hip hop radio - beats to relax/study to', 'One More Time (Official Video)', 'You Are Wasting Your 20s', 'AI will take EVERY job',
+    'My mom lectures me about my grades', 'Prank on my professor during lecture', 'Reacting to MIT lectures', 'Top 10 Craziest Lectures Gone Wrong', 'iPhone 18 Review', 'NBA Finals Highlights', 'I Tried MIT for a Day', 'Day in the Life of an MIT Student']) assert.equal(why(video(t)), 'video', t);
   // What YouTube itself says counts against a title that only sounds right, and a channel of lessons counts for one that doesn't.
   assert.equal(why(video('Circuits', { category: 'Music' })), 'video');
   assert.equal(why(video('Week 5, part two')), 'video');
   assert.equal(why(video('Projects and Protoceratops', { category: 'Education', channel: 'CS50' })), null);
   assert.equal(why(video('Fluids', { category: 'Education', channel: 'MIT OpenCourseWare' })), null);
   assert.equal(why(video('Fluids', { category: 'Education', channel: 'MIT OpenCourseWare Fans' })), 'video');
-  assert.equal(isLecture({ title: '' }, read), false);
+  assert.equal(isEducational({ title: '' }, read), false);
 });
 test('Reddit and Shorts are closed by their links, whatever they are called', () => {
   for (const u of ['https://www.reddit.com/', 'https://old.reddit.com/r/ECE/comments/1/a', 'https://redd.it/abc', 'https://v.redd.it/abc', 'https://reddit.com/search?q=6.002']) assert.deepEqual(closes({ url: u, title: 'MIT 6.002 lecture 1' }, [], read), { why: 'reddit', sure: true }, u);
@@ -61,11 +74,13 @@ test('what is left open, by video, playlist, channel and community', () => {
   assert.equal(why({ url: 'https://old.reddit.com/r/ece/comments/1', title: 'x' }, ['reddit.com/r/ECE']), null);
   assert.equal(why({ url: 'https://www.reddit.com/r/ECEmemes', title: 'x' }, ['reddit.com/r/ECE']), 'reddit');
 });
-test('a workout video stays open during a workout, and nothing else does', () => {
-  const on = (title, training) => closes(video(title), [], read, training)?.why ?? null;
-  assert.equal(on('20 Minute Full Body HIIT Workout, No Equipment', true), null);
-  assert.equal(on('20 Minute Full Body HIIT Workout, No Equipment', false), 'video');
-  assert.equal(on('GTA 6 Gameplay', true), 'video');
+test('a workout to follow along with stays open, and shows about fitness do not', () => {
+  for (const t of ['20 Min Full Body HIIT Workout | No Equipment', 'Yoga With Adriene - Home - Day 1', '10 Min Morning Stretch Routine', '15 MIN BEGINNER PILATES', 'How to Squat: Perfect Form for Beginners', 'The PERFECT Push Up | Do it right!', '7 Minute Workout', '5 Best Lower Back Pain Relief Exercises', 'Day 7 - 30 Day Yoga Challenge', '1 Mile Happy Walk | Walk at Home',
+    '30 min Upper Body Strength - Follow Along']) assert.equal(why(video(t)), null, t);
+  for (const t of ['I Did 100 Push-Ups a Day For 30 Days', 'I Tried Chris Hemsworth\'s Workout', 'Gym Motivation - Workout Music Mix 2026', 'My Insane Body Transformation', 'What I Eat in a Day to Stay Shredded', '1000 Squats Challenge', 'CBUM Leg Day Vlog | 4 Weeks Out', 'Reacting to TikTok Workouts', 'Epic Gym Fails Compilation', 'Ranking Every Exercise Tier List',
+    'We Survived The Navy SEAL Workout', 'The Final Stretch']) assert.equal(why(video(t)), 'video', t);
+  assert.equal(why(video('Pull Up Tutorial for Beginners', { category: 'Gaming' })), 'video');
+  assert.equal(at('https://www.youtube.com/results?search_query=20+minute+yoga', '20 minute yoga - YouTube'), null);
 });
 test('lengths and the time that is left', () => {
   assert.deepEqual(['14', ' 3 ', 365, 0, 366, '1.5', '', 'two', null, -2].map(readDays), [14, 3, 365, null, null, null, null, null, null, null]);

@@ -1,6 +1,6 @@
 // The challenge: for as many days as the person chose, a page on YouTube or Reddit that
-// isn't a lecture is closed, all day long and without a word. Ripen never comes to the
-// front for it. What counts as a lecture is in shared/challenge.js.
+// isn't educational or a workout is closed, all day long and without a word. Ripen never comes to the
+// front for it. What stays open is in shared/challenge.js.
 //
 // links.js tells it about the page that is open (`look`), and everything else about it is
 // in this file, so that the branch `challenge` can take in each new version of Ripen.
@@ -36,12 +36,12 @@ export class Challenge {
   /**
    * `store` holds the data. `pages` is the one in links.js, and `about(page, app, video)` asks the browser for a video's
    * channel and category. `changed()` saves and tells the windows, `over(run, early)` hears about a challenge that has
-   * ended, and `training()` says whether a workout session is running.
+   * ended.
    */
-  constructor({ store, pages, about, changed, over, training }) {
-    Object.assign(this, { store, pages, about, changed, over, training, recent: [], problem: null, busy: false });
+  constructor({ store, pages, about, changed, over }) {
+    Object.assign(this, { store, pages, about, changed, over, recent: [], problem: null, busy: false });
     const old = store.data.challenge;
-    // `run` is the challenge that is on, `past` the ones before, and `open` what stays open besides lectures.
+    // `run` is the challenge that is on, `past` the ones before, and `open` what the person leaves open besides.
     // `run.quits` is there once the person has asked to end it early: the time when the wait is over.
     this.data = store.data.challenge = { run: old?.run || null, past: old?.past || [], open: old?.open || [] };
   }
@@ -68,7 +68,7 @@ export class Challenge {
   }
 
   /** Whether the challenge decides about this page. Then nobody else does, so no pop-up comes. */
-  // OPEN QUESTION: this covers YouTube and Reddit only, and there it also stands above the morning block, so that lectures open in the morning too. On other distracting pages the pop-up in a session and the morning block still bring Ripen forward, if they are turned on. Should those only close the tab too while a challenge runs?
+  // OPEN QUESTION: this covers YouTube and Reddit only, and there it also stands above the morning block, so that lessons and workouts open in the morning too. On other distracting pages the pop-up in a session and the morning block still bring Ripen forward, if they are turned on. Should those only close the tab too while a challenge runs?
   takes(page) { return this.on && isIts(page.url); }
 
   /** The page that is open in `app`. Closes it when it doesn't belong, as soon as that is certain. */
@@ -76,7 +76,7 @@ export class Challenge {
     clearTimeout(this.again);
     if (page.restUntil > Date.now()) { this.wait(page.restUntil - Date.now()); return; }
     const waiting = this.pages.stale || isBlank(page); // the title of the page before, or none
-    const found = closes(waiting && page.name ? { ...page, title: page.name } : page, this.data.open, readTitle, this.training());
+    const found = closes(waiting && page.name ? { ...page, title: page.name } : page, this.data.open, readTitle);
     if (!found) return; // links.js looks again when the link or the title changes
     if (!found.sure) {
       const video = videoOf(page.url);
@@ -136,7 +136,7 @@ export class Challenge {
     /** Take that back. Asking later starts a whole new wait. */
     keepChallenge: () => { if (!this.on) return; delete this.data.run.quits; this.changed(); },
     /** Leave a video, a channel, a playlist or a community open. */
-    // OPEN QUESTION: this also works while a challenge runs, because a real lecture could be closed by mistake. Should the list be locked instead once it has started?
+    // OPEN QUESTION: this also works while a challenge runs, because a real lesson could be closed by mistake. Should the list be locked instead once it has started?
     leaveOpen: (text) => {
       const rule = readOpen(String(text));
       if (!rule) throw new Error('Paste the link of a video, a playlist, a channel with an @, or a community on Reddit.');
@@ -145,7 +145,7 @@ export class Challenge {
       return rule;
     },
     closeAgain: (rule) => { this.data.open = this.data.open.filter((r) => r !== rule); this.changed(); },
-    /** It was a lecture after all: leave it open from now on, and open it again. */
+    /** It was closed by mistake: leave it open from now on, and open it again. */
     openAgain: async (id) => {
       const it = this.recent.find((r) => r.id === id);
       if (!it?.opens) return;

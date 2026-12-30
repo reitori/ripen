@@ -1,6 +1,6 @@
 // The challenge in Settings: how long it takes, what stays open, and what was closed.
 // The main process does the work (main/challenge.js) and shared/challenge.js decides
-// what is a lecture. The row and the sheet are the only places where it shows.
+// what stays open. The row and the sheet are the only places where it shows.
 import { cmd, confirmSheet, h, icon, segmented, sheet, toast, toggle } from './ui.js';
 import { app } from './state.js';
 import { EARLY_WAIT, FIRST_LENGTH, LENGTHS, MAX_DAYS, MIN_DAYS, canQuit, endOf, readDays, readOpen, timeLeft } from '../shared/challenge.js';
@@ -14,12 +14,12 @@ const running = () => { const { run } = app.s.challenge; return run && endOf(run
 export function challengeRow() {
   const run = running(); const { problem } = app.s.challenge;
   return [run ? 'Your Challenge' : 'Start a Challenge',
-    run ? app.s.linkError || problem || (run.quits ? `Ends early on ${when(endOf(run))}. You can still keep it going.` : `No YouTube and no Reddit until ${when(run.until)}, except lectures.`) : 'Days or weeks without YouTube and Reddit. Lectures stay open.',
+    run ? app.s.linkError || problem || (run.quits ? `Ends early on ${when(endOf(run))}. You can still keep it going.` : `No YouTube and no Reddit until ${when(run.until)}, except to learn or work out.`) : 'Days or weeks without YouTube and Reddit, except to learn or work out.',
     run ? `${timeLeft(endOf(run), Date.now())} left` : null];
 }
 
-const RULES = 'Ripen closes every video on YouTube and all of Reddit, all day long, with or without a session. Lectures and courses stay open on any subject, with MIT OpenCourseWare first of all.';
-/** Links that stay open besides lectures. */
+const RULES = 'Ripen closes every video on YouTube and all of Reddit, all day long, with or without a session. Educational videos stay open: lectures, tutorials and shows that explain something. So do workouts to follow along with. Vlogs, entertainment and Shorts close.';
+/** Links that stay open besides. */
 function openList(me, draft) {
   const { open } = app.s.challenge;
   const add = async () => {
@@ -72,8 +72,8 @@ export function challengeSheet() {
       atLogin(me),
       recent.length > 0 && h('div', { class: 'field' }, h('span', {}, 'Just Closed'), h('div', { class: 'group' }, recent.map((r) => h('div', { class: 'row' },
         h('span', { class: 'grow' }, h('b', {}, (r.title || WHY[r.why] || 'A video on YouTube').replace(/ - YouTube$/, '')), h('small', {}, r.channel || WHY[r.why] || 'YouTube')),
-        r.why === 'video' && r.opens && h('button', { class: 'btn', title: `Opens it again and leaves ${r.channel || 'this video'} open`, onclick: async () => { await cmd('openAgain', r.id); me.redraw(); } }, 'It’s a Lecture')))),
-      h('p', { class: 'empty' }, 'It’s a Lecture opens the video again. From then on its channel stays open, or just the video when the browser doesn’t say which channel it is. This list is never saved.')),
+        r.why === 'video' && r.opens && h('button', { class: 'btn', title: `Opens it again and leaves ${r.channel || 'this video'} open`, onclick: async () => { await cmd('openAgain', r.id); me.redraw(); } }, 'Closed by Mistake')))),
+      h('p', { class: 'empty' }, 'Closed by Mistake opens the video again. From then on its channel stays open, or just the video when the browser doesn’t say which channel it is. This list is never saved.')),
       openList(me, draft),
       run.quits
         ? h('footer', {}, h('button', { class: 'btn', onclick: () => me.close() }, 'Close'), h('button', { class: 'btn primary', onclick: async () => { await cmd('keepChallenge'); me.redraw(); if (running()) toast(`Your challenge goes on until ${when(run.until)}.`); } }, 'Keep It Going'))
