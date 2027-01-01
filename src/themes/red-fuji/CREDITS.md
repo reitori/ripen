@@ -1,0 +1,9 @@
+# Red Fuji
+
+The title reads 赤富士 (Red Fuji). The small mark below it reads 山 (mountain).
+The title and the twelve seals use outlines from [Yuji Syuku](https://github.com/google/fonts/tree/main/ofl/yujisyuku), by Kinuta Font Factory. The clock uses the same Latin subset as Zen. See clock-font-license.txt for the SIL Open Font License.
+The paper texture comes from Ripen’s Zen theme. The porcelain bell is an original synthesized strike.
+
+The built-in image generator created fuji.jpg with this prompt.
+
+> Create a beautiful original full-bleed landscape Japanese ukiyo-e woodblock print on fibrous warm antique ivory washi, aspect ratio 16:10 wide, intended as a computer wallpaper for a clock. A single strong traditional composition with very specific negative space: the ENTIRE central area (middle 48 percent of the width, upper 65 percent of the height) must be quiet empty parchment sky with subtle wash. At the RIGHT edge, asymmetrical iconic tall Mount Fuji summit at x=80%, y=42%, its lower slopes stretch across the bottom towards the left. Fuji's cone is rich vermilion red with a snowy ivory cap, angular woodcut rivulets of Prussian blue and indigo block stippled shadows on its flank. The bottom quarter is a joyful detailed frieze of elegant trailing Japanese clouds hugging the mountain in muted turquoise blue, ivory and deep indigo with beautifully delineated carved swirling edges, a very small dark pine headland at the bottom far left. One flat vermilion sun disk in upper LEFT near (19%,26%) and three tiny flying ink cranes nearby. Slightly aged paper, delicate bokashi blue gradient only at very top edge, strong flat color and beautiful subtle woodgrain registration. No text whatsoever, no frame, no calligraphy, no signature, no seal, no UI, no people or modern elements. This is pure art, not a mockup.
