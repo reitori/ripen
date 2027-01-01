@@ -19,7 +19,8 @@ h1, h2 { font-family: var(--round); font-weight: 500; }
 
 #sky { position: fixed; inset: 0; z-index: -1; background: url(ripen/hills.svg) center bottom / auto 100% no-repeat, linear-gradient(var(--bg-top), var(--bg-low)); }
 #app { max-width: 480px; margin: 0 auto; min-height: 100dvh; padding: env(safe-area-inset-top) var(--edge) calc(env(safe-area-inset-bottom) + 24px); display: flex; flex-direction: column; }
-#top { display: flex; justify-content: flex-end; padding-top: 8px; }
+#top { display: flex; justify-content: flex-end; align-items: center; padding-top: 8px; }
+#top .small { margin-right: auto; }
 
 /* ---- Buttons ---- */
 .round { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; background: rgba(var(--ink), .12); color: var(--soft); }
@@ -34,19 +35,19 @@ h1, h2 { font-family: var(--round); font-weight: 500; }
 button.small { min-height: 36px; padding: 0 16px; border-radius: 18px; background: rgba(var(--ink), .14); font-size: 15px; font-weight: 600; flex: none; }
 
 /* ---- The session ---- */
-#timer { display: flex; flex-direction: column; align-items: center; gap: 14px; min-height: 350px; justify-content: center; padding: 4px 0 30px; text-align: center; }
+#timer { display: flex; flex-direction: column; align-items: center; gap: 14px; min-height: 350px; justify-content: center; padding: 4px 0 30px; text-align: center; container-type: inline-size; }
 .pill { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; padding: 0 17px; border-radius: 20px; background: rgba(var(--ink), .12); font-weight: 600; font-size: 16px; }
 .pill .icon { margin: 1px -4px 0 -3px; color: var(--mid); }
 .dial { display: flex; align-items: center; justify-content: center; gap: 14px; }
-#clock { display: flex; font: 500 82px/1 var(--round); color: var(--clock); }
+/* The idle dial leaves 116px for the two buttons and their gaps. */
+#clock { display: flex; font: 500 min(82px, (100cqw - 116px) / 2.8)/1 var(--round); color: var(--clock); }
 #clock span { width: .62em; text-align: center; }
 #clock .colon { width: .32em; transform: translateY(-.07em); }
-#clock.long { font-size: 66px; }
-:is(.focus, .break, .paused) #clock { font-size: 104px; }
+#clock.long { font-size: min(66px, (100cqw - 116px) / 3.74); }
+:is(.focus, .break, .paused) #clock { font-size: min(104px, 100cqw / 2.8); }
 :is(.focus, .break) #clock.long { font-size: 74px; }
 .break #clock { color: var(--clock-break); }
 .paused #clock { color: var(--clock-paused); }
-@media (max-width: 374px) { #clock { font-size: 70px; } :is(.focus, .break) #clock { font-size: 90px; } }
 #sub { color: var(--soft); font-size: 16px; margin-top: -6px; min-height: 1.35em; }
 .task-name { max-width: 100%; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .modes { display: flex; padding: 3px; border-radius: 19px; background: var(--field); margin-bottom: 10px; }

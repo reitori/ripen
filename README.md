@@ -22,16 +22,16 @@ month is over.
 - **Tasks for today and goals for the week**, with your daily habits beside them. Start a session right from one, and see how much time went into it. Goals for a whole semester or year come in from a file.
 - **A skill tree** to plan how you get to a big goal: add the skills it takes, connect them, and mark each one as you learn it.
 - **Fewer distractions:** app blocking, a pop-up that asks "Are you on track?" on distracting pages, and on a Mac
-  Do Not Disturb while you focus. The pop-up stays quiet during workouts.
+  Do Not Disturb while you focus. Choose which browsers can block websites under **Settings > Focus Mode > Browsers**.
+  The page pop-up stays quiet during workouts.
 - **Ripen as your desktop**, on a Mac and only if you like: it sits behind your windows, and a still picture of it
   becomes your wallpaper. Your own comes back when you quit Ripen, or turn off **Match the
   Wallpaper** or **Use Ripen as My Desktop** under Settings > Your Mac.
-- **On your iPhone, too:** the timer, today's tasks and your habits, in a small web app that you add to the
-  Home Screen. It can remind you to rate your day. Ripen puts it into your own free Cloudflare account, see Settings > iPhone. Your statistics,
-  ratings and notes stay on your computer.
+- **Android and iPhone** share the timer, today's tasks and your habits through a web app in your own free
+  Cloudflare account. It can remind you to rate your day. Your statistics, ratings and notes stay on your computer.
 - **White noise** from real recordings of rain, waves, a campfire and more.
 - **Yours alone:** no ads, no tracking, and no account with us. Everything stays on your computer, unless you turn on
-  your own iCloud Drive or the iPhone app.
+  your own iCloud Drive or the phone app.
 
 Ripen needs macOS 13 or later, or 64-bit Windows 10 or 11.
 
@@ -73,6 +73,29 @@ single apps, so Ripen can't run on that PC while it is on.
 
 The Windows version is new. It was tested in Wine, a stand-in for Windows, but not yet on a real PC.
 Please [open an issue](../../issues) if something doesn't work.
+
+### On Android and iPhone
+
+Open **Settings > Sync > Phone** on your computer and follow the steps to get a QR code. Scan it with
+your phone within ten minutes. Each code works once.
+
+- **Android** — Open the link in Chrome. Once connected, use **Install Ripen** if offered, or
+  [install the web app from Chrome’s menu](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid&hl=en).
+- **iPhone** — Copy the code, choose **Share > Add to Home Screen**, then open Ripen from the Home Screen.
+  Paste the code if asked.
+
+Tap **Turn On** to get notifications for sessions and breaks started on the phone. The optional Clock
+shortcut for Silent Mode is available on iPhone only.
+
+### Website blocking
+
+With **Pause Distracting Links** or **Morning Block** enabled, Ripen asks to add a supported browser
+when you switch to it, even outside a session. **Not Now** skips this visit. **Do not ask again** skips
+that browser until you change its setting under **Settings > Focus Mode > Browsers**. You can also add
+or remove browsers there. On macOS, allow Ripen to control the browser under **Privacy & Security > Automation**.
+
+Ripen checks the active tab only in browsers you add, during focus sessions, the morning block or a manual
+page check. If a browser cannot share its active tab, **Block Distracting Apps** can block the whole app instead.
 
 ## Build it yourself
 

@@ -1,6 +1,6 @@
 // Which page is open in the browser in front. The browser is asked directly, with
 // AppleScript, so there is nothing to install in it. macOS asks the person once for
-// each browser. One `osascript` runs while a browser is in front during a session,
+// each browser. One `osascript` runs while an approved browser is in front during a session,
 // looks a few times a second and says something only when the page has changed.
 // On Windows, pc-pages.js does the asking.
 import { execFile, spawn } from 'node:child_process';
@@ -14,6 +14,7 @@ import { nameOf } from './system.js';
 const chromium = (id) => ({ id, tab: 'active tab', title: 'title', scripts: true });
 const webkit = (id) => ({ id, tab: 'current tab', title: 'name', scripts: false });
 const BROWSERS = {
+  'Arc.app': chromium('company.thebrowser.Browser'),
   'Dia.app': chromium('company.thebrowser.dia'),
   'Google Chrome.app': chromium('com.google.Chrome'),
   'Safari.app': webkit('com.apple.Safari'),
@@ -35,9 +36,14 @@ const BROWSERS = {
 };
 /** Browsers built on Firefox have no way to ask them for the page. */
 const SILENT = ['Firefox.app', 'Firefox Developer Edition.app', 'Firefox Nightly.app', 'Zen.app', 'Zen Browser.app', 'LibreWolf.app', 'Waterfox.app', 'Floorp.app', 'Tor Browser.app', 'Mullvad Browser.app'];
-export const browserAt = (app) => (isWin ? pc.BROWSERS[pc.keyOf(app)] : BROWSERS[path.basename(app || '')]);
-export const isSilent = (app) => (isWin ? pc.SILENT.includes(pc.keyOf(app)) : SILENT.includes(path.basename(app || '')));
-export const browserApps = Object.keys(BROWSERS);
+const supported = isWin ? pc.BROWSERS : BROWSERS;
+export const browserApps = Object.keys(supported);
+export const browserKey = (app) => (isWin ? pc.keyOf(app) : path.basename(app || ''));
+export function browserAt(app) {
+  const id = browserKey(app);
+  return Object.hasOwn(supported, id) ? supported[id] : null;
+}
+export const isSilent = (app) => (isWin ? pc.SILENT : SILENT).includes(browserKey(app));
 
 // `is running` comes first, because telling an app something would open it. It ends by
 // itself after `times` looks, so that none is left behind if Ripen crashes.
@@ -195,7 +201,7 @@ const way = isWin ? pc : script;
 
 export class Pages {
   /** `changed(page)` hears about each new page, as { url, title }, and about null when there is none to go by. */
-  constructor({ changed }) { Object.assign(this, { changed, app: null, child: null, page: null, since: 0, stale: false, error: null, restAt: 0 }); }
+  constructor({ changed, denied }) { Object.assign(this, { changed, denied, app: null, child: null, page: null, since: 0, stale: false, error: null, restAt: 0 }); }
 
   /** Say which app is in front. */
   follow(app) {
@@ -223,6 +229,7 @@ export class Pages {
     } else this.page = said.page || null;
     const news = error !== this.error;
     this.error = error;
+    if (said.error === 'denied') this.denied?.(this.app);
     this.changed(this.page, news);
   }
 

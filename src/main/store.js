@@ -13,7 +13,7 @@ export const DEFAULT_SETTINGS = {
   noise: 'off', noiseVolume: 0.5,
   floatingTimer: false, tagSearch: false,
   blockMode: 'off', blockList: [], allowList: [],
-  linkMode: 'off', linkTopics: ALL_TOPICS, linkBlock: [], linkAllow: [], morning: false, morningMinutes: 30,
+  linkMode: 'off', linkTopics: ALL_TOPICS, linkBlock: [], linkAllow: [], linkBrowsers: {}, morning: false, morningMinutes: 30,
   desktop: false, wallpaper: true, hotkey: process.platform === 'win32' ? 'Control+Alt+Shift+R' : 'Control+Alt+Command+R', quiet: true, quietAsked: false,
   icloud: false, calendarSync: false, calendarName: 'Ripen',
   lastTagId: 'deep-work', lastMinutes: 25, lastMode: 'countdown',

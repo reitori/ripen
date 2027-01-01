@@ -2,11 +2,12 @@
 // the screen shows: no statistics, no ratings, no notes, no earlier sessions, and seven days of the habits.
 // It is small, so it is kept as one piece in localStorage, which is written before a tap has ended.
 import { isRecent, only } from './ripen/phone-records.js';
+import { ios } from './platform.js';
 
 const KEY = 'ripen';
 const fresh = () => ({
   code: null, // from the Mac, once, and never shown
-  used: null, // the code from the Mac's screen that let this phone in. The Home Screen icon still has it in its address
+  used: null, // skip an invitation that has already been used, even from an old shortcut
   lost: false, // whether the Mac has locked this phone out
   rev: 0, syncedAt: 0, key: null, signedKey: null, signedTo: null, signedAt: 0, signedFor: null,
   tags: [], tasks: [], habits: [], settings: null, running: null,
@@ -18,6 +19,7 @@ const fresh = () => ({
 
 const read = () => { try { return { ...fresh(), ...JSON.parse(localStorage.getItem(KEY)) }; } catch { return fresh(); } };
 export const db = read();
+export const useClock = () => ios && db.clock;
 export function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch { /* it still works until it is closed */ } }
 /** Forget everything but how the person likes it. `lost` when it was the Mac that ended it. */
 export function reset(lost = false) {

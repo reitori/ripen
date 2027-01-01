@@ -237,8 +237,8 @@ input[type=range]::-webkit-slider-thumb { appearance: none; width: 20px; height:
 .facts cite { font-style: normal; color: var(--mid); font-size: 12px; }
 /* A kind that is of interest: the bookmark in the panel, and the list of all of them. */
 .mark-row { display: flex; align-items: center; justify-content: center; margin-top: 9px; }
-.mark { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px 0 9px; border-radius: 14px; font-size: 12px; font-weight: 700; color: var(--mid); box-shadow: inset 0 0 0 1px rgba(var(--ink),.2); }
-.mark:hover, .mark.on { color: var(--text); background: rgba(var(--ink),.06); }
+button.mark { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px 0 9px; border-radius: 14px; font-size: 12px; font-weight: 700; color: var(--mid); box-shadow: inset 0 0 0 1px rgba(var(--ink),.2); }
+button.mark:hover, button.mark.on { color: var(--text); background: rgba(var(--ink),.06); }
 .marked { list-style: none; margin: 0 -9px; padding: 0; }
 .marked li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 8px; border-top: 1px solid rgba(var(--ink),.12); }
 .marked li:first-child { border-top: 0; }
@@ -260,11 +260,11 @@ input[type=range]::-webkit-slider-thumb { appearance: none; width: 20px; height:
 .gallery-page.tall { min-height: min(534px, calc(100vh - 176px)); }
 .gallery .segmented { margin-bottom: 14px; }
 .kepts { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px 6px; margin: 0 -8px; }
-.kept { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 8px 5px 10px; border-radius: 16px; text-align: center; }
-button.kept:hover { background: rgba(var(--ink),.06); }
-.kept b { font-size: 12.5px; font-weight: 750; line-height: 1.2; text-wrap: balance; overflow-wrap: anywhere; }
-.kept small { color: var(--mid); font-size: 11.5px; font-weight: 600; }
-.kept .rare { position: absolute; top: 6px; right: 6px; padding: 1px 8px 2px; font-size: 10px; }
+.gallery .kept { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 8px 5px 10px; border-radius: 16px; text-align: center; }
+.gallery button.kept:hover { background: rgba(var(--ink),.06); }
+.gallery .kept b { font-size: 12.5px; font-weight: 750; line-height: 1.2; text-wrap: balance; overflow-wrap: anywhere; }
+.gallery .kept small { color: var(--mid); font-size: 11.5px; font-weight: 600; }
+.gallery .kept .rare { position: absolute; top: 6px; right: 6px; padding: 1px 8px 2px; font-size: 10px; }
 .missing .pic { filter: grayscale(1); opacity: .38; }
 .missing b, .secret b { color: var(--mid); }
 .secret .pic { display: grid; place-items: center; color: var(--mid); opacity: .5; }
@@ -586,7 +586,7 @@ div.qr { display: grid; place-items: center; background: none; box-shadow: inset
 }
 .plot { position: relative; height: 290px; margin-top: 16px; font: 650 11px var(--plot-font); }
 .plot .paper { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.plot path, .mark path, .spark path, .legend path { fill: none; }
+.plot path, svg.mark path, .spark path, .legend path { fill: none; }
 .plot .face { fill: var(--plot-face); }
 .grid path { stroke: var(--plot-grid); stroke-dasharray: var(--plot-dash); }
 .axes, .ticks path { stroke: var(--plot-frame); }
@@ -622,7 +622,7 @@ div.qr { display: grid; place-items: center; background: none; box-shadow: inset
 .plot .series .near { stroke: var(--line); stroke-width: 3px; }
 .plot .bars button:disabled { opacity: 1; }
 .plot .bars button:hover:not(:disabled), .plot .bars button:focus-visible { background: linear-gradient(rgba(var(--ink),.28), rgba(var(--ink),.28)) center / 1px 100% no-repeat; outline: none; }
-.mark { flex: none; margin: 0 -1px; }
+svg.mark { flex: none; margin: 0 -1px; }
 .spark { flex: none; }
 .spark .line { stroke-width: 1.7px; }
 .legend-place { display: flex; justify-content: center; margin: 10px 0 0; }
@@ -1068,7 +1068,6 @@ body:has(.panel.tasks:not(.leaving)) .edge.sw { visibility: hidden; }
 .later > .mark { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 34%, transparent); }
 .ready > .mark { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .learning > .mark { box-shadow: inset 0 0 0 2.5px currentColor; background: radial-gradient(circle, currentColor 30%, transparent 34%); }
-.skill .mark canvas { margin: -4px; }
 .skill:not(.goal) > .mark::after { content: ''; position: absolute; left: 0; top: 0; width: 39px; height: 100%; }
 .skill:not(.goal, .done):has(> .mark:hover) > .mark { background: radial-gradient(circle, currentColor 30%, transparent 34%); }
 .skill.later { background: color-mix(in srgb, var(--card) 72%, var(--bg)); color: var(--mid); }

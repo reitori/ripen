@@ -1,4 +1,4 @@
-// Ripen on the iPhone: the steps that put the phone app online in the person's own Cloudflare account, then a picture
+// Ripen on the phone: the steps that put the phone app online in the person's own Cloudflare account, then a picture
 // that lets one phone in, and later the way to lock it out. The Mac's part of it is in main/iphone.js.
 import { cmd, confirmSheet, h, sheet, svg, toast } from './ui.js';
 import { app } from './state.js';
@@ -18,7 +18,7 @@ export function refreshPhone() {
   if (live && now !== drawn) { drawn = now; live.redraw(); }
 }
 
-export function iphoneSheet() {
+export function phoneSheet() {
   let key = ''; let error = ''; let taken = false;
   let ticket = null; let asking = false; let over; // the picture and the code for one phone: null before, false if there was no connection
   const joined = () => app.s.phone.joined;
@@ -42,7 +42,7 @@ export function iphoneSheet() {
   const steps = (me) => {
     const { step } = app.s.phone;
     const field = h('input', { type: 'password', value: key, placeholder: 'Key from Cloudflare', 'aria-label': 'Key from Cloudflare', autocomplete: 'off', spellcheck: 'false', autofocus: !taken, disabled: !!step, oninput: () => { key = field.value; }, onkeydown: (e) => { if (e.key === 'Enter' && !taken) go(); } });
-    return [h('p', { class: 'prose' }, `Start sessions, write your tasks and tick off your habits on your iPhone. It and your ${computer()} stay in step through a small web app that belongs to you, in a free account at Cloudflare.`),
+    return [h('p', { class: 'prose' }, `Start sessions, write your tasks and tick off your habits on Android or iPhone. Your phone and your ${computer()} stay in step through a small web app that belongs to you, in a free account at Cloudflare.`),
       h('ol', { class: 'steps' },
         h('li', {}, 'Make a free Cloudflare account and confirm your email address. You don’t need a website or a paid plan. ', h('button', { class: 'btn', onclick: () => cmd('openCloudflare', 'account') }, 'Open')),
         h('li', {}, 'Make a key for Ripen. The page is filled in already, so press ', h('b', {}, 'Continue to summary'), ', then ', h('b', {}, 'Create token'), ', and copy the key. ', h('button', { class: 'btn', onclick: () => cmd('openCloudflare', 'key') }, 'Open')),
@@ -57,7 +57,7 @@ export function iphoneSheet() {
 
   const picture = (text) => {
     const m = qr(text); const n = m.length + 8;
-    return svg('svg', { class: 'qr', viewBox: `0 0 ${n} ${n}`, role: 'img', 'aria-label': 'Code for the camera of your iPhone', 'shape-rendering': 'crispEdges' }, svg('path', { d: m.flatMap((r, y) => r.map((v, x) => (v ? `M${x + 4} ${y + 4}h1v1h-1z` : ''))).join('') }));
+    return svg('svg', { class: 'qr', viewBox: `0 0 ${n} ${n}`, role: 'img', 'aria-label': 'QR code to connect your phone', 'shape-rendering': 'crispEdges' }, svg('path', { d: m.flatMap((r, y) => r.map((v, x) => (v ? `M${x + 4} ${y + 4}h1v1h-1z` : ''))).join('') }));
   };
   /** The way in for one phone. */
   const letIn = () => {
@@ -65,10 +65,11 @@ export function iphoneSheet() {
     return h('div', { class: 'phone-link' },
       ticket && !old ? picture(ticket.link) : h('div', { class: 'qr' }, ticket !== null && h('button', { class: 'btn', onclick: invite }, old ? 'New Picture' : 'Try Again')),
       h('ol', { class: 'steps' },
-        h('li', {}, 'Point the camera of your iPhone at this picture, and open the link. It works for one phone, for ten minutes.'),
-        h('li', {}, 'Tap ', h('b', {}, 'Share'), ', then ', h('b', {}, 'Add to Home Screen'), '.'),
-        h('li', {}, 'Open Ripen from the Home Screen. It may ask for this code:', ticket && !old && [h('span', { class: 'phone-code' }, ticket.code), h('button', { class: 'btn', onclick: () => copy(ticket.code) }, 'Copy')]),
-        h('li', {}, 'Tap ', h('b', {}, 'Turn On'), ' there to hear when a session is over.')));
+        h('li', {}, 'Scan with your phone. The link works once for ten minutes.'),
+        h('li', {}, h('b', {}, 'Android'), ' — Open in Chrome. Once connected, choose Install from the browser menu.'),
+        h('li', {}, h('b', {}, 'iPhone'), ' — Copy the code, tap Share, then Add to Home Screen. Open Ripen from there.'),
+        h('li', {}, 'Enter this code if asked.', ticket && !old && [h('span', { class: 'phone-code' }, ticket.code), h('button', { class: 'btn', onclick: () => copy(ticket.code) }, 'Copy')]),
+        h('li', {}, 'Tap ', h('b', {}, 'Turn On'), ' for notifications when a session ends.')));
   };
   const row = (text, action, run) => h('div', { class: 'phone-row' }, h('p', { class: 'prose' }, text), h('button', { class: 'btn', onclick: run }, action));
   const lockOut = () => confirmSheet('Lock out every phone?', 'Phones that were connected so far can’t read or change anything any more, and Ripen on them clears itself the next time it is opened with a connection. After that you connect yours again.', 'Lock Out', async () => {
@@ -77,7 +78,7 @@ export function iphoneSheet() {
   const leave = async (me) => {
     const done = () => { ticket = null; me.redraw(); };
     if (await cmd('disconnectPhone') !== false) { done(); return; }
-    confirmSheet('There is no connection.', `The service doesn’t know yet, so your iPhone keeps what it has. Try again later, or disconnect only this ${computer()}.`, `Disconnect This ${computer()}`, async () => { await cmd('disconnectPhone', true); done(); });
+    confirmSheet('There is no connection.', `The service doesn’t know yet, so your phone keeps what it has. Try again later, or disconnect only this ${computer()}.`, `Disconnect This ${computer()}`, async () => { await cmd('disconnectPhone', true); done(); });
   };
   const connected = (me) => {
     const { line, at, phones, error: wrong, locking } = app.s.phone; const since = joined(); const { hour24 } = app.s.settings;
@@ -86,14 +87,14 @@ export function iphoneSheet() {
     return [
       locking ? h('p', { class: 'prose', role: 'status' }, 'Your phones are being locked out. Until the service knows, Ripen takes nothing from them.')
         : ticket !== null || !since ? letIn()
-          : row(`${since.n > 1 ? `${since.n} phones were connected, the last one on` : 'Your iPhone has been connected since'} ${shortDate(since.at)}, ${fmtTime(since.at, hour24)}.`, 'Connect Another…', invite),
-      since && row('Lost your iPhone, or is there a phone that isn’t yours?', 'Lock Out…', lockOut),
+          : row(`${since.n > 1 ? `${since.n} phones were connected, the last one on` : 'Your phone has been connected since'} ${shortDate(since.at)}, ${fmtTime(since.at, hour24)}.`, 'Connect Another…', invite),
+      since && row('Lost your phone, or is there a phone that isn’t yours?', 'Lock Out…', lockOut),
       !locking && app.s.settings.quiet && app.s.quiet && h('p', { class: 'empty' }, `This ${computer()} turns on Do Not Disturb while you focus. If your iPhone shares it, allow Ripen there, in Settings > Focus > Do Not Disturb > Apps.`),
       h('p', { class: line === 'on' ? 'prose' : 'error', role: 'status' }, line === 'on' ? `Up to date at ${fmtTime(at, hour24)}.${phones ? ` ${phones === 1 ? 'One phone gets' : `${phones} phones get`} notifications.` : ''}` : wrong || 'Looking for a connection…'),
-      h('footer', {}, h('button', { class: 'btn quiet push', onclick: () => confirmSheet('Disconnect your iPhone?', `Ripen on the iPhone stops working and clears itself. Everything stays on this ${computer()}.`, 'Disconnect', () => leave(me)) }, 'Disconnect'),
+      h('footer', {}, h('button', { class: 'btn quiet push', onclick: () => confirmSheet('Disconnect your phones?', `Ripen stops syncing and clears its data on all connected phones. Everything stays on this ${computer()}.`, 'Disconnect', () => leave(me)) }, 'Disconnect'),
         line !== 'on' && line !== 'code' && h('button', { class: 'btn', onclick: () => cmd('syncPhone') }, 'Try Again'), h('button', { class: 'btn primary', autofocus: true, onclick: () => me.close() }, 'Done'))];
   };
 
   drawn = JSON.stringify(app.s.phone);
-  live = sheet('Ripen on Your iPhone', (me) => (online() && !app.s.phone.step ? connected(me) : steps(me)), { width: 520, onClose: () => { live = null; clearTimeout(over); } });
+  live = sheet('Ripen on Your Phone', (me) => (online() && !app.s.phone.step ? connected(me) : steps(me)), { width: 520, onClose: () => { live = null; clearTimeout(over); } });
 }

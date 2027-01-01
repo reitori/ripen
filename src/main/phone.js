@@ -186,7 +186,7 @@ export class Phone {
     c.any += 1; if (kind === 'running') c.running += 1;
     if (c.any <= FLOOD.any && c.running <= FLOOD.running) return false;
     this.stop(); c.since = 0; this.save(); this.warn('flood');
-    this.set({ line: 'flood', error: 'Far more came in from your iPhone than a person can tap, so Ripen has paused the line. If that wasn’t you, lock it out.' });
+    this.set({ line: 'flood', error: 'Far more came in from your phone than a person can tap, so Ripen has paused the line. If that wasn’t you, lock it out.' });
     return true;
   }
   later() {

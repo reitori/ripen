@@ -1,6 +1,6 @@
 // The session, with Ripen's own timer. The Mac and the phone share one: whatever a person does here becomes the new
 // state for both. What follows by itself, such as a countdown that reaches zero, each device works out alone.
-import { db, save } from './db.js';
+import { db, save, useClock } from './db.js';
 import { Engine, MIN_SAVE_SEC } from './ripen/engine.js';
 import { cutOff, later } from './ripen/phone-link.js';
 import { onNews, put } from './talk.js';
@@ -54,7 +54,7 @@ export function act(what, ...args) {
   if (engine.s === before) return result;
   const starts = what === 'start' || what === 'startBreak';
   const device = starts ? 'phone' : db.running?.device || 'phone';
-  const bell = starts ? (db.clock && engine.s.mode === 'countdown' ? 'clock' : undefined) : db.running?.bell;
+  const bell = starts ? (useClock() && engine.s.mode === 'countdown' ? 'clock' : undefined) : db.running?.bell;
   known = stamp;
   put('running', { ...engine.s, id: 'running', device, ...(bell ? { bell } : {}), updatedAt: stamp });
   // Another device may already have saved it as finished, if this phone was without a connection for long.
