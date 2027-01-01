@@ -13,7 +13,7 @@ const STEPS = () => [
   ['.edge.n', 'Look back in the logbook', 'Keep your big goals here, and rate how each day went. Next to it, Habits keeps track of what you do every day, and the Skill Tree helps you plan how to reach your goals.'],
   ['.edge.e', 'Open your calendar', 'Every session is here, by day, week or month. You can also add one that you forgot to time.'],
   ['.edge.s', 'See where your time goes', 'Your totals and charts, for a day, a week, a month or a year.'],
-  ['.edge.w', 'Make it yours', app.s.canDesk ? 'Settings has nine themes, ways to block distracting apps and pages, and a switch that turns Ripen into your desktop.' : 'Settings has nine themes, and ways to block distracting apps and pages.'],
+  ['.edge.w', 'Make it yours', app.s.canDesk ? 'Settings has themes, ways to block distracting apps and pages, and a switch that turns Ripen into your desktop.' : 'Settings has themes, and ways to block distracting apps and pages.'],
   [null, 'That’s it', `Swipe with two fingers or use the arrow keys to move between pages.${app.s.settings.hotkey ? ` ${keysOf(app.s.settings.hotkey)} brings Ripen up from any app.` : ''} You can take this tour again from Settings.`],
 ];
 

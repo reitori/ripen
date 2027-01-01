@@ -13,7 +13,7 @@ month is over.
 | ![Old Maps](docs/old-maps.jpg) | ![Kintsugi](docs/kintsugi.jpg) |
 | ![Web](docs/web.jpg) | ![The skill tree in Night Sky](docs/skill-tree.jpg) |
 
-- **Nine themes**, each with its own pieces, background and alarm sound. You can make your own, too.
+- **Ten themes**, each with its own pieces, background and alarm sound. You can make your own, too.
 - **Calendar, charts and a weekly recap** of where your time went. You can see your Google Calendar
   next to your focus sessions, or one over the other. Read only: paste a calendar's address, or sign in
   with a key of your own that Ripen helps you make.

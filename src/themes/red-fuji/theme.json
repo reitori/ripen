@@ -1,0 +1,206 @@
+{
+  "name": "Red Fuji",
+  "description": "Brush lettering and a vermilion peak on washi. Collect twelve Japanese seals, from mountain to sea.",
+  "order": 1.5,
+  "sound": {
+    "name": "Porcelain bell",
+    "file": "alarm.mp3"
+  },
+  "mode": "light",
+  "colors": {
+    "bg": "#f6e9cc",
+    "bgTop": "#f9e0b6",
+    "bgLow": "#e9c895",
+    "bar": "#ecdbbb",
+    "card": "rgba(255,251,241,.62)",
+    "cardHover": "rgba(255,252,245,.86)",
+    "control": "#E4D9C2",
+    "controlHover": "#DACDB3",
+    "controlOn": "#FBF5E8",
+    "glass": "rgba(246,239,225,.93)",
+    "sheet": "rgba(245,238,224,.97)",
+    "shade": "rgba(44,36,27,.34)",
+    "field": "rgba(255,252,244,.75)",
+    "overlay": "rgba(240,232,214,.93)",
+    "overlayText": "#1D1A17",
+    "overlayPill": "rgba(38,30,22,.08)",
+    "overlayOn": "#1D1A17",
+    "start": "#a22b1b",
+    "startHover": "#82261b",
+    "startText": "#F6EEDD",
+    "ink": "20,42,58",
+    "text": "#182e3a",
+    "soft": "#433C34",
+    "mid": "#5F564B",
+    "dim": "#674d38",
+    "link": "#155873",
+    "onAccent": "#FDF6E8",
+    "blockText": "#FFFAF0",
+    "clock": "#132d40",
+    "clockPaused": "#675644",
+    "clockBreak": "#245f56",
+    "accent": "#b73720",
+    "accentDeep": "#982615",
+    "bubble": "#1f4d65",
+    "today": "#A93425",
+    "calm": "#296557",
+    "up": "#A93425",
+    "average": "#A93425",
+    "danger": "#8E1F1A",
+    "bad": "#8E1F1A"
+  },
+  "tagColors": [
+    "#2F5D73",
+    "#A24C2B",
+    "#8E691C",
+    "#A33B47",
+    "#6C6E27",
+    "#3E7059",
+    "#557434",
+    "#5F4F7D",
+    "#3F5F92",
+    "#84486F",
+    "#7C1F2B"
+  ],
+  "backgrounds": {
+    "all": [
+      {
+        "image": "washi.jpg",
+        "size": "512px 512px",
+        "position": "0 0",
+        "repeat": "repeat",
+        "blend": "multiply"
+      }
+    ],
+    "home": [
+      {
+        "image": "fuji.jpg",
+        "size": "100% 100%"
+      },
+      {
+        "image": "title.svg",
+        "size": "auto 23%",
+        "position": "right 5% top 8%"
+      }
+    ]
+  },
+  "fonts": {
+    "clock": {
+      "file": "clock.woff2"
+    }
+  },
+  "clockArt": {
+    "painter": "enso",
+    "size": 1.17,
+    "opacity": 1,
+    "style": {
+      "ink": "#a7301d",
+      "widest": 0.21
+    }
+  },
+  "pieces": {
+    "one": "seal",
+    "many": "seals",
+    "names": [
+      [
+        "Mountain",
+        "山   Yama"
+      ],
+      [
+        "Moon",
+        "月   Tsuki"
+      ],
+      [
+        "Pine",
+        "松   Matsu"
+      ],
+      [
+        "Flower",
+        "花   Hana"
+      ],
+      [
+        "Water",
+        "水   Mizu"
+      ],
+      [
+        "Cloud",
+        "雲   Kumo"
+      ],
+      [
+        "Snow",
+        "雪   Yuki"
+      ],
+      [
+        "Wind",
+        "風   Kaze"
+      ],
+      [
+        "Sky",
+        "空   Sora"
+      ],
+      [
+        "Forest",
+        "森   Mori"
+      ],
+      [
+        "Spring",
+        "春   Haru"
+      ],
+      [
+        "Sea",
+        "海   Umi"
+      ]
+    ],
+    "done": {
+      "images": [
+        "mountain.svg",
+        "moon.svg",
+        "pine.svg",
+        "flower.svg",
+        "water.svg",
+        "cloud.svg",
+        "snow.svg",
+        "wind.svg",
+        "sky.svg",
+        "forest.svg",
+        "spring.svg",
+        "sea.svg"
+      ],
+      "swatch": "#ab341f"
+    },
+    "abandoned": {
+      "draw": "enso",
+      "ink": "#254b5e",
+      "swatch": "#254b5e"
+    },
+    "rare": [
+      {
+        "id": "gold",
+        "name": "Gold leaf",
+        "gild": true,
+        "glow": "#f2b047"
+      }
+    ]
+  },
+  "scene": {
+    "type": "pile",
+    "bounce": 0.12,
+    "turn": false
+  },
+  "words": {
+    "goalDone": "The final seal",
+    "doneTitle": "A fresh seal",
+    "breakOver": "Ready for another stroke?",
+    "giveUp": "The circle will stay open, drawn as far as you got.",
+    "heap": "seals"
+  },
+  "quotes": [
+    "One stroke at a time.",
+    "Let the brush settle.",
+    "Leave a little space for the sky."
+  ],
+  "endings": [
+    "Time to set down the brush.",
+    "The seal is yours."
+  ]
+}
