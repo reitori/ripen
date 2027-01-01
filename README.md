@@ -113,9 +113,27 @@ npm ci
 npm run app
 ```
 
-It takes a few minutes, puts Ripen in your Applications folder and opens it. To update
-later, delete the old `ripen-main` folder and zip, then do steps 2 and 3 again. Your
-sessions are kept elsewhere and stay.
+It takes a few minutes, puts Ripen in your Applications folder and opens it.
+Keep the source folder for updates. Your sessions are stored separately.
+
+### Update Ripen on a Mac
+
+Open the `build` folder in Finder and double-click **Update Ripen Main.command** for the regular
+app or **Update Ripen Challenge.command** for Challenge. Keep the launchers beside `update-mac.zsh`.
+Both replace the same Ripen app and keep your sessions and settings. Choose Challenge to keep its blocking features.
+
+The updater needs Git and internet access. It builds the selected GitHub branch in a temporary folder,
+including any newer local commits on that branch. It leaves uncommitted edits and your checkout alone.
+If the branches have diverged, it stops. If Node.js or npm is missing, it downloads and verifies a temporary copy.
+Once the build is signed and checked, the updater quits Ripen, replaces it and opens it again.
+It restores the previous app if the replacement fails to launch.
+
+To test a build without installing it, run either launcher with `--check` from the repository folder.
+
+```sh
+"./build/Update Ripen Main.command" --check
+"./build/Update Ripen Challenge.command" --check
+```
 
 ### Other commands
 
