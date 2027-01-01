@@ -6,6 +6,7 @@ import { begin, big, minutes, rowEnd, start, swatch, timeSheet, typePill } from 
 import { hangUp, line, listen, onNews, put, sync } from './talk.js';
 import * as bell from './bell.js';
 import { connect } from './connect.js';
+import { android, installed, ios } from './platform.js';
 import { drawHabits, habits } from './habits.js';
 import { later } from './ripen/phone-link.js';
 import { tomato } from './ripen/tomato.js';
@@ -16,6 +17,18 @@ const timer = h('section', { id: 'timer', 'aria-label': 'Session' });
 const list = h('ul', { id: 'list', class: 'lines' });
 const add = h('input', { id: 'add', type: 'text', placeholder: 'Add a task', 'aria-label': 'Add a task', enterkeyhint: 'done', autocomplete: 'off', maxlength: 500 });
 const hint = h('div', { id: 'hint' });
+
+// A browser can offer installation after the page has been open for a while.
+let added = installed();
+const install = h('button', { class: 'small', hidden: true }, 'Install Ripen');
+if (android && !added) {
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    install.hidden = false;
+    install.onclick = () => { install.hidden = true; install.onclick = null; e.prompt(); };
+  });
+  window.addEventListener('appinstalled', () => { added = true; install.hidden = true; again?.(); });
+}
 
 // ---- Session types ----
 const typeOf = (id) => db.tags.find((t) => t.id === id);
@@ -189,12 +202,18 @@ function settings() {
   again = sheet('Settings', (close) => {
     const p = bell.permission();
     return [
-      item('Notifications', { on: 'When a session or a break is over that you started here. For Do Not Disturb, allow Ripen in Settings > Focus.', ask: 'Off', no: 'Turned off. Open the iPhone’s Settings > Notifications > Ripen.', never: 'Add Ripen to the Home Screen first' }[p],
+      android && !added && item('Install Ripen', 'In Chrome, open the three-dot menu and choose Install or Add to Home screen.'),
+      item('Notifications', {
+        on: 'When a session or a break you started here ends.' + (ios ? ' For Do Not Disturb, allow Ripen in Settings > Focus.' : ''),
+        ask: 'Off',
+        no: ios ? 'Allow Ripen in Settings > Notifications > Ripen.' : 'Allow notifications for this site in your browser and for the app in your device settings.',
+        never: ios && !installed() ? 'Add Ripen to the Home Screen first.' : 'This browser doesn’t support push notifications.',
+      }[p],
         p === 'ask' && h('button', { class: 'small', onclick: turnOn }, 'Turn On'), p === 'on' && h('button', { class: 'small', onclick: () => bell.signUp(true).then(bell.test).then(() => toast('A test is on its way'), () => toast('That did not work. Try again in a moment.')) }, 'Test')),
       item('Rate the Day', p === 'on' ? 'A reminder every day' : 'A reminder every day, once notifications are on', p === 'on' && reminder()),
-      item('Ring in Silent Mode', 'With a timer of the iPhone’s Clock', toggle(db.clock, 'Ring in Silent Mode', (on) => { if (on) { clockSheet(); return; } db.clock = false; save(); again(); })),
-      item('Your Mac', since(), h('button', { class: 'small', onclick: () => { sync().then(() => again()); } }, 'Sync')),
-      h('button', { class: 'big quiet', onclick: () => confirm('Disconnect this phone?', 'Your tasks, habits and sessions stay on the Mac.', 'Disconnect', async () => { await bell.signOff().catch(() => {}); hangUp(); reset(); location.reload(); }, 'Cancel') }, 'Disconnect'),
+      ios && item('Ring in Silent Mode', 'With a timer of the iPhone’s Clock', toggle(db.clock, 'Ring in Silent Mode', (on) => { if (on) { clockSheet(); return; } db.clock = false; save(); again(); })),
+      item('Your Computer', since(), h('button', { class: 'small', onclick: () => { sync().then(() => again()); } }, 'Sync')),
+      h('button', { class: 'big quiet', onclick: () => confirm('Disconnect this phone?', 'Your tasks, habits and sessions stay on your computer.', 'Disconnect', async () => { await bell.signOff().catch(() => {}); hangUp(); reset(); location.reload(); }, 'Cancel') }, 'Disconnect'),
     ];
   });
 }
@@ -210,7 +229,7 @@ function draw() {
   if (!db.code) { hangUp(); app.className = 'connect'; app.replaceChildren(connect(draw)); return; }
   app.className = '';
   app.replaceChildren(
-    h('header', { id: 'top' }, h('button', { class: 'round', 'aria-label': 'Settings', onclick: settings }, icon('gear'))),
+    h('header', { id: 'top' }, install, h('button', { class: 'round', 'aria-label': 'Settings', onclick: settings }, icon('gear'))),
     timer, hint,
     h('div', { class: 'card' }, habits, h('section', { id: 'tasks', class: 'part', 'aria-label': 'Tasks' }, h('header', {}, h('h2', {}, 'Tasks')), h('div', { class: 'adding' }, icon('plus'), add), list)));
   drawTimer(); drawDay(); listen(); sync();

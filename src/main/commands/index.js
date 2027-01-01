@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { NOISES } from '../../shared/noises.js';
 import { changed, my } from '../core.js';
-import { answerLink, tryLinks } from '../links.js';
+import { answerLink, listBrowsers, setBrowser, tryLinks } from '../links.js';
 import { addQuietShortcut, answerStill } from '../session.js';
 import { syncNow } from '../sync.js';
 import { installedApps } from '../system.js';
@@ -24,7 +24,7 @@ import { themes } from './themes.js';
 import { timer } from './timer.js';
 
 const others = {
-  answerStill, answerLink, tryLinks, syncNow, addQuietShortcut,
+  answerStill, answerLink, listBrowsers, setBrowser, tryLinks, syncNow, addQuietShortcut,
   apps: () => installedApps(),
   /** The recording for a background noise. */
   noise(name) {

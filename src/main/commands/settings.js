@@ -2,7 +2,8 @@
 import { MAX_MORNING, MIN_MORNING } from '../../shared/morning.js';
 import { readRotation } from '../../shared/rotation.js';
 import { changed, liveTags, my, settings } from '../core.js';
-import { letLinksGo, pages } from '../links.js';
+import { enabled } from '../browsers.js';
+import { letLinksGo, pages, visits } from '../links.js';
 import { rotate, slotNow } from '../looks.js';
 import { morningSwitched } from '../morning.js';
 import { notify } from '../notices.js';
@@ -11,6 +12,7 @@ import { DEFAULT_SETTINGS } from '../store.js';
 import { barFor, matchWallpaper, setHotkey, setLogin, swapMain, updateFloat, wantsDesk } from '../windows.js';
 
 const KEYS = new Set(Object.keys(DEFAULT_SETTINGS));
+KEYS.delete('linkBrowsers'); // changed one browser at a time by setBrowser
 
 export const choices = {
   settings(patch) {
@@ -22,6 +24,7 @@ export const choices = {
     if ('login' in patch) setLogin();
     updateFloat(); quietNow(); setHotkey();
     if ('linkMode' in patch || 'morning' in patch) { letLinksGo(); pages.error = null; }
+    if (!enabled(settings(), my.challenge.on)) visits.reset();
     if ('morning' in patch) morningSwitched(patch.morning);
     if ('morningMinutes' in patch) settings().morningMinutes = Math.min(MAX_MORNING, Math.max(MIN_MORNING, Math.round(Number(patch.morningMinutes)) || 30));
     if (wantsDesk() !== my.desk) swapMain();

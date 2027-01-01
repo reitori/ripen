@@ -283,7 +283,7 @@ function drawBox(s) {
   const face = `${s.standing}${s.isGoal}${drawings}`; // what the mark shows
   if (it.face !== face) {
     it.face = face;
-    it.mark.replaceChildren(...(s.standing === 'done' ? [pieceImg('done', s.isGoal ? 34 : 27, lookOf({ id: s.id, status: 'done', start: s.at || s.created, focusSec: 3600, plannedSec: 3600 }))] : s.isGoal ? [icon('star', 23)] : []));
+    it.mark.replaceChildren(...(s.standing === 'done' ? [pieceImg('done', s.isGoal ? 25 : 20, lookOf({ id: s.id, status: 'done', start: s.at || s.created, focusSec: 3600, plannedSec: 3600 }))] : s.isGoal ? [icon('star', 23)] : []));
   }
 }
 function drawWire(a, b) {

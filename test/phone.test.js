@@ -9,6 +9,20 @@ import { Phone } from '../src/main/phone.js';
 import { hashOf, keysOf, open, readCode, seal } from '../src/shared/phone-link.js';
 import { qr } from '../src/shared/qr.js';
 
+test('the installed phone app opens offline at the root without an invitation in its launch URL', () => {
+  const { files } = phoneApp();
+  const manifest = JSON.parse(files.get('manifest.webmanifest'));
+  assert.equal(manifest.start_url, '/');
+  assert.equal(manifest.display, 'standalone');
+  const worker = files.get('sw.js').toString();
+  const cached = JSON.parse(worker.match(/const FILES = (\[.*?\]);/)[1]);
+  assert.ok(cached.includes(manifest.start_url));
+  for (const size of [192, 512]) {
+    const { src } = manifest.icons.find((icon) => icon.sizes === `${size}x${size}`);
+    assert.ok(files.has(src) && cached.includes(`/${src}`));
+  }
+});
+
 const file = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ripen-phone-')), 'phone.json');
 const soon = (ms = 20) => new Promise((r) => { setTimeout(r, ms); });
 const until = async (f) => { for (let i = 0; i < 200; i += 1) { const got = await f(); if (got) return got; await soon(5); } throw new Error(`not in time: ${f}`); };

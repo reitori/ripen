@@ -1,6 +1,6 @@
 // Starting a session: from the button under the clock, or for a task or a habit from its row. The Mac then counts the
 // time for that one. How much it is so far is only on the Mac.
-import { db, save } from './db.js';
+import { db, save, useClock } from './db.js';
 import { h, icon, sheet } from './ui.js';
 import { act, phase, say, state, tooShort, working } from './clock.js';
 import * as bell from './bell.js';
@@ -17,7 +17,7 @@ export function begin(what, ...args) {
   bell.warmUp();
   act(what, ...args);
   const s = state();
-  if (db.clock && s.mode === 'countdown') bell.startClock((s.phase === 'break' ? s.breakSec : s.plannedSec) / 60);
+  if (useClock() && s.mode === 'countdown') bell.startClock((s.phase === 'break' ? s.breakSec : s.plannedSec) / 60);
 }
 export const start = (over) => begin('start', { tagId: chosen()?.id ?? null, minutes: minutes(), mode: db.mode, ...over });
 

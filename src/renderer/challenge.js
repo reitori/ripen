@@ -18,7 +18,7 @@ export function challengeRow() {
     run ? `${timeLeft(endOf(run), Date.now())} left` : null];
 }
 
-const RULES = 'Ripen closes every video on YouTube and all of Reddit, all day long, with or without a session. Educational videos stay open: lectures, tutorials and shows that explain something. So do workouts to follow along with. Vlogs, entertainment and Shorts close.';
+const RULES = 'In browsers you add, Ripen closes YouTube videos and Reddit all day, with or without a session. Educational videos and workouts to follow along with stay open. Vlogs, entertainment and Shorts close. Choose browsers in Settings > Focus Mode > Browsers or when Ripen asks.';
 const HIDES = 'On YouTube it also hides the home feed, suggestions, Shorts and comments until the challenge is over. There is no switch for that.';
 /** Links that stay open besides. */
 function openList(me, draft) {

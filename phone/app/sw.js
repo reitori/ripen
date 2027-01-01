@@ -1,5 +1,5 @@
-// Keeps the app on the phone, so that it opens at once and without a connection, and shows notifications on an
-// iPhone older than iOS 18.4. VERSION and FILES are filled in by build.mjs, so every new version is a new file.
+// Keeps the app on the phone for offline use and shows notifications when the browser needs a push handler.
+// VERSION and FILES are filled in by build.mjs, so every new version is a new file.
 const VERSION = 'dev'; const FILES = [];
 const CACHE = `ripen-${VERSION}`;
 

@@ -1,4 +1,4 @@
-// The iPhone shares this Mac's timer, its tasks of the day and its habits. phone.js is the line between the two, and
+// The phone shares this computer's timer, its tasks of the day and its habits. phone.js is the line between the two, and
 // here is what goes over it. Nothing of this runs until a phone is connected in Settings.
 import path from 'node:path';
 import { isFind } from '../shared/finds.js';
@@ -157,8 +157,8 @@ function adopt({ id, updatedAt, device, bell, ...theirs }) {
 
 // ---- What a person should know at once ----
 const NOTICES = {
-  joined: ['A phone was connected to Ripen', 'If that wasn’t you, open Settings, choose iPhone, then Lock Out.'],
-  flood: ['Ripen has paused the line to your iPhone', 'Far more came in than a person can tap. If that wasn’t you, open Settings, choose iPhone, then Lock Out.'],
+  joined: ['A phone was connected to Ripen', 'If that wasn’t you, open Settings, choose Phone, then Lock Out.'],
+  flood: ['Ripen has paused the line to your phone', 'Far more came in than a person can tap. If that wasn’t you, open Settings, choose Phone, then Lock Out.'],
 };
 /** `over` is for tests. */
 export function startPhone(dir, over = {}) {

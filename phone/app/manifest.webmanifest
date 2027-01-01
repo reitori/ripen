@@ -3,6 +3,7 @@
   "short_name": "Ripen",
   "description": "Start a session, and tick off today's tasks and habits.",
   "id": "/",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",

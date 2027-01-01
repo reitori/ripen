@@ -104,7 +104,7 @@ export class Challenge {
     this.busy = true;
     const b = browserAt(app);
     let end = await this.pages.close(app, page.url);
-    if (end === 'open' && !isWin) end = await run('osascript', ['-e', leaving(b), page.url]) || 'open';
+    if (end === 'open' && !isWin && this.on && this.pages.app === app) end = await run('osascript', ['-e', leaving(b), page.url]) || 'open';
     this.busy = false;
     page.restUntil = Date.now() + (end === 'open' ? LATER : AGAIN);
     if (end !== 'moved') {
