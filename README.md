@@ -74,6 +74,21 @@ single apps, so Ripen can't run on that PC while it is on.
 The Windows version is new. It was tested in Wine, a stand-in for Windows, but not yet on a real PC.
 Please [open an issue](../../issues) if something doesn't work.
 
+### Field Traveler and Red Fuji
+
+On the web, open **Settings** and pick any of the ten built-in desktop themes or **Field Traveler** under **Theme**.
+You can switch during a session. In Field Traveler, choose **Focus**, optionally pick a task,
+then press **Go**. Tap the progress bar to see the live map. A stopwatch reaches the peak after
+25 minutes and keeps running. Red Fuji respects the device’s reduced motion preference.
+
+On the desktop, **Settings > Appearance > Field Traveler** turns on the hike. Selecting a theme
+returns to the standard home screen. The Mac launcher **build/Preview Cedar Pass.command**
+runs the local main branch with a temporary hiking profile and discards its data on quit.
+
+Run `node phone/portable.mjs` for a browser-only copy in `dist/Cedar Pass.html` that starts in
+Field Traveler. The installable web app builds with `node phone/build.mjs` and starts in Regular.
+Browser-only sessions and lists stay separate from paired data. Leave the tab visible to hear the bell.
+
 ### On Android and iPhone
 
 Open **Settings > Sync > Phone** on your computer and follow the steps to get a QR code. Scan it with
@@ -82,7 +97,7 @@ your phone within ten minutes. Each code works once.
 - **Android** — Open the link in Chrome. Once connected, use **Install Ripen** if offered, or
   [install the web app from Chrome’s menu](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid&hl=en).
 - **iPhone** — Copy the code, choose **Share > Add to Home Screen**, then open Ripen from the Home Screen.
-  Paste the code if asked.
+  Open **Settings > Connect** and paste the code if asked.
 
 Tap **Turn On** to get notifications for sessions and breaks started on the phone. The optional Clock
 shortcut for Silent Mode is available on iPhone only.

@@ -2,13 +2,14 @@
 // locked, so the service sends a notification at the right moment. An alarm sounds once: when the notification is on
 // its way, the page itself stays silent. The daily reminder to rate the day comes from the service as well, so it needs
 // neither this app nor the computer. Rating is done on the computer: nothing about it is ever here or in the service.
-import { db, save } from './db.js';
+import { db, portable, save } from './db.js';
 import { fromBase64 } from './ripen/base64.js';
+import { themeOf } from './ripen/look.js';
 import { call } from './talk.js';
 
 export const can = 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window;
 // It shows the notifications, and it lets the app open without a connection.
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+if (!portable && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 /** 'on', 'ask', 'no' (turned down in Settings) or 'never' (this browser can't). */
 export const permission = () => (!can ? 'never' : { granted: 'on', denied: 'no' }[Notification.permission] || 'ask');
 export const on = () => permission() === 'on' && !!db.signedAt;
@@ -51,12 +52,14 @@ export async function signOff(tell = true) {
 }
 
 // ---- Without notifications: the bell of the page, while it is open ----
-let sound;
+let sound; let source;
 /** A page may only play what a tap has allowed. */
 export function warmUp() {
-  if (on() || sound) return;
-  sound = new Audio('alarm.mp3'); sound.muted = true;
-  sound.play().then(() => { sound.pause(); sound.currentTime = 0; sound.muted = false; }).catch(() => { sound = null; });
+  const file = themeOf(db.theme).sound;
+  if (on() || (sound && file === source)) return;
+  source = file;
+  const next = new Audio(file); next.muted = true; sound = next;
+  next.play().then(() => { next.pause(); next.currentTime = 0; next.muted = false; }).catch(() => { if (next === sound) sound = null; });
 }
 export function ring() { if (!on() && sound && !document.hidden) { sound.currentTime = 0; sound.play().catch(() => {}); } }
 

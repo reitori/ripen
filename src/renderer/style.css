@@ -1130,3 +1130,21 @@ body:has(.panel.tasks:not(.leaving)) .edge.sw { visibility: hidden; }
 .goals .task .plan:hover { background: rgba(var(--ink),.1); }
 .plan i { width: 46px; height: 5px; border-radius: 3px; background: linear-gradient(var(--accent), var(--accent)) 0 / calc(var(--p, 0) * 100%) 100% no-repeat, rgba(var(--ink),.2); }
 @media (prefers-reduced-motion: reduce) { .skill, .wire path, .glide, .glide * { transition: none !important; } }
+
+/* Field Traveler keeps the collection, theme and other pages available. */
+.hiking :is(#plates, #pile, #home-back) { visibility: hidden; }
+.hiking .journey :is(input, select) { pointer-events: auto; }
+.hiking .edge, .hiking .tools button {
+  background: #fff8e7ed; color: #143e43; width: 40px; height: 40px; opacity: 1;
+}
+.hiking .tools { position: absolute; right: 16px; bottom: 16px; opacity: 1; }
+.hiking .edge.n, .hiking .edge.s { margin-left: -20px; }
+.hiking .edge.n { top: 36px; left: 22px; margin: 0; }
+.hiking #home-ui:has(.planning) :is(.edge, .tools) { visibility: hidden; }
+.hiking .trail-log { width: 90%; display: grid; justify-items: center; gap: 9px; }
+.hiking .trail-log textarea { color: var(--pine); background: #ebead7; height: 58px; pointer-events: auto; }
+.hiking .trail-log textarea::placeholder { color: #526661; }
+.hiking .trail-log .pill { background: #ebead7; }
+.hiking .trail-log .pill small { color: var(--pine); }
+.still #home.hiking #home-ui { opacity: 1 !important; }
+.still .hiking #home-ui :is(.journey > :not(canvas), .tools, .edge) { visibility: hidden; }

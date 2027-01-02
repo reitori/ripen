@@ -1,0 +1,97 @@
+.theme-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px 9px; border: 0; padding: 0 0 14px; min-width: 0; border-bottom: 1px solid rgba(var(--ink),.17); }
+.theme-options legend { margin-bottom: 12px; font-weight: 600; }
+.theme-options button { align-self: start; font-size: clamp(12px,3.6vw,14px); font-weight: 600; border-radius: 12px; }
+.theme-options span { display: block; position: relative; height: clamp(44px,7.5svh,66px); border-radius: 12px; margin: 0 0 8px; }
+.theme-options .regular span { background: var(--layer0) bottom center / cover, linear-gradient(#7767a1, #f2aba1); }
+.theme-options .field-traveler span { background: url(ripen/trail/alpine.jpg) center / cover; }
+.theme-options .red-fuji span { background: var(--layer1) center / cover; }
+.theme-options [aria-pressed=true] span { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4px var(--link); }
+.theme-options .icon { position: absolute; right: 5px; bottom: 5px; width: 23px; height: 23px; border-radius: 50%; color: white; background: #163f43; padding: 3px; }
+
+[data-theme="red-fuji"] { --ripple: var(--layer2); --round: var(--clock-face), serif; }
+[data-theme="red-fuji"] #sky { background: #f5e7c8; }
+[data-theme="red-fuji"] #app { max-width: none; }
+[data-theme="red-fuji"] #app > :is(.card, #hint) { width: min(100%,460px); align-self: center; }
+[data-theme="red-fuji"] #top { position: absolute; z-index: 2; top: env(safe-area-inset-top); right: var(--edge); }
+[data-theme="red-fuji"] #top button { background: #fff3d8ee; }
+[data-theme="red-fuji"] #timer {
+  position: relative; isolation: isolate; flex: none; min-height: max(540px, calc(100svh - env(safe-area-inset-top) - 24px));
+  margin: 0 calc(-1 * var(--edge)) 20px; padding: 70px 16px max(124px,33svh); overflow: hidden; border-radius: 0 0 25px 25px;
+  background: linear-gradient(#add3d6, #ffebcc 14%, #ffebcc);
+}
+[data-theme="red-fuji"] #timer::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: var(--ripple) center bottom / 100% 100% no-repeat, var(--layer1) center bottom / 100% 100% no-repeat;
+}
+[data-theme="red-fuji"] #timer::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; background: var(--layer3) right 8% top 11% / auto 20% no-repeat;
+}
+.souvenir { background: var(--souvenir) center / contain no-repeat; width: 96px; height: 96px; }
+[data-theme="red-fuji"] #clock { font: 400 min(76px, (100cqw - 108px) / 2.96)/1.15 var(--clock-face), serif; }
+[data-theme="red-fuji"] #clock.long { font-size: min(60px, (100cqw - 108px) / 4); }
+[data-theme="red-fuji"] #timer .big:not(.quiet) { border-radius: 7px; box-shadow: inset 0 0 0 3px var(--start), inset 0 0 0 4px #f8cf89, 0 0 0 2px #ffedc3, 0 4px 12px #39170d40; }
+[data-theme="red-fuji"] #timer :is(.pill,.modes,.round,.show-day) { background: #fff3d8e8; }
+[data-theme="red-fuji"] .task-name { max-width: min(60vw,400px); }
+@media (max-aspect-ratio: 6/5) {
+  [data-theme="red-fuji"] #timer { padding-bottom: min(65vw,39svh); }
+  [data-theme="red-fuji"] #timer::before {
+    inset: auto 0 0; height: min(78vw,48svh);
+    mask-image: linear-gradient(transparent 2%, black 20%);
+  }
+  [data-theme="red-fuji"] #timer::after { background-position: left 5% top 4%; background-size: auto 12%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="red-fuji"] { --ripple: none; }
+}
+
+/* Thumbnails use the same scene and clock palette as the page. */
+:root:not([data-theme]) #sky, [data-theme="regular"] #sky {
+  background: var(--layer0, none) center bottom / auto 100% no-repeat, linear-gradient(var(--bg-top), var(--bg-low));
+}
+:root[data-theme]:not([data-theme="field-traveler"],[data-theme="regular"]) {
+  --round: var(--clock-face), Georgia, serif;
+}
+:root:not([data-theme="red-fuji"],[data-theme="field-traveler"]) #clock { font-family: var(--round); }
+.theme-options .zen span, [data-theme="zen"] #sky {
+  background: var(--layer2) left top / auto 27% no-repeat, var(--layer3) right 9% top 12% / auto 10% no-repeat,
+    var(--layer1) center bottom / auto 48% no-repeat, var(--layer0) center / 440px repeat, var(--wash);
+  background-blend-mode: normal, normal, multiply, multiply, normal;
+}
+.theme-options .night-sky span, [data-theme="night-sky"] #sky,
+.theme-options .agate span, [data-theme="agate"] #sky,
+.theme-options .kintsugi span, [data-theme="kintsugi"] #sky {
+  background: var(--layer0) center / cover, var(--wash);
+}
+.theme-options .field-guide span, [data-theme="field-guide"] #sky {
+  background: var(--layer1) bottom left / auto 38% no-repeat, var(--layer2) right bottom / auto 29% no-repeat,
+    var(--layer0) center / 384px repeat, var(--wash);
+  background-blend-mode: normal, normal, multiply, normal;
+}
+.theme-options .old-maps span, [data-theme="old-maps"] #sky {
+  background: var(--souvenir) left 6% bottom 9% / auto 18% no-repeat, var(--layer1) 50% 34% / cover, var(--layer0) center / 384px repeat, var(--wash);
+}
+.theme-options .tea span, [data-theme="tea"] #sky {
+  background: var(--layer0) left bottom / auto 41% no-repeat, var(--layer1) right bottom / auto 32% no-repeat, var(--layer3) center / cover, var(--wash);
+}
+.theme-options .web span, [data-theme="web"] #sky {
+  background: radial-gradient(#a0bac84d 1px,transparent 1.5px) 0 0 / 16px 16px, var(--wash);
+}
+.theme-options :is(.tea,.kintsugi,.field-guide,.night-sky) span::before {
+  content: ''; position: absolute; inset: 6%; background: var(--souvenir) center / contain no-repeat;
+}
+:root:is([data-theme="old-maps"],[data-theme="zen"],[data-theme="field-guide"]) .card { backdrop-filter: blur(12px); }
+@media (max-width: 600px) {
+  :root:is([data-theme="zen"],[data-theme="old-maps"],[data-theme="tea"],[data-theme="field-guide"]) #sky {
+    mask-image: linear-gradient(#000b, #0004 25%, #0006 53%, black 82%);
+  }
+  :root:is([data-theme="zen"],[data-theme="old-maps"],[data-theme="tea"],[data-theme="field-guide"]) { background: linear-gradient(var(--bg-top), var(--bg-low)); }
+}
+
+/* Leave the lower landscape visible above the daily list. */
+#timer:has(.show-day):not(.hiking) { position: relative; }
+:root:not([data-theme="red-fuji"]) #timer:has(.show-day):not(.hiking) {
+  min-height: max(475px, calc(100svh - env(safe-area-inset-top) - 60px));
+  padding: 18px 0 max(110px,27svh);
+}
+[data-theme="night-sky"] #timer { text-shadow: 0 1px 5px #121734; }
+[data-theme="night-sky"] #timer :is(.modes,.pill,.round) { background: #141d41ac; }

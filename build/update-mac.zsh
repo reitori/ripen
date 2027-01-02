@@ -1,5 +1,5 @@
 #!/bin/zsh -f
-# Both Finder launchers use this script. --check only builds and verifies.
+# The Finder launchers use this script. --check only builds and verifies.
 set -euo pipefail
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 
@@ -7,7 +7,7 @@ fail() { print -u2 -r -- "Ripen update stopped. $*"; exit 1; }
 [[ $OSTYPE == darwin* ]] || fail "This updater needs macOS."
 (( EUID != 0 )) || fail "Run this as yourself, without sudo."
 branch=${1:-}
-[[ $branch == main || $branch == challenge ]] || fail "Choose main or challenge."
+[[ $branch == main || $branch == challenge || $branch == preview ]] || fail "Choose main, challenge or preview."
 shift
 case ${1:-} in
   '') check=no ;;
@@ -17,7 +17,7 @@ esac
 (( $# <= 1 )) || fail "The only option is --check."
 
 folder=/Applications
-if [[ -d "$HOME/Applications/Ripen.app" ]]; then
+if [[ $branch != preview && -d "$HOME/Applications/Ripen.app" ]]; then
   [[ ! -e /Applications/Ripen.app ]] || fail "There are two copies of Ripen in your Applications folders. Keep just the one you use."
   folder="$HOME/Applications"
 fi
@@ -26,7 +26,7 @@ is_ripen() {
   [[ -x "$1/Contents/MacOS/Ripen" && ! -L "$1" ]] &&
     [[ $(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$1/Contents/Info.plist") == local.ripen.app ]]
 }
-if [[ $check == no ]]; then
+if [[ $check == no && $branch != preview ]]; then
   is_ripen "$app" || fail "Couldn't identify Ripen at $app."
   [[ -w $folder ]] || fail "You need write access to $folder."
 fi
@@ -56,13 +56,18 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 1' INT TERM HUP
 
-print "Getting Ripen ($branch) from GitHub…"
 repo=${0:A:h:h}
-git clone --quiet --single-branch --no-tags --branch "$branch" https://github.com/reitori/ripen.git "$work/source"
+if [[ $branch == preview ]]; then
+  print "Preparing a temporary preview from local main…"
+  git clone --quiet --no-local --depth 1 --branch main "$repo" "$work/source"
+else
+  print "Getting Ripen ($branch) from GitHub…"
+  git clone --quiet --single-branch --no-tags --branch "$branch" https://github.com/reitori/ripen.git "$work/source"
+fi
 cd "$work/source"
 # Include local commits such as a fix awaiting publication. Only the temporary
 # clone is updated. Never switch branches or touch edits in the working copy.
-if [[ -e "$repo/.git" ]] && git -C "$repo" show-ref --quiet --verify "refs/heads/$branch"; then
+if [[ $branch != preview && -e "$repo/.git" ]] && git -C "$repo" show-ref --quiet --verify "refs/heads/$branch"; then
   git fetch --quiet --no-tags "$repo" "refs/heads/$branch"
   git merge --quiet --ff-only FETCH_HEAD || fail "Your local $branch and GitHub have diverged. Merge them before updating."
 fi
@@ -93,7 +98,21 @@ npm ci --include=dev --ignore-scripts --no-audit --no-fund --no-update-notifier
 node build/package-mac.mjs "$arch"
 built="$work/source/dist/Ripen-darwin-$arch/Ripen.app"
 is_ripen "$built" || fail "The build did not produce a Ripen app."
-if [[ $check == yes ]]; then
+if [[ $branch == preview ]]; then
+  codesign --verify --deep --strict "$built"
+  export RIPEN_DATA_DIR="$work/preview-data"
+  mkdir "$RIPEN_DATA_DIR"
+  node --input-type=module -e '
+    import { Store } from "./src/main/store.js";
+    const store = new Store(process.env.RIPEN_DATA_DIR);
+    store.data.welcome = false;
+    Object.assign(store.data.settings, { trail: true, quiet: false, quietAsked: true, reminder: false, rateReminder: false, hotkey: "" });
+    store.save();
+  '
+  print "Verified Cedar Pass at $revision. Preview records are discarded on quit."
+  if [[ $check == no ]]; then "$built/Contents/MacOS/Ripen"; fi
+  exit 0
+elif [[ $check == yes ]]; then
   codesign --verify --deep --strict "$built"
   print "Verified $branch at $revision. Your installed app was left alone."
   exit 0

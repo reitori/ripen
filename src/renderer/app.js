@@ -1,6 +1,6 @@
 import { cmd, closeTop, overlayOpen, toast } from './ui.js';
 import { app, elapsedMs, follow } from './state.js';
-import { clearLive, drawHome, preview, primaryAction, refreshChooser, saveDraft, tickHome } from './home.js';
+import { clearLive, drawHome, preview, primaryAction, refreshChooser, saveDraft, showTrail, tickHome } from './home.js';
 import { drawCalendar, openCalendar } from './calendar.js';
 import { refreshPhone } from './iphone.js';
 import { refreshGoogle } from './plans.js';
@@ -33,6 +33,12 @@ const OPEN = { calendar: openCalendar, summary: openSummary, settings: openSetti
 const TABS = { summary: summaryTabs, rating: ratingTabs }; // pages that are two pages side by side
 let view = 'home';
 let scene;
+function showScene() {
+  if (!app.s) return;
+  const on = seen && view === 'home';
+  scene?.setActive(on && !app.s.settings.trail);
+  showTrail(on && app.s.settings.trail);
+}
 watchPlates(home, canvas, () => !!scene?.drag);
 
 function draw() { DRAW[view](go); }
@@ -46,7 +52,7 @@ function go(next) {
   stage.dataset.view = next;
   letGo();
   if (next === 'home') { wantHop(); setTimeout(remind, 420); stillSoon(plain); } // once the page has slid in
-  setTimeout(() => scene.setActive(seen && view === 'home'), next === 'home' ? 0 : 450);
+  setTimeout(showScene, next === 'home' ? 0 : 450);
   schedule();
 }
 
@@ -68,7 +74,7 @@ function schedule() {
 window.ripen.on('seen', (yes) => {
   if (yes === seen) return;
   seen = yes;
-  scene?.setActive(seen && view === 'home');
+  showScene();
   if (seen) wantHop();
   if (seen && app.s) update(app.s); else schedule();
 });
@@ -90,12 +96,13 @@ async function refreshTheme() {
   const places = scene?.where?.();
   scene?.destroy();
   scene = new (SCENES[theme.t.scene.type] || SCENES.pile)(canvas, places);
-  scene.setActive(seen && view === 'home');
+  showScene();
 }
 /** The scene, when only the home page is in view. */
 const plain = () => (seen && view === 'home' && !overlayOpen() && !document.querySelector('.roaming, .panel') ? scene : null);
 function drawAll() {
   draw();
+  showScene();
   refreshChooser();
   refreshPanel(); refreshMarked(); refreshGallery();
   refreshTasks();

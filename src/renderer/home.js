@@ -8,7 +8,8 @@ import { fmtClock, fmtDur, fmtTime } from '../shared/stats.js';
 import { drawLive, lookOf, nameOf, pieceImg, rareLabel } from './pieces.js';
 import { tasksButton } from './tasks.js';
 import { clockArt, endings, one, quotes, tagColor, word } from './theme.js';
-import { subject } from '../shared/tasks.js';
+import { isDaily, subject } from '../shared/tasks.js';
+import { Journey } from '../shared/trail/journey.js';
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const PRESETS = [15, 25, 30, 45, 60, 90, 120, 180];
@@ -24,6 +25,7 @@ export const saveDraft = () => {
 export function primaryAction() {
   const e = app.s.engine;
   silence();
+  if (e.phase === 'idle' && journey) return journey.box.querySelector('#main').click();
   if (e.phase === 'idle') return cmd('start', {});
   if (e.phase === 'done') { saveDraft(); return cmd('startBreak'); }
   if (e.phase === 'break') return cmd('skipBreak');
@@ -56,19 +58,49 @@ function tagPill(id, extra) {
   return h('span', { class: 'pill' }, h('i', { class: 'swatch', style: { background: t.color } }), t.name, extra && h('small', { title: extra }, extra));
 }
 
-function doneCard(e) {
+function doneCard(e, hiking = false) {
   const s = app.s.sessions.find((x) => x.id === e.sessionId);
   if (draft.id !== e.sessionId || (draft.note === draft.saved && s && draft.note !== s.note)) draft = { id: e.sessionId, note: s?.note || '', saved: s?.note || '' };
   if (quote.key !== `done${e.completedAt}`) quote = { key: `done${e.completedAt}`, text: pick(endings()), at: Date.now() };
   const look = s && lookOf(s);
   const [name, second] = (look && nameOf(look)) || [];
-  return h('div', { class: `done-card glass${name ? ' named' : ''}${look?.rare ? ' found' : ''}` },
-    pieceImg('done', name ? 200 : 78, look), h('h2', {}, name || word('doneTitle', 'Focus complete')), h('p', {}, e.unanswered ? `Stopped at ${fmtTime(e.completedAt, app.s.settings.hour24)}, because nobody answered. Keep Going counts the time since then.` : (name && second) || quote.text), look?.rare && h('span', { class: 'rare' }, rareLabel(look)),
+  return h('div', { class: hiking ? 'trail-log' : `done-card glass${name ? ' named' : ''}${look?.rare ? ' found' : ''}` },
+    !hiking && pieceImg('done', name ? 200 : 78, look), h('h2', {}, hiking ? 'Hike complete' : name || word('doneTitle', 'Focus complete')),
+    e.unanswered ? h('p', {}, `Stopped at ${fmtTime(e.completedAt, app.s.settings.hour24)}, because nobody answered. Keep Going counts the time since then.`) : !hiking && h('p', {}, (name && second) || quote.text),
+    look?.rare && h('span', { class: 'rare' }, rareLabel(look)),
     tagPill(e.tagId, s ? fmtDur(s.focusSec, ' ') : ''),
     s && h('textarea', { id: 'done-note', placeholder: 'What did you work on?', 'aria-label': 'Focus note', maxlength: 4000, value: draft.note, oninput: (x) => { draft.note = x.target.value; }, onchange: saveDraft }),
     h('div', { class: 'row' },
       h('button', { class: 'btn', title: 'Time since the bell is included', onclick: () => { silence(); saveDraft(); cmd('extend'); } }, 'Keep Going', h('span', { id: 'extra' })),
       h('button', { class: 'btn quiet', onclick: () => { silence(); saveDraft(); cmd('skipBreak'); } }, 'Skip Break')));
+}
+
+let journey;
+export function showTrail(active) {
+  if (!journey) return;
+  journey.walk.active = active;
+  journey.walk.paint();
+}
+const trailTime = () => {
+  const c = clock();
+  return (c.plus ? '+' : '') + fmtClock(c.sec);
+};
+
+function trailHome(e, st, label, tools) {
+  journey ??= new Journey(h);
+  const tasks = app.s.tasks.filter(t => isDaily(t) && !t.done && !t.deleted);
+  const start = async ({ text, ...options }) => {
+    const taskId = text ? tasks.find(t => t.text === text)?.id ?? await cmd('saveTask', { text }) : null;
+    if (app.s.engine.phase === 'idle') await cmd('start', { ...options, taskId });
+  };
+  const tag = e.phase === 'idle' ? tagOf(st.lastTagId).name : subject(e.taskId, app.s)?.text || tagOf(e.tagId).name;
+  const done = e.phase === 'done' && h('div', { class: 'trail-end' }, doneCard(e, true),
+    h('button', { class: 'trail-action', id: 'main', onclick: primaryAction }, label));
+  return journey.draw({
+    state: e, time: trailTime(), elapsed: elapsedMs() / 1000, minutes: st.lastMinutes, mode: st.lastMode,
+    tagId: st.lastTagId, tags: activeTags(), tasks, tag: e.phase !== 'break' && tag, label, start, primary: primaryAction,
+    finish: e.phase !== 'idle' && !done && tools.firstElementChild, done,
+  });
 }
 
 export function drawHome(go) {
@@ -86,7 +118,9 @@ export function drawHome(go) {
     e.phase === 'break' && roundButton(e.pausedAt ? 'play' : 'pause', e.pausedAt ? 'Resume break' : 'Pause break', () => cmd(e.pausedAt ? 'resume' : 'pause')),
     roundButton('noise', `White noise: ${noise[1]}`, noiseSheet, st.noise === 'off' ? '' : 'on'));
 
-  ui.replaceChildren(...[
+  ui.parentElement.classList.toggle('hiking', st.trail);
+  if (!st.trail && journey) { journey.destroy(); journey = null; }
+  const controls = st.trail ? [trailHome(e, st, label, tools), tools] : [
     run && !e.extending && quote.fresh && h('p', { class: 'quote' }, quote.text),
     e.phase === 'done' ? doneCard(e) : [
       h('div', { class: `clock-area${swapped ? ' swapped' : ''}` }, e.phase === 'idle' ? h('button', { class: 'time-now length', id: 'length', title: 'Choose your time', onclick: () => { timeSheet(); } }, icon('alarm', 12), h('span')) : h('time', { class: 'time-now', id: 'now' }), h('button', { id: 'clock', disabled: false, 'aria-label': 'Time', title: e.phase === 'idle' ? 'Choose your time' : null, onclick: () => { timeSheet(); } })),
@@ -98,6 +132,9 @@ export function drawHome(go) {
         e.phase !== 'idle' && dots(), tools),
     ],
     h('button', { class: 'main-button', id: 'main', onclick: primaryAction }, label),
+  ];
+  ui.replaceChildren(...[
+    ...controls,
     roundButton('gear', 'Settings', () => go('settings'), 'edge w'), roundButton('calendar', 'Calendar', () => go('calendar'), 'edge e'),
     roundButton('book', 'Logbook and skill tree', () => go('rating'), 'edge n'), roundButton('chart', 'Summary', () => go('summary'), 'edge s'), tasksButton(),
   ].flat().filter(Boolean));
@@ -129,10 +166,12 @@ export const clearLive = () => { liveKey = ''; };
 
 export function tickHome() {
   const e = app.s.engine;
-  tickLive(e);
+  if (journey) document.getElementById('live').hidden = true;
+  else tickLive(e);
   const extra = document.getElementById('extra');
   const since = (Date.now() - e.completedAt) / 1000;
   if (extra) extra.textContent = since >= 60 ? `+${fmtDur(since)}` : '';
+  if (journey) { journey.tick(trailTime(), elapsedMs() / 1000); return; }
   const at = document.getElementById('clock');
   if (!at) return;
   const { hour24, lastMode, lastMinutes } = app.s.settings;

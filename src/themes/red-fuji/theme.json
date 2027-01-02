@@ -1,6 +1,6 @@
 {
   "name": "Red Fuji",
-  "description": "Brush lettering and a vermilion peak on washi. Collect twelve Japanese seals, from mountain to sea.",
+  "description": "Cherry blossoms drift over a woodblock print of Mount Fuji. Collect twelve Japanese seals, from mountain to sea.",
   "order": 1.5,
   "sound": {
     "name": "Porcelain bell",
@@ -74,7 +74,11 @@
     ],
     "home": [
       {
-        "image": "fuji.jpg",
+        "image": "spring.jpg",
+        "size": "100% 100%"
+      },
+      {
+        "image": "breeze.svg",
         "size": "100% 100%"
       },
       {
@@ -91,11 +95,11 @@
   },
   "clockArt": {
     "painter": "enso",
-    "size": 1.17,
-    "opacity": 1,
+    "size": 1.09,
+    "opacity": 0.9,
     "style": {
       "ink": "#a7301d",
-      "widest": 0.21
+      "widest": 0.15
     }
   },
   "pieces": {
