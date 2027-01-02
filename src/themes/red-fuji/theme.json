@@ -74,7 +74,7 @@
     ],
     "rating": [{ "image": "skyward.svg", "size": "100% 100%", "opacity": 0.78, "blend": "multiply" }],
     "summary": [{ "image": "koi.svg", "size": "100% 100%", "opacity": 0.82, "blend": "multiply" }],
-    "settings": [{ "image": "maple.svg", "size": "min(52%, 690px) auto", "position": "right top", "opacity": 0.86, "blend": "multiply" }],
+    "settings": [{ "image": "sakura.svg", "size": "min(52%, 690px) auto", "position": "right top", "opacity": 0.95 }],
     "calendar": [{ "image": "lakeshore.svg", "size": "100% min(33vh, 32vw)", "opacity": 0.58, "blend": "multiply" }],
     "home": [
       {

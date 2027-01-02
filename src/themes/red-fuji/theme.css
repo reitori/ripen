@@ -37,3 +37,17 @@
 #settings .set { padding-inline: max(15px, (100% - 940px) / 2); }
 #settings .set > .sub:first-of-type { max-width: 53%; }
 #calendar .grid-scroll { background: linear-gradient(transparent 75%, #fff4d824); }
+/* Anchor the branch where it enters the right edge of the Settings page. */
+@media (prefers-reduced-motion: no-preference) {
+  #stage[data-view=settings] #settings .backdrop i:last-child {
+    transform-origin: right 6%;
+    animation: sakura-sway 8.4s ease-in-out infinite;
+  }
+  body:has(.shade) #stage[data-view=settings] #settings .backdrop i:last-child { animation-play-state: paused; }
+}
+@keyframes sakura-sway {
+  0%, 100% { transform: rotate(-.35deg); }
+  29% { transform: rotate(1.15deg); }
+  51% { transform: rotate(-.1deg); }
+  70% { transform: rotate(.65deg); }
+}
