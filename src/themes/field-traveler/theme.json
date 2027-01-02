@@ -1,0 +1,28 @@
+{
+  "name": "Field Traveler",
+  "description": "Follow the fox through Cedar Pass. Each focus session is a hike.",
+  "order": 0.5,
+  "scene": { "type": "journey" },
+  "sound": { "file": "alarm.mp3", "name": "Trail Bell" },
+  "mode": "light",
+  "fonts": { "clock": { "family": "Ripen Rounded" } },
+  "colors": {
+    "bg": "#FFF8E7", "bgTop": "#FFF8E7", "bgLow": "#F3EACF", "bar": "#F8F1DE",
+    "card": "#FFFDF3", "cardHover": "#FFFEF9", "control": "#F1E8CD", "controlHover": "#E6DFC1", "controlOn": "#FFFCF2",
+    "glass": "rgba(255,250,233,.95)", "sheet": "rgba(255,250,233,.98)", "shade": "rgba(13,52,54,.36)", "field": "rgba(18,62,67,.07)",
+    "overlay": "rgba(18,62,67,.93)", "overlayText": "#FFF8E7", "overlayPill": "rgba(255,248,231,.14)", "overlayOn": "#B94B20",
+    "start": "#123E43", "startHover": "#21605F", "startText": "#FFF8E7",
+    "ink": "18,62,67", "text": "#123E43", "soft": "#2D5450", "mid": "#45645A", "dim": "#587369",
+    "link": "#9D401C", "onAccent": "#FFFBEE", "blockText": "#FFFFFA",
+    "clock": "#123E43", "clockPaused": "#607A70", "clockBreak": "#38714F",
+    "accent": "#BA4B20", "accentDeep": "#9D401C", "bubble": "#AC451E", "today": "#AC451E",
+    "calm": "#34735A", "up": "#246657", "average": "#A65A17", "danger": "#A43125", "bad": "#A43125"
+  },
+  "tagColors": ["#26736A", "#A24C2B", "#8E691C", "#A33B47", "#6C6E27", "#3E7059", "#557434", "#5F4F7D", "#3F5F92", "#84486F", "#7C1F2B"],
+  "pieces": {
+    "one": "trail marker", "many": "trail markers",
+    "done": { "draw": "enso", "ink": "#B24920" },
+    "abandoned": { "draw": "enso", "ink": "#52766B" }
+  },
+  "words": { "doneTitle": "Hike complete", "breakOver": "Ready for the next hike?", "giveUp": "Your time on the trail will still be saved." }
+}

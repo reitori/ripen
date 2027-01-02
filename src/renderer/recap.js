@@ -59,8 +59,8 @@ export async function drawRecap(cv, week) {
   const back = c.createLinearGradient(0, 0, 0, H); back.addColorStop(0, paint('--bg-top')); back.addColorStop(1, paint('--bg-low'));
   c.fillStyle = back; c.fillRect(0, 0, W, H);
   // A theme may keep a layer for a running session, such as Tea's steam. The home page knows which.
-  const seen = [...document.querySelectorAll('#home-back .backdrop i')].map((i) => getComputedStyle(i).display !== 'none');
-  for (const [i, l] of [...(theme.t.backgrounds.all || []), ...(theme.t.backgrounds.home || [])].entries()) if (seen[i] !== false) await layer(c, l);
+  const seen = [...document.querySelectorAll('#home-back .backdrop > *')].map((i) => getComputedStyle(i).display !== 'none');
+  for (const [i, l] of [...(theme.t.backgrounds.all || []), ...(theme.t.backgrounds.home || [])].entries()) if (!l.motion && seen[i] !== false) await layer(c, l);
 
   const ui = paint('--font') || 'sans-serif'; const big = paint('--clock-font').replace(/var\(--font\)/, ui) || ui;
   const plain = getComputedStyle(document.querySelector('.sheet h2') || document.body).fontWeight >= 600;

@@ -9,7 +9,7 @@ import { atEnd, drawRating, openRating, pickTab, ratingTabs, saveRating, scrollR
 import { askQuiet, drawSettings, openSettings } from './settings.js';
 import { alarmVolume, playNoise, ring, useSound } from './audio.js';
 import { followTheme, themeChanged } from './follow-theme.js';
-import { onSystemChange, theme } from './theme.js';
+import { hiking, onSystemChange, theme } from './theme.js';
 import { clearSprites } from './pieces.js';
 import { SCENES } from './scenes.js';
 import { drawPlates, watchPlates } from './plates.js';
@@ -28,16 +28,30 @@ import { stillSoon, tintNow } from './still.js';
 const stage = document.getElementById('stage');
 const home = document.getElementById('home');
 const canvas = document.getElementById('pile');
-const DRAW = { home: drawHome, calendar: drawCalendar, summary: drawSummary, settings: drawSettings, rating: drawRating };
+const DRAW = { home: renderHome, calendar: drawCalendar, summary: drawSummary, settings: drawSettings, rating: drawRating };
 const OPEN = { calendar: openCalendar, summary: openSummary, settings: openSettings, rating: openRating };
 const TABS = { summary: summaryTabs, rating: ratingTabs }; // pages that are two pages side by side
 let view = 'home';
 let scene;
+let places;
+// Settings can change several times before the timer comes back into view.
+// Build only the final scene, including when a swipe previews the home page.
+function renderHome() {
+  drawHome(go);
+  if (hiking()) return;
+  if (!scene) {
+    scene = new (SCENES[theme.t.scene.type] || SCENES.pile)(canvas, places);
+    places = null;
+    showScene();
+  }
+  scene.sync();
+  drawPlates();
+}
 function showScene() {
   if (!app.s) return;
   const on = seen && view === 'home';
-  scene?.setActive(on && !app.s.settings.trail);
-  showTrail(on && app.s.settings.trail);
+  if (scene && scene.active !== on) scene.setActive(on);
+  showTrail(on && hiking());
 }
 watchPlates(home, canvas, () => !!scene?.drag);
 
@@ -93,10 +107,7 @@ preview.change = sound;
 async function refreshTheme() {
   await followTheme();
   clearSprites(); clearLive(); useSound(theme.t.sound);
-  const places = scene?.where?.();
-  scene?.destroy();
-  scene = new (SCENES[theme.t.scene.type] || SCENES.pile)(canvas, places);
-  showScene();
+  if (scene) { places = scene.where?.(); scene.destroy(); scene = null; }
 }
 /** The scene, when only the home page is in view. */
 const plain = () => (seen && view === 'home' && !overlayOpen() && !document.querySelector('.roaming, .panel') ? scene : null);
@@ -108,13 +119,11 @@ function drawAll() {
   refreshTasks();
   refreshGoogle(); refreshPhone();
   refreshFiles();
-  scene.sync();
-  drawPlates();
 }
 /** One theme melts into the next. Nothing moves, so it suits a desktop too. */
 async function changeTheme() {
-  if (!scene || !seen || matchMedia('(prefers-reduced-motion: reduce)').matches) { await refreshTheme(); drawAll(); return; }
-  const change = document.startViewTransition(async () => { await refreshTheme(); drawAll(); scene.settle?.(); });
+  if (!scene || !seen || view !== 'home' || overlayOpen() || matchMedia('(prefers-reduced-motion: reduce)').matches) { await refreshTheme(); drawAll(); return; }
+  const change = document.startViewTransition(async () => { await refreshTheme(); drawAll(); scene?.settle?.(); });
   change.ready.catch(() => { /* it was skipped, and the new theme is there all the same */ });
   await change.updateCallbackDone;
 }
@@ -154,7 +163,7 @@ window.ripen.on('blocked', ({ name }) => { go('home'); if (Date.now() - lastBloc
 await follow(update);
 setInterval(() => { if (seen && view === 'calendar' && !overlayOpen()) draw(); }, 60000);
 let day = new Date().toDateString();
-setInterval(() => { if (!seen) return; const d = new Date().toDateString(); if (d !== day) { day = d; scene.sync(); draw(); offerRecap(); } }, 30000);
+setInterval(() => { if (!seen) return; const d = new Date().toDateString(); if (d !== day) { day = d; draw(); offerRecap(); } }, 30000);
 
 // ---- Pointer: controls appear on the home screen when it moves ------------
 let idle;

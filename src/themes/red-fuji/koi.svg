@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 900" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="pond" x2="0" y2="1">
+      <stop stop-color="#90bfc6"/><stop offset=".18" stop-color="#e2e5cf"/><stop offset=".55" stop-color="#f6e8c8"/><stop offset=".79" stop-color="#a9d0c4"/><stop offset="1" stop-color="#387a8b"/>
+    </linearGradient>
+    <pattern id="scales" width="11" height="9" patternUnits="userSpaceOnUse">
+      <path d="M0 0Q10 4 0 9M11 0Q1 4 11 9" fill="none" stroke="#835133" opacity=".27" stroke-width=".7"/>
+    </pattern>
+    <path id="body" d="M0 0C6-29 69-37 113-8Q143 11 178 4L182 12C136 28 117 14 91 17C65 20 12 34 0 0Z"/>
+    <g id="carp" stroke="#324954" stroke-width="1.25" stroke-linejoin="round">
+      <g fill="#ffedce">
+        <path d="M43-22Q51-51 81-46L72-22M39 16Q41 47 69 50L62 41L72 43L56 15M167 9C196 9 193-20 232-26C207-11 224-2 200 5C224 8 217 19 235 26Q210 28 182 11Z"/>
+        <path d="M101-9Q124-22 145 1L132-1L139 5L126 8M103 13Q111 34 130 31L123 16Z"/>
+      </g>
+      <path fill="none" stroke-width=".7" d="M53-22L58-35M58-23L68-39M49 17L56 38M54 17L64 39M184 7Q203 2 214-17M186 10L220 20M182 10L206 12"/>
+      <use xlink:href="#body" fill="#fff7dc"/>
+      <g fill="currentColor" stroke="none">
+        <path d="M17-11Q25-24 41-18L43-10L36-6L40 4Q30 17 20 10Q13 4 17-11Z"/>
+        <path d="M60-25C76-24 87-21 98-16L101-10L93-6Q102 8 84 15Q76 15 69 9L58 11L54 1L65-7Z"/>
+        <path d="M114-6Q128 3 139 3L135 10L122 16L112 11L115 5L108 1ZM152 7L167 6L160 16L150 16Z"/>
+      </g>
+      <use xlink:href="#body" fill="url(#scales)" stroke="none"/>
+      <path d="M35-21Q54-5 37 20M48-6Q84-14 122 6M4 1Q-2 8-10 5M6-2Q-4-10-9-5" stroke-width="1" fill="none"/>
+      <g fill="#182d39" stroke="#ffeac9"><circle cx="13" cy="-11" r="3.4"/><circle cx="14" cy="10" r="3.4"/></g>
+      <path d="M76-19L88-17L85-9L77-6L70-12ZM95 5L103-3L110 4L106 10L98 11ZM145 5L156 8L147 13L141 11Z" fill="#2d4651" stroke="none"/>
+    </g>
+    <g id="rings" fill="none" stroke="#fff3ca">
+      <ellipse rx="90" ry="22"/><ellipse rx="68" ry="16" stroke-width="2"/><ellipse rx="43" ry="9"/>
+    </g>
+    <g id="grass" fill="#174c57">
+      <path d="M0 0Q8-123 74-163Q20-107 8 0M18 0Q49-109 166-90Q65-89 28 0M33 0Q177-3 181-97Q178-11 44-6ZM-18 0Q-94-65-18-190Q-76-65-9 0"/>
+    </g>
+  </defs>
+  <path fill="url(#pond)" d="M0 0H1440V900H0Z"/>
+  <g fill="#fff5d5" opacity=".55">
+    <path d="M0 0H398L82 9L517 17L0 21ZM806 12L1440 3V26L1228 23L1372 17Z"/>
+    <path d="M120 52L342 46L380 49L220 52ZM890 27L1391 31L1016 32ZM0 750L360 754L172 760L26 759Z"/>
+  </g>
+  <g opacity=".67">
+    <use xlink:href="#rings" transform="translate(1215 652) scale(1.6)"/>
+    <use xlink:href="#rings" transform="translate(352 799) scale(1.9)"/>
+    <use xlink:href="#rings" transform="translate(70 663) scale(.75)"/>
+  </g>
+  <use xlink:href="#carp" transform="translate(1080 742) rotate(-24) scale(1.18)" color="#c53b20"/>
+  <use xlink:href="#carp" transform="translate(1241 775) rotate(-22) scale(.71)" color="#d6742b"/>
+  <use xlink:href="#carp" transform="translate(378 838) rotate(189) scale(.9)" color="#b6331c"/>
+  <g opacity=".66">
+    <use xlink:href="#grass" transform="translate(19 913) scale(1.24)"/>
+    <use xlink:href="#grass" transform="translate(1433 910) scale(-1.5 1.35)"/>
+    <use xlink:href="#grass" transform="translate(1360 920) scale(-1 .64)"/>
+    <use xlink:href="#rings" transform="translate(955 851) scale(1.88)"/>
+  </g>
+  <g fill="none" stroke="#fff5d9" stroke-width="2">
+    <circle cx="1034" cy="762" r="6"/><circle cx="1011" cy="748" r="4"/><circle cx="1029" cy="732" r="2"/>
+    <circle cx="410" cy="822" r="4"/><circle cx="419" cy="806" r="7"/><circle cx="438" cy="797" r="3"/>
+  </g>
+</svg>

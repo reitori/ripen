@@ -8,14 +8,14 @@ import { DEFAULT_TAGS } from '../src/main/store.js';
 
 const root = path.join(import.meta.dirname, '..');
 const read = (p, how) => fs.readFileSync(path.join(root, p), how);
-const SHARED = ['base64', 'phone-link', 'phone-records', 'habits', 'ratings', 'stats'];
+const SHARED = ['base64', 'phone-link', 'phone-records', 'habits', 'ratings', 'stats', 'fuji'];
 
 /** The modules of the service, all side by side. The first is where it starts. */
 export const service = () => new Map(['phone/service/worker.js', 'phone/service/push.js', 'phone/service/daily.js', 'src/shared/base64.js'].map((p) => [path.basename(p), read(p, 'utf8').replaceAll("'../../src/shared/", "'./")]));
 
 // Use the desktop palettes, fonts and sounds. Include one finished piece per theme
 // so the offline app doesn't have to download every desktop collection.
-const builtIns = ['regular', 'red-fuji', 'zen', 'night-sky', 'agate', 'field-guide', 'old-maps', 'kintsugi', 'tea', 'web'];
+const builtIns = ['regular', 'field-traveler', 'red-fuji', 'zen', 'night-sky', 'agate', 'field-guide', 'old-maps', 'kintsugi', 'tea', 'web'];
 function addThemes(files) {
   const css = [];
   const catalog = {};
@@ -36,14 +36,15 @@ function addThemes(files) {
     };
     const url = name => `url("${asset(name)}")`;
     for (const name of fs.readdirSync(path.join(root, dir))) if (/license.*\.txt$/i.test(name)) asset(name);
-    const face = id === 'regular' ? 'Fredoka' : 'Clock-' + id;
-    css.push(`@font-face{font-family:${face};src:${url(t.fonts.clock.file)} format('woff2');font-weight:100 900;font-display:swap}`);
+    const face = !t.fonts.clock.file || id === 'regular' ? 'Fredoka' : 'Clock-' + id;
+    if (t.fonts.clock.file) css.push(`@font-face{font-family:${face};src:${url(t.fonts.clock.file)} format('woff2');font-weight:100 900;font-display:swap}`);
     const selector = `:root[data-theme="${id}"]`;
     css.push(`${id === 'regular' ? ':root' : selector}{color-scheme:${t.mode || 'dark'};${vars(t.colors)};--clock-face:${face}}`);
     if (t.light) css.push(`@media (prefers-color-scheme:light){:root{color-scheme:light;${vars(t.light.colors)}}}`);
 
     const layers = [t.background, ...(t.backgrounds?.all || []), ...(t.backgrounds?.home || [])].filter(Boolean);
     const art = layers.map(({ image }, i) => `--layer${i}:${url(image)}`);
+    if (id === 'red-fuji') art.push(`--pond:${url(t.backgrounds.summary[0].image)}`);
     const piece = t.pieces.done;
     const picture = id === 'old-maps' ? 'ship.webp' : piece.images?.[0];
     if (picture) art.push(`--souvenir:${url(picture)}`);
@@ -73,6 +74,7 @@ export function phoneApp() {
   for (const name of ['tomato', 'agate', 'stone-math', 'stones', 'knot', 'enso', 'enso-brush']) {
     files.set(`ripen/${name}.js`, read(`src/renderer/painters/${name}.js`));
   }
+  files.set('fuji.css', read('src/shared/fuji.css'));
   addThemes(files);
   const headers = files.get('_headers').toString(); files.delete('_headers');
 

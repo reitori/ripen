@@ -7,7 +7,6 @@ import { isHabit } from '../shared/habits.js';
 import { isMark } from '../shared/marks.js';
 
 export const DEFAULT_SETTINGS = {
-  trail: false,
   theme: 'regular', appearance: 'dark', rotate: false, rotation: [], weekStart: 0, hour24: false, cycle: 4, shortBreak: 5, longBreak: 20,
   reminder: true, reminderSound: 'theme', alarmVolume: 0.5, mute: false, alarm: false,
   monthTomatoes: true, showAbandoned: true,
@@ -105,6 +104,8 @@ export class Store {
         const d = JSON.parse(text);
         if (!isData(d)) throw new Error('unexpected shape');
         const settings = { ...DEFAULT_SETTINGS, ...d.settings };
+        if (settings.trail === true) settings.theme = 'field-traveler';
+        delete settings.trail;
         if (settings.reminderSound === 'bell') settings.reminderSound = 'theme'; // each theme brings its own since 1.1
         if (settings.reminderSound === 'none') Object.assign(settings, { reminderSound: 'theme', mute: true }); // until 1.11 silence was one of the sounds
         // The first shortcut was too easy to press in other apps. Whoever picks it now gets it as 'Alt+Control+R'.

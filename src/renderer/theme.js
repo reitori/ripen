@@ -1,4 +1,5 @@
 // Applies a theme to a window: colours, fonts, background, pieces and words.
+import { fujiMotion } from '../shared/fuji.js';
 import { TAG_COLORS } from '../shared/colors.js';
 import { fitting } from '../shared/fit-color.js';
 import { ENDINGS, QUOTES } from './quotes.js';
@@ -20,6 +21,17 @@ export const systemIsLight = () => system.matches;
 export const onSystemChange = (fn) => system.addEventListener('change', fn);
 
 export async function applyTheme(t, appearance = 'dark') {
+  // Keep the previous theme usable during decoding. The floating clock only
+  // needs the colours and fonts, never the gallery of full-size pictures.
+  const home = document.getElementById('home-back');
+  const next = home ? loadPieces(t) : null;
+  const fonts = await Promise.all(Object.entries(t.fonts).map(async ([use, f]) => {
+    if (!f.file) return { use, family: f.family };
+    const family = `Theme ${use}`;
+    const face = new FontFace(family, `url("${f.file}")`, { weight: f.weight || '100 900' });
+    try { await face.load(); return { use, family, face }; } catch { return { use }; }
+  }));
+  pictures = await next || new Map();
   theme.t = t;
   const light = isLight(t, appearance);
   const colors = light && t.light ? { ...t.colors, ...t.light } : t.colors;
@@ -34,20 +46,13 @@ export async function applyTheme(t, appearance = 'dark') {
   for (const [k, v] of Object.entries(colors)) if (/^[a-zA-Z]+$/.test(k)) set(`--${kebab(k)}`, String(v));
   faces.forEach((f) => document.fonts.delete(f));
   faces = [];
-  for (const [use, f] of Object.entries(t.fonts)) {
-    let family = f.family;
-    if (f.file) {
-      family = `Theme ${use}`;
-      const face = new FontFace(family, `url("${f.file}")`, { weight: f.weight || '100 900' });
-      document.fonts.add(face); faces.push(face);
-      try { await face.load(); } catch { family = null; }
-    }
+  for (const { use, family, face } of fonts) {
+    if (face) { document.fonts.add(face); faces.push(face); }
     // Any other font is only loaded, for theme.css to use as "Theme <name>".
     if (family && ['clock', 'ui'].includes(use)) set(use === 'clock' ? '--clock-font' : '--font', `"${family.replace(/"/g, '')}", -apple-system, 'Inter', sans-serif`);
   }
-  document.getElementById('home-back')?.replaceChildren(backdrop('home'));
+  home?.replaceChildren(backdrop('home'));
   sheetCSS.replaceSync(t.css || '');
-  await loadPieces(t);
 }
 
 /** The pictures behind one screen, bottom layer first. */
@@ -55,6 +60,13 @@ export function backdrop(view, t = theme.t) {
   const box = document.createElement('div');
   box.className = 'backdrop';
   for (const l of [...(t.backgrounds.all || []), ...(t.backgrounds[view] || [])]) {
+    if (l.motion === 'fuji' && box.lastElementChild) {
+      const motion = fujiMotion();
+      motion.style.setProperty('--print', box.lastElementChild.style.backgroundImage);
+      motion.style.setProperty('--flecks', `url("${l.image}")`);
+      box.append(motion);
+      continue;
+    }
     const i = document.createElement('i');
     i.style.background = `url("${l.image}") ${l.position || 'center bottom'} / ${l.size || 'cover'} ${l.repeat || 'no-repeat'}`;
     i.style.opacity = l.opacity ?? 1;
@@ -65,21 +77,24 @@ export function backdrop(view, t = theme.t) {
 }
 
 // ---- Pieces: the thing you earn -----------------------------------------
-const pictures = new Map();
+let pictures = new Map();
 async function loadPieces(t) {
-  pictures.clear();
+  const result = new Map();
   const kinds = [['done', t.pieces.done.images], ['abandoned', t.pieces.abandoned.images], ['scene', t.scene.images?.map((a) => a.image)], ...t.pieces.rare.map((r) => [`rare ${r.id}`, r.images])];
   await Promise.all(kinds.flatMap(([kind, images]) => (images || []).map(async (src, i, all) => {
     const im = new Image();
     im.src = src;
     try { await im.decode(); } catch { return; }
-    if (!pictures.has(kind)) pictures.set(kind, new Array(all.length));
-    pictures.get(kind)[i] = im;
+    if (!result.has(kind)) result.set(kind, new Array(all.length));
+    result.get(kind)[i] = im;
   })));
+  for (const [kind, images] of result) if (kind !== 'scene') result.set(kind, images.filter(Boolean));
+  return result;
 }
+export const hiking = () => theme.t?.scene.type === 'journey';
 export const clockArt = () => theme.t.clockArt;
 export const pieceStyle = (kind) => theme.t.pieces[kind];
-export const picturesFor = (kind) => (pictures.get(kind) || []).filter(Boolean);
+export const picturesFor = (kind) => pictures.get(kind) || [];
 /** Pictures the theme gives its scene, with what it says about each one. */
 export const sceneArt = () => (theme.t.scene.images || []).map((a, i) => ({ ...a, im: pictures.get('scene')?.[i] })).filter((a) => a.im);
 

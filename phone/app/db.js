@@ -30,7 +30,7 @@ export const db = solo
   ? { ...fresh(), tags: LOCAL_TAGS, sessions: [], ...read(KEY), code: null }
   : { ...fresh(), ...paired };
 // The old hiking switch was per profile. Keep explicit choices and start the normal web app in Regular.
-if (db.theme !== 'field-traveler' && !Object.hasOwn(THEMES, db.theme)) {
+if (!Object.hasOwn(THEMES, db.theme)) {
   db.theme = (db.trail ?? portable) ? 'field-traveler' : 'regular';
 }
 delete db.trail;

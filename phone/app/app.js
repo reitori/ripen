@@ -3,6 +3,7 @@ import { db, portable, reset, save, solo } from './db.js';
 import { confirm, filler, h, icon, sheet, toast, toggle } from './ui.js';
 import { act, breakKind, elapsed, limit, onClock, phase, state, tick, tooShort, working } from './clock.js';
 import { begin, big, chosen, minutes, rowEnd, start, swatch, timeSheet, typePill } from './begin.js';
+import { fujiMotion } from './ripen/fuji.js';
 import { Journey } from './ripen/trail/journey.js';
 import { hangUp, line, listen, onNews, put, sync } from './talk.js';
 import * as bell from './bell.js';
@@ -162,6 +163,7 @@ function drawTimer() {
   } else {
     journey?.destroy(); journey = null;
     timer.replaceChildren(...views[now]().flat().filter(Boolean));
+    if (db.theme === 'red-fuji') timer.append(fujiMotion());
     if (db.theme !== 'regular' && !s.askedAt) timer.append(showDay);
   }
   drawClock(); drawHint();
@@ -246,6 +248,16 @@ async function turnOn() {
   drawHint(); again?.();
 }
 
+// Keep a running timer or a half-written task intact when the offline cache
+// updates. Offer the new version on the user's next visit to Settings.
+let updateReady = false;
+if (!portable && navigator.serviceWorker?.controller) {
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    updateReady = true;
+    toast('Update ready. Reopen Ripen or refresh from Settings.');
+  }, { once: true });
+}
+
 // ---- Settings ----
 let again = null;
 let soon;
@@ -258,17 +270,18 @@ function reminder() {
 }
 const since = () => (line === 'off' ? 'No connection. Changes are sent later.' : db.syncedAt ? `Up to date since ${timeOf(db.syncedAt)}` : 'Not synced yet');
 const themes = Object.entries(THEMES).map(([id, theme]) => [id, theme.name]);
-themes.splice(1, 0, ['field-traveler', 'Field Traveler']);
 function themePicker() {
   const choose = (id) => {
     if (db.theme === id) return;
-    db.theme = id; save(); bell.warmUp();
-    drawTimer(); drawJournal(); drawHabits(); again();
-    document.querySelector('.theme-options [aria-pressed=true]')?.focus({ preventScroll: true });
+    db.theme = id; save();
+    if (phase() === 'focus' || phase() === 'break') bell.warmUp();
+    for (const button of options.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.className === id));
+    drawTimer(); drawJournal(); drawHabits();
   };
-  return h('fieldset', { class: 'theme-options' }, h('legend', {}, 'Theme'),
+  const options = h('fieldset', { class: 'theme-options' }, h('legend', {}, 'Theme'),
     themes.map(([id, label]) => h('button', { class: id, 'aria-pressed': String(db.theme === id), onclick: () => choose(id) },
-      h('span', { 'aria-hidden': 'true' }, db.theme === id && icon('check', 17)), label)));
+      h('span', { 'aria-hidden': 'true' }, icon('check', 17)), label)));
+  return options;
 }
 function settings() {
   const item = (title, text, ...right) => h('div', { class: 'item' }, h('div', {}, h('strong', {}, title), h('small', {}, text)), right);
@@ -276,6 +289,7 @@ function settings() {
     const p = bell.permission();
     return [
       !portable && android && !added && item('Install Ripen', 'In Chrome, open the three-dot menu and choose Install or Add to Home screen.'),
+      updateReady && item('Update ready', 'Reload to use the latest version.', h('button', { class: 'small', onclick: () => location.reload() }, 'Refresh')),
       themePicker(),
       solo && item('On this browser', 'Your sessions, tasks and habits stay here. Leave this tab visible to hear the bell.'),
       solo && !portable && item('Connect to Ripen', 'Open your computer’s separate, synced list. Your browser list stays here.', h('button', { class: 'small', onclick: () => location.assign('?connect') }, 'Connect')),

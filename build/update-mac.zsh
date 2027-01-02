@@ -106,7 +106,7 @@ if [[ $branch == preview ]]; then
     import { Store } from "./src/main/store.js";
     const store = new Store(process.env.RIPEN_DATA_DIR);
     store.data.welcome = false;
-    Object.assign(store.data.settings, { trail: true, quiet: false, quietAsked: true, reminder: false, rateReminder: false, hotkey: "" });
+    Object.assign(store.data.settings, { theme: "field-traveler", quiet: false, quietAsked: true, reminder: false, rateReminder: false, hotkey: "" });
     store.save();
   '
   print "Verified Cedar Pass at $revision. Preview records are discarded on quit."

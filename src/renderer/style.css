@@ -819,6 +819,8 @@ html:has(body.float) { background: none; }
 .theme-sheet footer { position: sticky; bottom: -21px; margin: 8px -23px -21px; padding: 10px 23px 17px; background: linear-gradient(var(--sheet) 0 0), linear-gradient(var(--sheet) 0 0); } /* twice, because it lets a little through */
 .theme-grid > button { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; text-align: left; border-radius: 19px; padding: 7px 7px 11px; background: rgba(var(--ink),.05); }
 .theme-grid > button:hover { background: rgba(var(--ink),.1); }
+.theme-grid button:not(.on) .icon-check { display: none; }
+.trail-shot { background: #ffecbf url(../shared/trail/alpine.jpg) center / 100% 100%; color: #123e43; }
 .theme-grid > .on { box-shadow: 0 0 0 2px var(--accent); }
 .theme-grid b { display: flex; gap: 6px; align-items: center; margin: 8px 7px 1px; }
 .theme-grid small { display: block; margin: 0 7px; color: var(--mid); font-size: 11px; }

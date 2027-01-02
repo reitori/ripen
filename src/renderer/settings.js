@@ -54,7 +54,6 @@ export function drawSettings(go) {
     h('div', { class: 'group' }, link('Extras', 'A floating timer, and a search box for tags', null, labSheet), link('Bring In Your History', 'From Forest, Toggl Track or any CSV file', null, importSheet)),
     h('h3', {}, 'Appearance'),
     h('div', { class: 'group' },
-      flip('Field Traveler', 'Walk Cedar Pass during focus sessions. Turn off to see your theme on the home screen.', st.trail, (trail) => set({ trail })),
       link('Theme', 'Colors, background and the things you grow', theme.t.name, themeSheet),
       link('Gallery', `The ${many()} you have collected so far, and what is still to find`, galleryCount(), gallerySheet),
       link('Theme Schedule', 'A different theme for each part of the day', rotationLabel(), scheduleSheet),

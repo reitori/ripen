@@ -1,6 +1,7 @@
 # Where the alarm sounds come from
 
-Each theme's `alarm.mp3` was cut from real recordings by `build/alarm-sounds.py`
+The Field Traveler trail bell and Red Fuji porcelain bell are original synthesized strikes.
+Each other theme’s `alarm.mp3` was cut from real recordings by `build/alarm-sounds.py`
 in Ripen's source, which trims, layers, fades and retunes them and sets the
 loudness. Every recording is Creative Commons Zero (CC0): free for any use, with
 no credit needed. Licenses were checked on December 25 and 26, 2026.

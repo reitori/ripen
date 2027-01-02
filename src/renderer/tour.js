@@ -3,14 +3,14 @@
 import { cmd, h, overlay, sheet } from './ui.js';
 import { app } from './state.js';
 import { pieceImg } from './pieces.js';
-import { one } from './theme.js';
+import { hiking, one } from './theme.js';
 import { keysOf } from './settings.js';
 
 const STEPS = () => [
-  ['#clock, #clock small, #length', 'Set your time', app.s.settings.trail
+  ['#clock, #clock small, #length', 'Set your time', hiking()
     ? 'Click the clock to open the trail map. Choose a timer or stopwatch and pick a task if you like.'
     : 'This shows the time of day until you start. Click it, or the small alarm clock above it, to choose how long you want to focus. Once that is set, the name below says what you are working on.'],
-  ['#main', 'Start focusing', app.s.settings.trail
+  ['#main', 'Start focusing', hiking()
     ? 'Choose Focus, then Go. As the fox walks, click the progress bar to see where you are on the trail.'
     : `Press this or the space bar. When the time is up, you get a new ${one()}. Double-click any ${one()} to read more about it and add a note.`],
   ['.edge.sw', 'Write down your tasks', 'This is your list for the day. The button bounces when something is left to do.'],

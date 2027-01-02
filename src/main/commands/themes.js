@@ -4,11 +4,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { currentTheme, looks, ownThemes, pictureDir, readThemes, themeDir } from '../looks.js';
 import { openFile } from '../dialogs.js';
-import { pictureFile } from '../themes.js';
+import { pictureFile, themePreview } from '../themes.js';
 
 export const themes = {
   theme: () => currentTheme(),
-  themes() { readThemes(); return looks; },
+  themes({ reload } = {}) {
+    if (reload) readThemes();
+    return { themes: looks.themes.map(themePreview), problems: looks.problems };
+  },
   async openThemes() {
     fs.mkdirSync(themeDir(), { recursive: true });
     fs.copyFileSync(path.join(ownThemes, 'README.md'), path.join(themeDir(), 'How to make a theme.md'));
