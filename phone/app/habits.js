@@ -29,7 +29,7 @@ function row(a) {
 const fill = filler(list);
 export function drawHabits() {
   const all = habitsOf(db.habits); const today = dayKey(Date.now());
-  fill(all, (a) => [a.updatedAt, today, a.days.has(today), working(a.id)].join('|'), row);
+  fill(all, (a) => [db.theme, a.updatedAt, today, a.days.has(today), working(a.id)].join('|'), row);
   empty.hidden = all.length > 0;
 }
 

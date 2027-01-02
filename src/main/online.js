@@ -12,7 +12,7 @@ export const SIGN_UP = 'https://dash.cloudflare.com/sign-up';
 
 const TYPES = {
   html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', txt: 'text/plain; charset=utf-8', svg: 'image/svg+xml', png: 'image/png',
-  webmanifest: 'application/manifest+json', woff2: 'font/woff2', mp3: 'audio/mpeg',
+  webmanifest: 'application/manifest+json', woff2: 'font/woff2', mp3: 'audio/mpeg', jpg: 'image/jpeg', webp: 'image/webp',
 };
 const ending = (f) => path.extname(f).slice(1);
 const LOCK = 'OWNER'; // says which Mac the service belongs to. It is online from the first moment, so nobody can claim an empty one

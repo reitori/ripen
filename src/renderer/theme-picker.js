@@ -44,7 +44,7 @@ export async function themeSheet() {
   sheet('Theme', (me) => [
     h('div', { class: 'theme-grid' }, list.themes.map((t) => {
       const on = t.id === app.s.settings.theme;
-      return h('button', { class: on ? 'on' : '', 'aria-pressed': String(on), onclick: async () => { await cmd('settings', { theme: t.id }); me.redraw(); }, title: t.description }, preview(t), h('b', {}, t.name, on && icon('check', 13)), h('small', {}, t.description));
+      return h('button', { class: on ? 'on' : '', 'aria-pressed': String(on), onclick: async () => { await cmd('settings', { theme: t.id, trail: false }); me.redraw(); }, title: t.description }, preview(t), h('b', {}, t.name, on && icon('check', 13)), h('small', {}, t.description));
     })),
     theme()?.pictureSlot && h('div', { class: 'own-picture' }, h('span', { class: 'grow' }, h('b', {}, 'Picture on the home screen'), h('small', {}, theme().ownPicture ? 'You are using your own picture.' : 'A PNG with a clear background looks best. JPG works too.')),
       theme().ownPicture && h('button', { class: 'btn quiet', onclick: async () => { await cmd('originalPicture'); await reload(me); } }, 'Use Original'),
@@ -53,7 +53,7 @@ export async function themeSheet() {
     app.s.settings.rotate && h('p', { class: 'empty' }, 'Your schedule is on. The theme you pick here stays until its next time.'),
     h('p', { class: 'empty' }, 'Make a copy of a theme to change its colors, background or artwork.'),
     h('footer', {}, h('button', { class: 'btn quiet', onclick: () => cmd('openThemes') }, 'Open Themes Folder'), h('button', { class: 'btn quiet', onclick: async () => { await reload(me); toast('Themes reloaded'); } }, 'Reload'),
-      h('button', { class: 'btn quiet push', onclick: async () => { const id = await cmd('copyTheme', app.s.settings.theme); await reload(me); await cmd('settings', { theme: id }); me.redraw(); toast('Copied. Edit theme.json, then press Reload.'); } }, 'Make a Copy'),
+      h('button', { class: 'btn quiet push', onclick: async () => { const id = await cmd('copyTheme', app.s.settings.theme); await reload(me); await cmd('settings', { theme: id, trail: false }); me.redraw(); toast('Copied. Edit theme.json, then press Reload.'); } }, 'Make a Copy'),
       h('button', { class: 'btn primary', onclick: () => me.close() }, 'Done')),
   ], { width: 860, className: 'theme-sheet' });
 }

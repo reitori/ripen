@@ -1,0 +1,71 @@
+.journey {
+  --pine: #123e43; --paper: #fff8e7; --headline: 'Ripen Rounded', 'Fredoka', system-ui, sans-serif;
+  position: absolute; inset: 0; isolation: isolate; overflow: hidden; color: var(--pine);
+  text-align: center; font: 600 15px/1.35 system-ui, sans-serif;
+}
+.journey::before { content: ''; position: absolute; inset: 0; z-index: -2; background: #ffecbf url(alpine.jpg) center/100% 100% no-repeat; }
+.journey[data-sky=dusk]::before { background-color: #bc6e86; background-blend-mode: multiply; }
+.journey[data-sky=dusk] { color: #fff9df; }
+.journey[data-sky=dusk] .trail-walk { filter: brightness(.79) hue-rotate(-12deg); }
+.trail-walk { position: absolute; left: 0; bottom: 0; width: 100%; height: 47%; z-index: -1; pointer-events: none; }
+.journey button, .journey select, .journey input { cursor: pointer; font: inherit; color: inherit; padding: 0; border: none; background: none; }
+.journey input { cursor: text; }
+.journey button:active { scale: .97; }
+.trail-hud { position: absolute; inset: 10% 0 auto; display: flex; flex-direction: column; align-items: center; gap: min(1.5vh, 14px); }
+.trail-kicker { font-size: 13px; font-weight: 800; letter-spacing: .24em; text-transform: uppercase; padding-left: .24em; }
+.journey #clock { display: block; color: inherit; font: 700 clamp(58px,min(13vh,12vw),155px)/1 var(--headline); font-variant-numeric: tabular-nums; letter-spacing: -.035em; }
+.journey #length { border-radius: 22px; }
+.trail-tag { max-width: 72%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; }
+.trail-actions { display: flex; align-items: center; gap: 16px; margin-top: min(2.5vh,25px); position: relative; }
+.journey .trail-action {
+  background: var(--pine); font: 650 18px var(--headline); color: var(--paper); min-width: 132px; height: 54px;
+  padding: 0 24px; border-radius: 99px; box-shadow: 0 0 0 4px #fff6d9ab, 0 0 0 8px #14576444, 0 6px 22px #102f4026;
+}
+.journey:has(#length) .trail-action, .trail-details:has(input) .trail-action { min-width: 0; padding: 0; width: clamp(80px,13vh,124px); height: clamp(80px,13vh,124px); }
+.journey .trail-action:hover { background: #21605f; }
+.journey .trail-mile { display: grid; justify-items: center; gap: 7px; color: var(--pine); background: #fff9e3dd; border-radius: 18px; padding: 12px 22px; font-size: 13px; }
+.journey progress { width: 184px; height: 5px; border: 0; border-radius: 8px; overflow: hidden; appearance: none; }
+.journey progress::-webkit-progress-bar { background: #16424224; }
+.journey progress::-webkit-progress-value { background: #c65023; }
+.journey .trail-weather, .journey .trail-back, .trail-actions .round { position: absolute; background: var(--paper); color: var(--pine); border-radius: 24px; padding: 0 17px; height: 40px; font-size: 14px; font-weight: 700; }
+.journey .trail-weather { top: 36px; right: 22px; }
+.trail-actions .round { left: calc(100% + 18px); width: 40px; padding: 0; display: grid; place-items: center; }
+.journey .trail-back { left: 16px; top: 16px; }
+.journey.planning { display: grid; place-items: center; }
+.journey.planning::after { content: ''; position: absolute; inset: 0; background: #172f3860; z-index: -1; }
+.trail-plan { width: min(80%,870px); height: min(80%,540px); background: var(--paper); color: var(--pine); border-radius: 26px; overflow: hidden; display: grid; grid-template-columns: 46% 1fr; box-shadow: 0 12px 60px #09253657; }
+.trail-map { background: url(pass.jpg) center/100% 100%; position: relative; }
+.trail-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.trail-details { padding: 22px 8%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 19px; min-width: 0; }
+.trail-details h2 { color: inherit; font: 600 clamp(21px,2.1vw,30px)/1.2 var(--headline); }
+.trail-details input { width: 100%; font-size: 16px; border-radius: 0; text-align: center; border-bottom: 1px solid #28575a80; padding: 10px 0; outline-offset: 3px; }
+.trail-details input::placeholder { color: #657976; }
+.trail-fields { display: flex; gap: 10px; width: 100%; }
+.trail-fields select { width: 50%; background: #ebead7; color-scheme: light; padding: 9px 8px; border-radius: 14px; }
+.trail-length { display: flex; justify-content: space-around; align-items: center; gap: 12px; }
+.trail-length strong { min-width: 100px; font-size: 20px; }
+.trail-length button { background: #e2e8d9; width: 42px; height: 42px; border-radius: 50%; font-size: 23px; }
+.trail-details .trail-action { margin-top: 11px; }
+.trail-details #clock { font-size: clamp(36px,5.7vw,68px); }
+@media (max-aspect-ratio: 1/1) {
+  .journey::before { background-image: url(forest.jpg); background-size: cover; background-position: center; }
+  .trail-hud { top: 13%; }
+  .journey #clock { font-size: min(19vw,10vh); }
+  .journey #clock[data-long] { font-size: 15vw; }
+  .journey .trail-weather { top: 12px; left: 16px; right: auto; }
+  .trail-plan { width: 100%; height: 100%; grid-template-columns: 1fr; grid-template-rows: 1fr auto; border-radius: 0; }
+  .trail-map { background-size: 100% 106%; background-position: center top; }
+  .trail-map svg { height: 106%; }
+  .trail-details { position: relative; padding: 15px 7% 24px; gap: 10px; border-radius: 24px 24px 0 0; margin-top: -12px; background: var(--paper); }
+  .trail-details .trail-kicker { font-size: 11px; }
+  .trail-details:has(input) .trail-action { width: 73px; height: 73px; }
+}
+.trail-end {
+  position: absolute; width: min(91%,410px); left: 50%; top: 10%; transform: translateX(-50%);
+  border-radius: 24px; overflow: hidden; padding-bottom: 25px; display: grid; gap: 17px; justify-items: center;
+  background: var(--paper); color: var(--pine); box-shadow: 0 14px 42px #18354035;
+}
+.trail-end::before { content: ''; width: 100%; height: min(13vh,108px); background: url(pass.jpg) center top / 100% auto; }
+.trail-end h2 { color: var(--pine); font: 600 24px var(--headline); }
+.trail-end .row { display: flex; gap: 18px; justify-content: center; }
+.trail-end .row button { color: #2a6164; font-size: 14px; font-weight: 700; min-height: 38px; }
