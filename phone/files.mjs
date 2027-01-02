@@ -37,6 +37,7 @@ export const RIPE = ${JSON.stringify(theme.words.doneTitle)};
 export function phoneApp() {
   const files = new Map(fs.readdirSync(path.join(root, 'phone/app')).map((f) => [f, read(`phone/app/${f}`)]));
   for (const f of SHARED) files.set(`ripen/${f}.js`, read(`src/shared/${f}.js`));
+  for (const f of ['journey.js', 'walk.js', 'journey.css', 'alpine.jpg', 'forest.jpg', 'pass.jpg']) files.set(`ripen/trail/${f}`, read(`src/shared/trail/${f}`));
   files.set('ripen/engine.js', read('src/main/engine.js')); files.set('ripen/tomato.js', read('src/renderer/painters/tomato.js'));
   for (const f of ['fredoka.woff2', 'LICENSE-Fredoka.txt', 'hills.svg']) files.set(`ripen/${f}`, read(`${THEME}/${f}`));
   files.set('alarm.mp3', read(`${THEME}/alarm.mp3`));

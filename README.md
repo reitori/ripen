@@ -4,7 +4,16 @@ A quiet focus timer for Mac and Windows. Every session you finish grows somethin
 a mushroom, a mended tea bowl, a galaxy. They pile up on your home screen until the
 month is over.
 
-**This is the `challenge` branch.** It is Ripen with one more feature: for as many days as you
+**Cedar Pass** is the hiking timer on the `focus-traveller` branch. Choose **Focus**, set a timer
+or stopwatch, optionally choose or add a task and press **Go**. Click the progress bar to see
+the live map. A stopwatch reaches the peak at 25 minutes and keeps running until you finish.
+Use **Dusk** to change the light. Turn off **Hiking Timer** in Settings to see your usual theme.
+
+On a Mac with this Git branch available locally, double-click **build/Preview Cedar Pass.command**
+to build and run a temporary copy. Its sessions and preferences disappear when you quit.
+The preview leaves your installed Ripen in place. The phone version requires a web app build from this branch.
+
+**Challenge** is also available. For as many days as you
 choose, it closes YouTube and Reddit in your browser, except for educational videos and
 workouts to follow along with. It also hides YouTube's home feed, suggestions, Shorts and
 comments if your browser lets it. Start it in Settings > Challenge. The app takes the place of
@@ -114,8 +123,8 @@ These steps are for a Mac. An app that you build on your own Mac opens without t
 
 ```sh
 cd ~/Downloads
-[ -d ripen-challenge ] || unzip -q ripen-challenge.zip
-cd ripen-challenge
+[ -d ripen-focus-traveller ] || unzip -q ripen-focus-traveller.zip
+cd ripen-focus-traveller
 npm ci
 npm run app
 ```

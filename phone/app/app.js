@@ -2,7 +2,8 @@
 import { db, reset, save } from './db.js';
 import { confirm, filler, h, icon, sheet, toast, toggle } from './ui.js';
 import { act, breakKind, elapsed, limit, onClock, phase, state, tick, tooShort, working } from './clock.js';
-import { begin, big, minutes, rowEnd, start, swatch, timeSheet, typePill } from './begin.js';
+import { begin, big, chosen, minutes, rowEnd, start, swatch, timeSheet, typePill } from './begin.js';
+import { Journey } from './ripen/trail/journey.js';
 import { hangUp, line, listen, onNews, put, sync } from './talk.js';
 import * as bell from './bell.js';
 import { connect } from './connect.js';
@@ -76,6 +77,18 @@ function stepper() {
   return [h('button', { class: 'round', 'aria-label': 'Five minutes less', ...hold(-5) }, icon('minus')), h('button', { class: 'round', 'aria-label': 'Five minutes more', ...hold(5) }, icon('plus'))];
 }
 
+let journey;
+function startHike({ text, tagId, minutes, mode }) {
+  let taskId = text && waiting().find(t => t.text === text)?.id;
+  if (text && !taskId) {
+    taskId = crypto.randomUUID();
+    const now = Date.now();
+    put('task', { id: taskId, text, created: now, done: null, updatedAt: now });
+  }
+  Object.assign(db, { tagId, minutes, mode }); save();
+  start({ taskId: taskId || null });
+}
+
 function drawTimer() {
   const s = state(); const now = phase(); const type = typeOf(s.tagId);
   const on = s.taskId && [...db.tasks, ...db.habits].find((r) => r.id === s.taskId); const task = on && (on.text ?? on.name);
@@ -116,18 +129,42 @@ function drawTimer() {
     },
   };
   timer.className = `${now}${s.pausedAt && now !== 'done' && now !== 'idle' ? ' paused' : ''}`;
-  timer.replaceChildren(...views[now]().flat().filter(Boolean));
+  if (db.trail !== false && !s.askedAt) {
+    journey ??= new Journey(h);
+    const pause = () => { bell.warmUp(); act(s.pausedAt ? 'resume' : 'pause'); };
+    const free = s.mode === 'stopwatch' || s.extending;
+    const rest = now === 'break';
+    timer.classList.add('hiking');
+    timer.replaceChildren(journey.draw({
+      state: now === 'idle' ? { phase: 'idle' } : s, time: '', elapsed: elapsed(),
+      minutes: minutes(), mode: db.mode, tagId: chosen()?.id, tags: db.tags.filter(t => !t.deleted && !t.archived),
+      tasks: waiting(), tag: now === 'idle' ? chosen()?.name : rest ? (s.breakKind === 'long' ? 'Long break' : 'Short break') : task || type?.name,
+      start: startHike, label: rest ? 'Skip Break' : s.pausedAt ? 'Resume' : 'Pause',
+      done: now === 'done' && h('div', { class: 'trail-end' },
+        h('h2', {}, 'Hike complete'), h('p', {}, Math.round(elapsed() / 60) + ' minutes of ' + (type?.name || 'focus')),
+        h('div', { class: 'row' }, big('Keep Going', () => act('extend')), big('Skip Break', () => act('skipBreak'))),
+        h('button', { class: 'trail-action', onclick: () => begin('startBreak') }, breakKind() === 'long' ? 'Start Long Break' : 'Start Break')),
+      primary: rest ? () => act('skipBreak') : pause,
+      finish: now === 'focus' && round(free ? 'stop' : 'flag', free ? 'Finish' : 'Give up', stop),
+      pauseBreak: rest && round(s.pausedAt ? 'play' : 'pause', s.pausedAt ? 'Resume break' : 'Pause break', pause),
+    }));
+  } else {
+    journey?.destroy(); journey = null;
+    timer.replaceChildren(...views[now]().flat().filter(Boolean));
+  }
   drawClock(); drawHint();
 }
 
 let beat;
 function drawClock() {
   clearTimeout(beat);
-  const el = document.getElementById('clock'); if (!el) return;
+  const el = document.getElementById('clock'); if (!el && !journey) return;
   const s = state(); const now = phase();
-  if (now === 'idle') { digits(el, db.mode === 'stopwatch' ? '00:00' : clockText(minutes() * 60)); return; }
+  const display = (text) => journey ? journey.tick(text, elapsed()) : digits(el, text);
+  if (now === 'done') return;
+  if (now === 'idle') { display(db.mode === 'stopwatch' ? '00:00' : clockText(minutes() * 60)); return; }
   const sec = elapsed(); const up = s.mode === 'stopwatch' && now === 'focus';
-  digits(el, clockText(up || s.extending ? sec : Math.ceil(limit() - sec)));
+  display(clockText(up || s.extending ? sec : Math.ceil(limit() - sec)));
   const sub = document.getElementById('sub');
   const text = s.pausedAt ? 'Paused' : s.extending ? 'Extra time' : up ? `Since ${timeOf(s.startedAt)}` : `Until ${timeOf(s.startedAt + s.pausedMs + limit() * 1000)}`;
   if (sub && sub.textContent !== text) sub.textContent = text;
@@ -203,6 +240,7 @@ function settings() {
     const p = bell.permission();
     return [
       android && !added && item('Install Ripen', 'In Chrome, open the three-dot menu and choose Install or Add to Home screen.'),
+      item('Hiking Timer', 'Walk Cedar Pass as you work.', toggle(db.trail !== false, 'Hiking Timer', on => { db.trail = on; save(); drawTimer(); again(); })),
       item('Notifications', {
         on: 'When a session or a break you started here ends.' + (ios ? ' For Do Not Disturb, allow Ripen in Settings > Focus.' : ''),
         ask: 'Off',

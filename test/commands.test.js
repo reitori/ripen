@@ -45,6 +45,17 @@ test('commands: a session starts with the tag and time that were used last, and 
   timer.giveUp(); timer.start({ minutes: 900 }); assert.equal(my.engine.s.plannedSec, 180 * 60);
 });
 
+test('commands: a task with an explicit countdown keeps the selected duration and type', () => {
+  const id = tasks.saveTask({ text: 'Read a chapter' });
+  timer.start({ taskId: id, mode: 'countdown', minutes: 10, tagId: 'reading' });
+  assert.equal(my.engine.s.plannedSec, 600);
+  now += 10 * MIN; my.engine.tick();
+  const [s] = live('sessions');
+  assert.deepEqual([s.taskId, s.tagId, s.status, s.focusSec], [id, 'reading', 'done', 600]);
+  timer.skipBreak();
+  assert.throws(() => timer.start({ taskId: 'gone', mode: 'countdown' }), /no longer there/);
+});
+
 test('commands: a task starts a stopwatch with the tag it had before, and ends what was running', () => {
   const id = tasks.saveTask({ text: '  Write the report ' }); assert.equal(live('tasks')[0].text, 'Write the report');
   timer.start({ tagId: 'music' }); now += 6 * MIN; timer.startTask(id);

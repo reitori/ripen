@@ -144,3 +144,20 @@ button.small { min-height: 36px; padding: 0 16px; border-radius: 18px; backgroun
 .wrong { color: var(--bad) !important; min-height: 1.35em; margin: -8px 0; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* The list continues below the full-height walk. */
+#app:has(.hiking) { max-width: none; }
+#app:has(.hiking) > :is(.card, #hint) { width: min(100%, 460px); align-self: center; }
+#app:has(.hiking) #top { position: absolute; left: 120px; right: var(--edge); top: env(safe-area-inset-top); z-index: 2; }
+#app:has(.planning) #top { visibility: hidden; }
+#app:has(.hiking) #top button { background: #fff8e7; color: #123e43; }
+#timer.hiking {
+  position: relative; flex: none; padding: 0; width: 100vw; margin: 0 calc(-1 * var(--edge)) 20px;
+  height: calc(100svh - env(safe-area-inset-top) - 24px); min-height: 585px; border-radius: 0 0 26px 26px; overflow: hidden;
+}
+#timer.hiking .trail-hud { top: max(74px, 12%); }
+#timer.hiking .trail-weather { left: 16px; top: 10px; right: auto; }
+#timer.hiking .trail-hud .trail-actions::before { display: none; }
+#timer.hiking .trail-details :is(button, select, input) { font-size: 16px; }
+#timer.hiking .trail-length button { font-size: 23px; }
+#timer.hiking .trail-plan { min-height: 92%; }
