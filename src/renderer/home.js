@@ -7,7 +7,7 @@ import { TAG_COLORS } from '../shared/colors.js';
 import { fmtClock, fmtDur, fmtTime } from '../shared/stats.js';
 import { drawLive, lookOf, nameOf, pieceImg, rareLabel } from './pieces.js';
 import { tasksButton } from './tasks.js';
-import { clockArt, endings, one, quotes, tagColor, word } from './theme.js';
+import { clockArt, endings, hiking, one, quotes, tagColor, word } from './theme.js';
 import { isDaily, subject } from '../shared/tasks.js';
 import { Journey } from '../shared/trail/journey.js';
 
@@ -77,7 +77,7 @@ function doneCard(e, hiking = false) {
 
 let journey;
 export function showTrail(active) {
-  if (!journey) return;
+  if (!journey || journey.walk.active === active) return;
   journey.walk.active = active;
   journey.walk.paint();
 }
@@ -118,9 +118,9 @@ export function drawHome(go) {
     e.phase === 'break' && roundButton(e.pausedAt ? 'play' : 'pause', e.pausedAt ? 'Resume break' : 'Pause break', () => cmd(e.pausedAt ? 'resume' : 'pause')),
     roundButton('noise', `White noise: ${noise[1]}`, noiseSheet, st.noise === 'off' ? '' : 'on'));
 
-  ui.parentElement.classList.toggle('hiking', st.trail);
-  if (!st.trail && journey) { journey.destroy(); journey = null; }
-  const controls = st.trail ? [trailHome(e, st, label, tools), tools] : [
+  ui.parentElement.classList.toggle('hiking', hiking());
+  if (!hiking() && journey) { journey.destroy(); journey = null; }
+  const controls = hiking() ? [trailHome(e, st, label, tools), tools] : [
     run && !e.extending && quote.fresh && h('p', { class: 'quote' }, quote.text),
     e.phase === 'done' ? doneCard(e) : [
       h('div', { class: `clock-area${swapped ? ' swapped' : ''}` }, e.phase === 'idle' ? h('button', { class: 'time-now length', id: 'length', title: 'Choose your time', onclick: () => { timeSheet(); } }, icon('alarm', 12), h('span')) : h('time', { class: 'time-now', id: 'now' }), h('button', { id: 'clock', disabled: false, 'aria-label': 'Time', title: e.phase === 'idle' ? 'Choose your time' : null, onclick: () => { timeSheet(); } })),

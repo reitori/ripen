@@ -24,13 +24,16 @@
 }
 .tag-pill.on, .tag-pill.on small { color: var(--on-accent); }
 .block.sad { color: var(--text); }
-/* Keep the print and its glints aligned as the window changes shape. */
+/* Keep the print and the moving details aligned in narrow windows. */
 @media (max-aspect-ratio: 4/3) {
-  #home-back .backdrop i:is(:nth-child(2), :nth-child(3)) {
-    background-size: 100% 75vw !important;
+  #home-back .backdrop i:nth-child(2), #home-back .fuji-motion {
+    top: auto; height: 75vw;
     mask-image: linear-gradient(to top, black 59vw, transparent 69vw);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  #home-back .backdrop i:nth-child(3) { display: none; }
-}
+/* Give the edges of each print room, with solid paper under the text. */
+:is(#rating, #summary, #settings) { --card: rgba(255,251,241,.86); }
+#settings .set-bar { background: linear-gradient(#f6e9cc88, transparent); }
+#settings .set { padding-inline: max(15px, (100% - 940px) / 2); }
+#settings .set > .sub:first-of-type { max-width: 53%; }
+#calendar .grid-scroll { background: linear-gradient(transparent 75%, #fff4d824); }

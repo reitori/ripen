@@ -6,11 +6,16 @@
 .theme-options .field-traveler span { background: url(ripen/trail/alpine.jpg) center / cover; }
 .theme-options .red-fuji span { background: var(--layer1) center / cover; }
 .theme-options [aria-pressed=true] span { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4px var(--link); }
+.theme-options [aria-pressed=false] .icon { display: none; }
 .theme-options .icon { position: absolute; right: 5px; bottom: 5px; width: 23px; height: 23px; border-radius: 50%; color: white; background: #163f43; padding: 3px; }
 
-[data-theme="red-fuji"] { --ripple: var(--layer2); --round: var(--clock-face), serif; }
+[data-theme="red-fuji"] { --print: var(--layer1); --flecks: var(--layer2); --round: var(--clock-face), serif; }
 [data-theme="red-fuji"] #sky { background: #f5e7c8; }
-[data-theme="red-fuji"] #app { max-width: none; }
+[data-theme="red-fuji"] #app {
+  max-width: none; background: var(--pond) center bottom / 100% min(62vw, 70svh) no-repeat;
+  padding-bottom: calc(env(safe-area-inset-bottom) + min(14vw, 16svh));
+}
+[data-theme="red-fuji"] .card { background: #fffbecde; }
 [data-theme="red-fuji"] #app > :is(.card, #hint) { width: min(100%,460px); align-self: center; }
 [data-theme="red-fuji"] #top { position: absolute; z-index: 2; top: env(safe-area-inset-top); right: var(--edge); }
 [data-theme="red-fuji"] #top button { background: #fff3d8ee; }
@@ -21,7 +26,7 @@
 }
 [data-theme="red-fuji"] #timer::before {
   content: ''; position: absolute; inset: 0; z-index: -1;
-  background: var(--ripple) center bottom / 100% 100% no-repeat, var(--layer1) center bottom / 100% 100% no-repeat;
+  background: var(--print) center bottom / 100% 100% no-repeat;
 }
 [data-theme="red-fuji"] #timer::after {
   content: ''; position: absolute; inset: 0; z-index: -1; background: var(--layer3) right 8% top 11% / auto 20% no-repeat;
@@ -34,15 +39,13 @@
 [data-theme="red-fuji"] .task-name { max-width: min(60vw,400px); }
 @media (max-aspect-ratio: 6/5) {
   [data-theme="red-fuji"] #timer { padding-bottom: min(65vw,39svh); }
-  [data-theme="red-fuji"] #timer::before {
+  [data-theme="red-fuji"] #timer::before, [data-theme="red-fuji"] .fuji-motion {
     inset: auto 0 0; height: min(78vw,48svh);
     mask-image: linear-gradient(transparent 2%, black 20%);
   }
   [data-theme="red-fuji"] #timer::after { background-position: left 5% top 4%; background-size: auto 12%; }
 }
-@media (prefers-reduced-motion: reduce) {
-  [data-theme="red-fuji"] { --ripple: none; }
-}
+.fuji-motion { z-index: -1; }
 
 /* Thumbnails use the same scene and clock palette as the page. */
 :root:not([data-theme]) #sky, [data-theme="regular"] #sky {

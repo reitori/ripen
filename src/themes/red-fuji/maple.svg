@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 690 620">
+  <defs>
+    <g id="leaf">
+      <path d="M0 0L-24-2L-17-6L-31-12L-12-11L-25-34L-17-29L-18-36L-6-17L-7-29L-4-26L1-53L5-25L9-30L6-14L20-35L18-27L27-34L12-9L32-15L26-9L36-8L13-3L24 4L2 1Z" fill="currentColor" stroke="#913f24" stroke-width=".8"/>
+      <path d="M2 16L0 0L1-37M-18-26L0 0L17-23M-21-8L0 0L25-10" fill="none" stroke="#8e3b1a" stroke-width="1.25"/>
+    </g>
+    <g id="sprig">
+      <use xlink:href="#leaf" transform="rotate(-113) scale(.95)" color="#c3381c"/>
+      <use xlink:href="#leaf" transform="translate(27 9) rotate(161) scale(.8)" color="#e48b30"/>
+      <use xlink:href="#leaf" transform="translate(48 -8) rotate(101) scale(.8)" color="#b33323"/>
+      <use xlink:href="#leaf" transform="translate(-26 -27) rotate(-84) scale(.83)" color="#ba4e1c"/>
+      <use xlink:href="#leaf" transform="translate(5 -33) rotate(-167) scale(.71)" color="#db6122"/>
+    </g>
+  </defs>
+  <path fill="#443830" d="M695 244L671 170L625 118L549 99L507 65L390 49L359 57L264 52L185 87L110 88L153 83L114 70L160 80L186 81L240 55L113 28L236 44L358 50L392 37L502 50L464 23L379 1L464 13L544 69L580 78L553 25L517 0L556 18L593 77L652 97L690 137Z"/>
+  <path stroke="#65452e" fill="none" stroke-width="3" d="M310 51L260 100L183 124M266 98L212 78L153 105M442 48L408 85L355 84L302 118M607 102L574 119L515 132L476 117M661 149L624 204L561 218M578 213L557 253L497 282M396 82L443 127L421 218L381 234M142 84L80 118L26 119"/>
+  <use xlink:href="#sprig" transform="translate(81 110) scale(.76)"/>
+  <use xlink:href="#sprig" transform="translate(176 101) rotate(-20)"/>
+  <use xlink:href="#sprig" transform="translate(244 55) rotate(34) scale(.68)"/>
+  <use xlink:href="#sprig" transform="translate(307 118) rotate(8)"/>
+  <use xlink:href="#sprig" transform="translate(363 78) scale(.83)"/>
+  <use xlink:href="#sprig" transform="translate(438 144) rotate(50)"/>
+  <use xlink:href="#sprig" transform="translate(452 109) scale(.8)"/>
+  <use xlink:href="#sprig" transform="translate(526 118) scale(1.1)"/>
+  <use xlink:href="#sprig" transform="translate(549 237) rotate(-28)"/>
+  <use xlink:href="#sprig" transform="translate(386 235) scale(.72)"/>
+  <use xlink:href="#sprig" transform="translate(640 202) rotate(20) scale(1.35)"/>
+  <use xlink:href="#leaf" transform="translate(521 309) rotate(-133)" color="#ba4628"/>
+  <use xlink:href="#leaf" transform="translate(313 408) rotate(-62) scale(.72)" color="#de8235"/>
+  <use xlink:href="#leaf" transform="translate(602 549) rotate(126) scale(.84)" color="#bd3721"/>
+  <use xlink:href="#leaf" transform="translate(140 181) rotate(127) scale(.7)" color="#c35c29"/>
+</svg>

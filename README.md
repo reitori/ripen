@@ -20,7 +20,7 @@ Windows. The downloads are the ordinary Ripen, so [build this one yourself](#bui
 | ![Old Maps](docs/old-maps.jpg) | ![Kintsugi](docs/kintsugi.jpg) |
 | ![Web](docs/web.jpg) | ![The skill tree in Night Sky](docs/skill-tree.jpg) |
 
-- **Ten themes**, each with its own pieces, background and alarm sound. You can make your own, too.
+- **Eleven themes**, each with its own pieces, background and alarm sound. You can make your own, too.
 - **Calendar, charts and a weekly recap** of where your time went. You can see your Google Calendar
   next to your focus sessions, or one over the other. Read only: paste a calendar's address, or sign in
   with a key of your own that Ripen helps you make.
@@ -83,13 +83,14 @@ Please [open an issue](../../issues) if something doesn't work.
 
 ### Field Traveler and Red Fuji
 
-On the web, open **Settings** and pick any of the ten built-in desktop themes or **Field Traveler** under **Theme**.
-You can switch during a session. In Field Traveler, choose **Focus**, optionally pick a task,
+On the web, open **Settings** and pick any of the eleven built-in themes under **Theme**.
+You can switch during a session. If a previously installed web app still shows an older picker,
+close and reopen it after the update downloads. In Field Traveler, choose **Focus**, optionally pick a task,
 then press **Go**. Tap the progress bar to see the live map. A stopwatch reaches the peak after
 25 minutes and keeps running. Red Fuji respects the device’s reduced motion preference.
 
-On the desktop, **Settings > Appearance > Field Traveler** turns on the hike. Selecting a theme
-returns to the standard home screen. The Mac launcher **build/Preview Cedar Pass.command**
+On the desktop, **Settings > Appearance > Theme > Field Traveler** starts the hiking view.
+You can also put it on your theme schedule. The Mac launcher **build/Preview Cedar Pass.command**
 runs the local main branch with a temporary hiking profile and discards its data on quit.
 
 Run `node phone/portable.mjs` for a browser-only copy in `dist/Cedar Pass.html` that starts in

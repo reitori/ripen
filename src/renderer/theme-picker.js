@@ -20,6 +20,7 @@ function clockFont(t) {
 
 /** A small picture of a theme, drawn from its own colours. */
 export function preview(t) {
+  if (t.scene.type === 'journey') return h('span', { class: 'theme-shot trail-shot' }, h('em', {}, '25:00'));
   const c = { bgTop: '#181b26', bgLow: '#282e3a', clock: '#fff', ...t.colors };
   const dot = (kind, i) => {
     const pictures = t.pieces[kind].thumbs || t.pieces[kind].images;
@@ -39,21 +40,47 @@ export function preview(t) {
 
 export async function themeSheet() {
   let list = await cmd('themes');
-  const theme = () => list.themes.find((t) => t.id === app.s.settings.theme);
-  const reload = async (me) => { list = await cmd('themes'); await cmd('settings', {}); me.redraw(); };
-  sheet('Theme', (me) => [
-    h('div', { class: 'theme-grid' }, list.themes.map((t) => {
-      const on = t.id === app.s.settings.theme;
-      return h('button', { class: on ? 'on' : '', 'aria-pressed': String(on), onclick: async () => { await cmd('settings', { theme: t.id, trail: false }); me.redraw(); }, title: t.description }, preview(t), h('b', {}, t.name, on && icon('check', 13)), h('small', {}, t.description));
-    })),
-    theme()?.pictureSlot && h('div', { class: 'own-picture' }, h('span', { class: 'grow' }, h('b', {}, 'Picture on the home screen'), h('small', {}, theme().ownPicture ? 'You are using your own picture.' : 'A PNG with a clear background looks best. JPG works too.')),
-      theme().ownPicture && h('button', { class: 'btn quiet', onclick: async () => { await cmd('originalPicture'); await reload(me); } }, 'Use Original'),
-      h('button', { class: 'btn', onclick: async () => { if (await cmd('choosePicture')) await reload(me); } }, 'Choose Picture')),
-    list.problems.map((p) => h('p', { class: 'error', role: 'alert' }, p)),
-    app.s.settings.rotate && h('p', { class: 'empty' }, 'Your schedule is on. The theme you pick here stays until its next time.'),
-    h('p', { class: 'empty' }, 'Make a copy of a theme to change its colors, background or artwork.'),
-    h('footer', {}, h('button', { class: 'btn quiet', onclick: () => cmd('openThemes') }, 'Open Themes Folder'), h('button', { class: 'btn quiet', onclick: async () => { await reload(me); toast('Themes reloaded'); } }, 'Reload'),
-      h('button', { class: 'btn quiet push', onclick: async () => { const id = await cmd('copyTheme', app.s.settings.theme); await reload(me); await cmd('settings', { theme: id, trail: false }); me.redraw(); toast('Copied. Edit theme.json, then press Reload.'); } }, 'Make a Copy'),
-      h('button', { class: 'btn primary', onclick: () => me.close() }, 'Done')),
-  ], { width: 860, className: 'theme-sheet' });
+  let selected = app.s.settings.theme;
+  const reload = async (me, reloadFiles = false) => {
+    list = await cmd('themes', { reload: reloadFiles });
+    await cmd('settings', { theme: selected });
+    me.redraw();
+  };
+  sheet('Theme', (me) => {
+    const picture = h('div');
+    const mark = (id) => {
+      selected = id;
+      for (const button of grid.children) {
+        const on = button.value === id;
+        button.classList.toggle('on', on);
+        button.setAttribute('aria-pressed', String(on));
+      }
+      const t = list.themes.find(t => t.id === id);
+      picture.replaceChildren();
+      if (t?.pictureSlot) picture.append(h('div', { class: 'own-picture' },
+        h('span', { class: 'grow' }, h('b', {}, 'Picture on the home screen'), h('small', {}, t.ownPicture ? 'You are using your own picture.' : 'A PNG with a clear background looks best. JPG works too.')),
+        t.ownPicture && h('button', { class: 'btn quiet', onclick: async () => { await cmd('originalPicture'); await reload(me); } }, 'Use Original'),
+        h('button', { class: 'btn', onclick: async () => { if (await cmd('choosePicture')) await reload(me); } }, 'Choose Picture')));
+    };
+    const choose = async (id) => {
+      if (id === selected) return;
+      mark(id);
+      try { await cmd('settings', { theme: id }); }
+      catch (e) { if (selected === id) mark(app.s.settings.theme); throw e; }
+    };
+    const grid = h('div', { class: 'theme-grid' }, list.themes.map(t =>
+      h('button', { value: t.id, onclick: () => choose(t.id), title: t.description },
+        preview(t), h('b', {}, t.name, icon('check', 13)), h('small', {}, t.description))));
+    mark(selected);
+    return [
+      grid, picture,
+      list.problems.map((p) => h('p', { class: 'error', role: 'alert' }, p)),
+      app.s.settings.rotate && h('p', { class: 'empty' }, 'Your schedule is on. The theme you pick here stays until its next time.'),
+      h('p', { class: 'empty' }, 'Make a copy of a theme to change its colors, background or artwork.'),
+      h('footer', {}, h('button', { class: 'btn quiet', onclick: () => cmd('openThemes') }, 'Open Themes Folder'),
+        h('button', { class: 'btn quiet', onclick: async () => { await reload(me, true); toast('Themes reloaded'); } }, 'Reload'),
+        h('button', { class: 'btn quiet push', onclick: async () => { selected = await cmd('copyTheme', selected); await reload(me); toast('Copied. Edit theme.json, then press Reload.'); } }, 'Make a Copy'),
+        h('button', { class: 'btn primary', onclick: () => me.close() }, 'Done')),
+    ];
+  }, { width: 860, className: 'theme-sheet' });
 }
