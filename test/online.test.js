@@ -34,7 +34,7 @@ test('a new account gets an address, the app and the service', async () => {
   assert.ok(parts[metadata.main_module]); assert.deepEqual(metadata.migrations, { new_tag: 'v1', steps: [{ new_sqlite_classes: ['Home'] }] });
   assert.deepEqual(metadata.bindings.find((b) => b.name === 'OWNER'), { name: 'OWNER', type: 'plain_text', text: owner }); // it has an owner from the start
   assert.equal(metadata.assets.jwt, 'done'); assert.ok(metadata.assets.config._headers.includes(`connect-src 'self' wss://${new URL(url).host};`)); // the page can talk to nobody else
-  const page = c.stored[c.manifest['/index.html'].hash]; assert.equal(page.type, 'text/html; charset=utf-8'); assert.match(Buffer.from(page.text, 'base64').toString(), /<title>Ripen<\/title>/);
+  const page = c.stored[c.manifest['/index.html'].hash]; assert.equal(page.type, 'text/html; charset=utf-8'); assert.match(Buffer.from(page.text, 'base64').toString(), /<title>Cedar Pass · Ripen<\/title>/);
   assert.ok(!c.manifest['/_headers']);
   for (const f of Object.values(parts)) for (const [, from] of (await f.text()).matchAll(/^import .* from '([^']+)'/gm)) assert.ok(from === 'cloudflare:workers' || parts[from.replace('./', '')], from);
 });

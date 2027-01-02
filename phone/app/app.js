@@ -1,5 +1,5 @@
 // The one screen of the phone app: the session at the top, today's habits and tasks below, as in the Mac's task list.
-import { db, reset, save } from './db.js';
+import { db, portable, reset, save, solo } from './db.js';
 import { confirm, filler, h, icon, sheet, toast, toggle } from './ui.js';
 import { act, breakKind, elapsed, limit, onClock, phase, state, tick, tooShort, working } from './clock.js';
 import { begin, big, chosen, minutes, rowEnd, start, swatch, timeSheet, typePill } from './begin.js';
@@ -18,6 +18,9 @@ const timer = h('section', { id: 'timer', 'aria-label': 'Session' });
 const list = h('ul', { id: 'list', class: 'lines' });
 const add = h('input', { id: 'add', type: 'text', placeholder: 'Add a task', 'aria-label': 'Add a task', enterkeyhint: 'done', autocomplete: 'off', maxlength: 500 });
 const hint = h('div', { id: 'hint' });
+const day = h('section', { class: 'card', 'aria-label': 'Today' });
+const journal = h('section', { class: 'part journal', 'aria-label': 'Today’s hikes' });
+const showDay = h('button', { class: 'show-day', onclick: () => day.scrollIntoView({ block: 'start' }) }, 'Today', icon('down', 16));
 
 // A browser can offer installation after the page has been open for a while.
 let added = installed();
@@ -64,7 +67,7 @@ function stop() {
     else act('finish');
     return;
   }
-  confirm('Give up this session?', tooShort() ? 'You are under five minutes in, so nothing will be added to your pile.' : 'It stays in the pile as a green tomato, with the time you focused.', 'Give Up', () => act('giveUp'));
+  confirm('Give up this session?', tooShort() ? 'Sessions under five minutes are not saved.' : 'Your focus time will be saved as an unfinished session.', 'Give Up', () => act('giveUp'));
 }
 
 function stepper() {
@@ -147,7 +150,7 @@ function drawTimer() {
       primary: rest ? () => act('skipBreak') : pause,
       finish: now === 'focus' && round(free ? 'stop' : 'flag', free ? 'Finish' : 'Give up', stop),
       pauseBreak: rest && round(s.pausedAt ? 'play' : 'pause', s.pausedAt ? 'Resume break' : 'Pause break', pause),
-    }));
+    }), showDay);
   } else {
     journey?.destroy(); journey = null;
     timer.replaceChildren(...views[now]().flat().filter(Boolean));
@@ -202,13 +205,24 @@ function row(t) {
 }
 const fillTasks = filler(list);
 function drawTasks() {
+  if (journey) journey.options.tasks = waiting();
   fillTasks([...waiting(), ...finished()], (t) => (editing === t.id ? 'editing' : `${t.updatedAt}|${working(t.id)}`), row); // the words stay while somebody writes in them
   const field = editing && list.querySelector('input'); if (field && document.activeElement !== field) { field.focus(); field.setSelectionRange(field.value.length, field.value.length); }
 }
 let night;
+function drawJournal() {
+  if (!solo) return;
+  const runs = db.sessions.filter(s => s.end >= today()).sort((a, b) => b.end - a.end);
+  const minutes = Math.round(runs.reduce((total, s) => total + s.focusSec, 0) / 60);
+  journal.replaceChildren(h('header', {}, h('h2', {}, 'Today’s hikes'), h('strong', {}, minutes + ' min')),
+    ...runs.map(s => h('div', { class: 'entry' }, h('time', {}, timeOf(s.start)),
+      h('span', {}, db.tasks.find(t => t.id === s.taskId)?.text || typeOf(s.tagId)?.name || 'Focus', s.status === 'abandoned' && ' (unfinished)'),
+      h('strong', {}, Math.round(s.focusSec / 60) + ' min'))));
+  journal.hidden = !runs.length;
+}
 /** Everything that belongs to the day, and once more when the next one begins. */
 function drawDay() {
-  drawTasks(); drawHabits();
+  drawTasks(); drawHabits(); drawJournal();
   clearTimeout(night); night = setTimeout(drawDay, new Date().setHours(24, 0, 1, 0) - Date.now());
 }
 
@@ -239,19 +253,22 @@ function settings() {
   again = sheet('Settings', (close) => {
     const p = bell.permission();
     return [
-      android && !added && item('Install Ripen', 'In Chrome, open the three-dot menu and choose Install or Add to Home screen.'),
+      !portable && android && !added && item('Install Ripen', 'In Chrome, open the three-dot menu and choose Install or Add to Home screen.'),
       item('Hiking Timer', 'Walk Cedar Pass as you work.', toggle(db.trail !== false, 'Hiking Timer', on => { db.trail = on; save(); drawTimer(); again(); })),
-      item('Notifications', {
+      solo && item('On this browser', 'Your hikes, tasks and habits stay here. Leave this tab visible to hear the bell.'),
+      solo && !portable && item('Connect to Ripen', 'Open your computer’s separate, synced list. Your browser list stays here.', h('button', { class: 'small', onclick: () => location.assign('?connect') }, 'Connect')),
+      !solo && item('Notifications', {
         on: 'When a session or a break you started here ends.' + (ios ? ' For Do Not Disturb, allow Ripen in Settings > Focus.' : ''),
         ask: 'Off',
         no: ios ? 'Allow Ripen in Settings > Notifications > Ripen.' : 'Allow notifications for this site in your browser and for the app in your device settings.',
         never: ios && !installed() ? 'Add Ripen to the Home Screen first.' : 'This browser doesn’t support push notifications.',
       }[p],
         p === 'ask' && h('button', { class: 'small', onclick: turnOn }, 'Turn On'), p === 'on' && h('button', { class: 'small', onclick: () => bell.signUp(true).then(bell.test).then(() => toast('A test is on its way'), () => toast('That did not work. Try again in a moment.')) }, 'Test')),
-      item('Rate the Day', p === 'on' ? 'A reminder every day' : 'A reminder every day, once notifications are on', p === 'on' && reminder()),
+      !solo && item('Rate the Day', p === 'on' ? 'A reminder every day' : 'A reminder every day, once notifications are on', p === 'on' && reminder()),
       ios && item('Ring in Silent Mode', 'With a timer of the iPhone’s Clock', toggle(db.clock, 'Ring in Silent Mode', (on) => { if (on) { clockSheet(); return; } db.clock = false; save(); again(); })),
-      item('Your Computer', since(), h('button', { class: 'small', onclick: () => { sync().then(() => again()); } }, 'Sync')),
-      h('button', { class: 'big quiet', onclick: () => confirm('Disconnect this phone?', 'Your tasks, habits and sessions stay on your computer.', 'Disconnect', async () => { await bell.signOff().catch(() => {}); hangUp(); reset(); location.reload(); }, 'Cancel') }, 'Disconnect'),
+      !solo && item('Your Computer', since(), h('button', { class: 'small', onclick: () => { sync().then(() => again()); } }, 'Sync')),
+      !solo && item('Browser only', 'Open your separate local list without disconnecting.', h('button', { class: 'small', onclick: () => location.assign('?local') }, 'Open')),
+      !solo && h('button', { class: 'big quiet', onclick: () => confirm('Disconnect this phone?', 'Your tasks, habits and sessions stay on your computer.', 'Disconnect', async () => { await bell.signOff().catch(() => {}); hangUp(); reset(); location.reload(); }, 'Cancel') }, 'Disconnect'),
     ];
   });
 }
@@ -264,17 +281,21 @@ const clockSheet = () => sheet('Ring in Silent Mode', (close) => [
 
 // ---- Putting it together ----
 function draw() {
-  if (!db.code) { hangUp(); app.className = 'connect'; app.replaceChildren(connect(draw)); return; }
+  if (!solo && !db.code) {
+    hangUp(); app.className = 'connect';
+    app.replaceChildren(connect(draw), big('Use in this browser', () => location.assign('?local'), 'quiet'));
+    return;
+  }
   app.className = '';
+  day.replaceChildren(...(solo ? [journal] : []), habits, h('section', { id: 'tasks', class: 'part', 'aria-label': 'Tasks' }, h('header', {}, h('h2', {}, 'Tasks')), h('div', { class: 'adding' }, icon('plus'), add), list));
   app.replaceChildren(
     h('header', { id: 'top' }, install, h('button', { class: 'round', 'aria-label': 'Settings', onclick: settings }, icon('gear'))),
-    timer, hint,
-    h('div', { class: 'card' }, habits, h('section', { id: 'tasks', class: 'part', 'aria-label': 'Tasks' }, h('header', {}, h('h2', {}, 'Tasks')), h('div', { class: 'adding' }, icon('plus'), add), list)));
-  drawTimer(); drawDay(); listen(); sync();
+    timer, hint, day);
+  tick(); drawTimer(); drawDay(); listen(); sync();
 }
 
 onClock((event) => {
-  drawTimer(); drawTasks(); drawHabits(); // a row says when the clock runs for it
+  drawTimer(); drawTasks(); drawHabits(); drawJournal(); // a row says when the clock runs for it
   // Not for a session that ended while nobody was looking, and only where it was started.
   const s = state(); const ended = event === 'completed' ? s.completedAt : Date.now();
   if ((event === 'completed' || event === 'breakEnded') && db.running?.device === 'phone' && Date.now() - ended < 3000) bell.ring();
@@ -294,7 +315,7 @@ onNews(({ any, line: to, synced, phones }) => {
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { hangUp(); return; }
-  if (!db.code) return;
+  if (!solo && !db.code) return;
   tick(); drawTimer(); drawDay(); listen(); sync();
 });
 window.addEventListener('online', () => { listen(); sync(); });

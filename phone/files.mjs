@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { TAG_COLORS } from '../src/shared/colors.js';
+import { DEFAULT_TAGS } from '../src/main/store.js';
 
 const root = path.join(import.meta.dirname, '..');
 const read = (p, how) => fs.readFileSync(path.join(root, p), how);
@@ -25,6 +26,7 @@ function look() {
 `,
     'ripen/look.js': `const SHADES = ${JSON.stringify(shades)};
 export const COLORS = Object.keys(SHADES);
+export const LOCAL_TAGS = ${JSON.stringify(DEFAULT_TAGS)};
 /** The theme's own version of a color that a session type or a habit has. */
 export const shade = (color) => SHADES[color?.toUpperCase()] || color;
 export const PIECES = ${JSON.stringify({ done: theme.pieces.done, abandoned: theme.pieces.abandoned })};

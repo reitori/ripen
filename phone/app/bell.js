@@ -2,13 +2,13 @@
 // locked, so the service sends a notification at the right moment. An alarm sounds once: when the notification is on
 // its way, the page itself stays silent. The daily reminder to rate the day comes from the service as well, so it needs
 // neither this app nor the computer. Rating is done on the computer: nothing about it is ever here or in the service.
-import { db, save } from './db.js';
+import { db, portable, save } from './db.js';
 import { fromBase64 } from './ripen/base64.js';
 import { call } from './talk.js';
 
 export const can = 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window;
 // It shows the notifications, and it lets the app open without a connection.
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+if (!portable && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 /** 'on', 'ask', 'no' (turned down in Settings) or 'never' (this browser can't). */
 export const permission = () => (!can ? 'never' : { granted: 'on', denied: 'no' }[Notification.permission] || 'ask');
 export const on = () => permission() === 'on' && !!db.signedAt;

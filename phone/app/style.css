@@ -152,7 +152,7 @@ button.small { min-height: 36px; padding: 0 16px; border-radius: 18px; backgroun
 #app:has(.planning) #top { visibility: hidden; }
 #app:has(.hiking) #top button { background: #fff8e7; color: #123e43; }
 #timer.hiking {
-  position: relative; flex: none; padding: 0; width: 100vw; margin: 0 calc(-1 * var(--edge)) 20px;
+  position: relative; flex: none; padding: 0; width: calc(100% + var(--edge) * 2); margin: 0 calc(-1 * var(--edge)) 20px;
   height: calc(100svh - env(safe-area-inset-top) - 24px); min-height: 585px; border-radius: 0 0 26px 26px; overflow: hidden;
 }
 #timer.hiking .trail-hud { top: max(74px, 12%); }
@@ -161,3 +161,26 @@ button.small { min-height: 36px; padding: 0 16px; border-radius: 18px; backgroun
 #timer.hiking .trail-details :is(button, select, input) { font-size: 16px; }
 #timer.hiking .trail-length button { font-size: 23px; }
 #timer.hiking .trail-plan { min-height: 92%; }
+
+/* Keep the day list and sheets on the same paper as the trail map. */
+body:has(#timer.hiking) {
+  --text: #143e43; --mid: #506963; --soft: #2b5755; --dim: #627771;
+  --ink: 16,68,62; --card: #fff8e7; --sheet: #fff8e7; --field: #ebead7;
+  --start: #123e43; --start-hover: #20625d; --start-text: #fff8e7;
+  --accent: #b54422; --accent-deep: #a73f1e; --calm: #226e64; --link: #a94120;
+  color-scheme: light; background: #e8ebd9;
+}
+body:has(#timer.hiking) #sky { display: none; }
+.show-day {
+  position: absolute; bottom: max(12px, env(safe-area-inset-bottom)); display: flex;
+  background: #fff8e7f2; color: #123e43; gap: 8px; align-items: center;
+  border-radius: 24px; padding: 10px 18px; font: 600 16px var(--round);
+  box-shadow: 0 3px 18px #0d3a3726;
+}
+.planning + .show-day { display: none; }
+.journal .entry { display: flex; align-items: baseline; gap: 12px; padding: 8px 0; }
+.journal strong, .journal time { color: var(--mid); font-size: 14px; white-space: nowrap; }
+.journal span { flex: 1; overflow-wrap: anywhere; }
+.journal[hidden] + .part { margin-top: 0; }
+@media (hover: hover) { button { cursor: pointer; } }
+@media (max-width: 369px) { #app:has(.hiking) #top .small { padding: 0 10px; font-size: 13px; } }

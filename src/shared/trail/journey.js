@@ -17,7 +17,8 @@ export class Journey {
     this.canvas = h('canvas', { class: 'trail-walk', 'aria-hidden': 'true' });
     this.walk = new Walk(this.canvas);
     this.box = h('div', { class: 'journey' }, this.canvas);
-    this.light = localStorage.getItem('ripen.trail.sky') === 'dusk' ? 'dusk' : 'day';
+    this.light = 'day';
+    try { if (localStorage.getItem('ripen.trail.sky') === 'dusk') this.light = 'dusk'; } catch { /* Storage may be disabled for local files. */ }
     this.box.dataset.sky = this.light;
     this.box.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && this.plan) { e.stopPropagation(); this.back(); }
@@ -74,7 +75,8 @@ export class Journey {
       const sun = h('button', { class: 'trail-weather', 'aria-label': 'Dusk', 'aria-pressed': String(this.light === 'dusk'),
         onclick: () => {
           this.light = this.light === 'day' ? 'dusk' : 'day';
-          box.dataset.sky = this.light; localStorage.setItem('ripen.trail.sky', this.light);
+          box.dataset.sky = this.light;
+          try { localStorage.setItem('ripen.trail.sky', this.light); } catch { /* Keep the choice for this visit. */ }
           sun.textContent = this.light === 'day' ? '☾  Dusk' : '☼  Day';
           sun.setAttribute('aria-pressed', String(this.light === 'dusk'));
         } }, this.light === 'day' ? '☾  Dusk' : '☼  Day');

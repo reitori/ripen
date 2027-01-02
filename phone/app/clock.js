@@ -1,6 +1,6 @@
 // The session, with Ripen's own timer. The Mac and the phone share one: whatever a person does here becomes the new
 // state for both. What follows by itself, such as a countdown that reaches zero, each device works out alone.
-import { db, save, useClock } from './db.js';
+import { db, save, solo, useClock } from './db.js';
 import { Engine, MIN_SAVE_SEC } from './ripen/engine.js';
 import { cutOff, later } from './ripen/phone-link.js';
 import { onNews, put } from './talk.js';
@@ -16,7 +16,7 @@ export const say = (event) => { for (const f of hear) f(event); };
 const engine = new Engine({
   now: Date.now, newId: () => crypto.randomUUID(), getSettings: rules, saved: strip(db.running),
   onSave(s) {
-    if (acting) { put('session', { note: '', ...s, updatedAt: acting }); return; }
+    if (acting || solo) { put('session', { note: '', ...s, updatedAt: acting || Date.now() }); return; }
     // It ended by itself. It gets the time of the last thing that a person did, so that a change made anywhere since then wins over it.
     held = { note: '', ...s, updatedAt: db.running?.updatedAt || 0 };
   },
@@ -61,7 +61,12 @@ export function act(what, ...args) {
   if (result === 'discarded') put('session', { id: before.sessionId, deleted: true, updatedAt: stamp });
   return result;
 }
-export const tick = () => { engine.tick(); };
+export const tick = () => {
+  const before = engine.s;
+  engine.tick();
+  // Without a sync service, remember automatic transitions across reloads here.
+  if (solo && before !== engine.s) put('running', { ...engine.s, id: 'running', device: 'phone', updatedAt: later(db.running) });
+};
 
 /** The Mac has a newer state. If it comes from somebody who didn't know about a session that runs here, that session ends now instead of being lost. */
 function adopt() {

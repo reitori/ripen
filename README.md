@@ -11,7 +11,16 @@ Use **Dusk** to change the light. Turn off **Hiking Timer** in Settings to see y
 
 On a Mac with this Git branch available locally, double-click **build/Preview Cedar Pass.command**
 to build and run a temporary copy. Its sessions and preferences disappear when you quit.
-The preview leaves your installed Ripen in place. The phone version requires a web app build from this branch.
+The preview leaves your installed Ripen in place.
+
+**In a browser** run `node phone/portable.mjs` from this checkout and open `dist/Cedar Pass.html`.
+The file includes the artwork, timer and bell. Keep the tab visible to hear the alarm.
+Use **Today** to review completed hikes, tasks and habits. Data stays in that browser.
+
+**On Android or iPhone** the web app built from this branch opens directly on the trail.
+Use **Settings > Connect** for a separate synced list, or scan an invitation from the computer.
+Browser-only records stay separate. A local build with `node phone/build.mjs` writes the installable
+web app to `phone/dist`. Hosting it with the Ripen service enables pairing and notifications.
 
 **Challenge** is also available. For as many days as you
 choose, it closes YouTube and Reddit in your browser, except for educational videos and
@@ -98,7 +107,7 @@ your phone within ten minutes. Each code works once.
 - **Android** — Open the link in Chrome. Once connected, use **Install Ripen** if offered, or
   [install the web app from Chrome’s menu](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DAndroid&hl=en).
 - **iPhone** — Copy the code, choose **Share > Add to Home Screen**, then open Ripen from the Home Screen.
-  Paste the code if asked.
+  Open **Settings > Connect** and paste the code if asked.
 
 Tap **Turn On** to get notifications for sessions and breaks started on the phone. The optional Clock
 shortcut for Silent Mode is available on iPhone only.
