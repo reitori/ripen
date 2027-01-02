@@ -2,72 +2,108 @@
    opacity change. No per-frame filters or animated full-screen SVG. */
 .fuji-motion { container-type: size; position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .fuji-motion > span { position: absolute; display: block; }
-.fuji-motion > :is(.bough,.boat,.wake) {
+.fuji-motion > :is(.bough,.boat,.wake,.wave) {
   left: var(--x); top: var(--y);
   background: var(--print) calc(-1 * var(--x)) calc(-1 * var(--y)) / 100cqw 100cqh no-repeat;
 }
 .fuji-motion .bough {
-  --x: 0cqw; --y: 9cqh; width: 27%; height: 66%;
-  clip-path: polygon(0 0, 43% 0, 51% 44%, 77% 59%, 100% 66%, 100% 100%, 0 100%);
-  mask-image: linear-gradient(to bottom, transparent, black 5% 91%, transparent);
-  transform-origin: 0 96%; animation: fuji-sway 14s ease-in-out infinite;
+  --x: 0cqw; --y: 9cqh; width: 28%; height: 67%;
+  clip-path: polygon(0 0, 46% 0, 50% 31%, 57% 35%, 57% 48%, 72% 53%, 74% 65%, 100% 66%, 100% 100%, 0 100%);
+  mask-image: linear-gradient(to bottom, transparent, black 5% 96%, transparent),
+              linear-gradient(90deg, black 95%, transparent);
+  mask-composite: intersect;
+  transform-origin: left bottom; animation: fuji-sway 8.4s -1s ease-in-out infinite;
 }
+/* The fork stays planted. A stronger gust bends the upper branches first,
+   followed by a softer return through the lower blossom clusters. */
 @keyframes fuji-sway {
-  0%, 100% { transform: rotate(-.14deg); }
-  36% { transform: rotate(.38deg); }
-  62% { transform: rotate(.04deg); }
-  76% { transform: rotate(.16deg); }
+  0%, 100% { transform: skew(.08deg, .24deg); }
+  25% { transform: skew(1.52deg, -1.1deg); }
+  44% { transform: skew(.46deg, .46deg); }
+  59% { transform: skew(.98deg, -.48deg); }
+  82% { transform: skew(.2deg, .12deg); }
 }
 .fuji-motion .boat {
-  --x: 62cqw; --y: 79cqh; width: 11%; height: 11.3%;
-  mask-image: radial-gradient(ellipse 60% 65% at 50% 60%, black 80%, transparent);
-  transform-origin: 50% 89%; animation: fuji-rock 5.8s ease-in-out infinite alternate;
+  --x: 61.5cqw; --y: 79cqh; width: 12.5%; height: 12%;
+  mask-image: linear-gradient(transparent, #000 18% 87%, transparent),
+              linear-gradient(90deg, transparent, #000 18% 81%, transparent);
+  mask-composite: intersect;
+  transform-origin: 50% 87%;
+  animation: fuji-rock 5.2s ease-in-out infinite, fuji-drift 7s -3s ease-in-out infinite alternate;
 }
 @keyframes fuji-rock {
-  from { transform: translate(-1%, -.8%) rotate(-.8deg); }
-  49% { transform: translate(.1%, 1%); }
-  to { transform: translate(1.2%, -1.2%) rotate(1deg); }
+  0%, 100% { transform: translateY(-1.7%) rotate(-1.65deg); }
+  24% { transform: translateY(1.65%) rotate(.25deg); }
+  51% { transform: translateY(-2.2%) rotate(1.95deg); }
+  75% { transform: translateY(1.3%) rotate(-.3deg); }
 }
+@keyframes fuji-drift { from { translate: -3.4% 0; } to { translate: 3.4% 0; } }
 .fuji-motion .wake {
-  --x: 62cqw; --y: 90cqh; width: 11%; height: 8%;
-  mask-image: radial-gradient(ellipse, black 36%, transparent 73%);
-  animation: fuji-wake 3.2s ease-in-out infinite alternate;
+  --x: 61.5cqw; --y: 90cqh; width: 12.5%; height: 8.4%;
+  mask-image: radial-gradient(ellipse, black 44%, transparent 72%);
+  transform-origin: center top;
+  animation: fuji-wake 2.6s ease-in-out infinite alternate, fuji-drift 7s -3s ease-in-out infinite alternate;
 }
-@keyframes fuji-wake { to { transform: skewX(4deg) translateX(1%); } }
+@keyframes fuji-wake {
+  from { transform: skewX(-5deg) scaleY(.97); }
+  to { transform: skewX(6deg) scaleY(1.05); }
+}
+.fuji-motion .wave {
+  --x: 0cqw; width: 100%;
+  mask-image: linear-gradient(transparent, #000 27% 64%, transparent);
+  animation: fuji-current 5.1s ease-in-out infinite;
+}
+@keyframes fuji-current {
+  0%, 100% { transform: translateX(calc(-1 * var(--drift))); }
+  50% { transform: translate(var(--drift), 7%); }
+}
 .fuji-motion .water {
-  left: 0; bottom: 0; width: 100%; height: 10%; background: var(--flecks) center / 100% 100% no-repeat;
-  animation: fuji-ripples 5s ease-in-out infinite alternate;
+  left: 0; bottom: 0; width: 100%; height: 10%;
+  background: var(--flecks) center / 100% 100% no-repeat;
+  animation: fuji-ripples 2.9s ease-in-out infinite alternate;
 }
+.fuji-motion .water::before, .fuji-motion .water::after {
+  content: ''; position: absolute; background: inherit; inset: 7% 0 0;
+  animation: fuji-ripples 2.2s -.6s ease-in-out infinite alternate-reverse;
+}
+.fuji-motion .water::before { inset: -8% 0 11%; scale: -1 1; animation-duration: 3.6s; }
 @keyframes fuji-ripples {
-  from { opacity: .28; transform: translateX(-.5%); }
-  to { opacity: .92; transform: translateX(.6%); }
+  from { opacity: .35; transform: translate(-1.2%, -2%); }
+  to { opacity: 1; transform: translate(1.3%, 2%); }
 }
 .fuji-motion .sunlight {
-  left: 11%; bottom: -3%; width: 15%; height: 10%;
-  background: radial-gradient(ellipse, #fff6b9 3%, #ffd268b5 24%, #f9ad4a00 69%);
-  mask-image: repeating-linear-gradient(-1deg, #000 0 1%, #0004 2% 5%, transparent 6% 9%);
-  animation: fuji-sun 3.7s ease-in-out infinite alternate;
+  left: 10%; bottom: -3%; width: 17%; height: 11%;
+  background: radial-gradient(ellipse, #fffce0 3%, #ffdc82df 24%, #f9ad4a00 69%);
+  mask-image: repeating-linear-gradient(-1deg, #000 0 1.6%, #0004 2% 5%, transparent 6% 9%);
+  animation: fuji-sun 2.3s ease-in-out infinite alternate;
+}
+.fuji-motion .sunlight::after {
+  content: ''; position: absolute; inset: 4% 18%; background: inherit;
+  animation: fuji-ripples 1.4s ease-in-out infinite alternate-reverse;
 }
 @keyframes fuji-sun {
-  from { opacity: .37; transform: scaleX(.76); }
-  to { opacity: .86; transform: scaleX(1.06) translateY(-4%); }
+  from { opacity: .42; transform: scaleX(.7); }
+  to { opacity: .98; transform: scaleX(1.1) translateY(-8%); }
 }
 .fuji-motion .petal {
-  left: 8%; top: 35%; width: .84%; aspect-ratio: .84;
+  left: 8%; top: 35%; width: max(4px,.84%); aspect-ratio: .84;
   border-radius: 46% 46% 54% 10%; clip-path: polygon(0 0, 42% 17%, 58% 0, 100% 0, 100% 100%, 0 100%);
   background: linear-gradient(45deg,#bf5348,#ffc7ae 48%,#ffe6cd); box-shadow: inset 0 0 0 .07cqw #be4a42;
-  opacity: 0; animation: fuji-fall 23s -18s linear infinite;
+  opacity: 0; animation: fuji-fall 15s -12s linear infinite;
 }
-.fuji-motion .petal:nth-last-child(3) { left: 15%; top: 48%; animation-delay: -6s; animation-duration: 26s; }
-.fuji-motion .petal:nth-last-child(2) { left: 6%; top: 55%; animation-delay: -12s; animation-duration: 18s; }
-.fuji-motion .petal:last-child { left: 22%; top: 58%; animation-delay: -2s; animation-duration: 21s; }
+.fuji-motion .petal:nth-last-child(6) { left: 6%; top: 18%; animation-delay: -4s; animation-duration: 17s; }
+.fuji-motion .petal:nth-last-child(5) { left: 11%; top: 59%; animation-delay: -8s; animation-duration: 12s; }
+.fuji-motion .petal:nth-last-child(4) { left: 19%; top: 64%; animation-delay: -10s; animation-duration: 14s; }
+.fuji-motion .petal:nth-last-child(3) { left: 15%; top: 48%; animation-delay: -6s; animation-duration: 18s; }
+.fuji-motion .petal:nth-last-child(2) { left: 6%; top: 55%; animation-delay: -12s; animation-duration: 16s; }
+.fuji-motion .petal:last-child { left: 22%; top: 58%; animation-delay: -2s; animation-duration: 13s; }
 @keyframes fuji-fall {
   0% { opacity: 0; transform: translate(0,0) rotate(0); }
-  9% { opacity: .8; }
-  23% { transform: translate(4cqw,5cqh) rotate(67deg) scaleY(.6); }
-  45% { transform: translate(6cqw,14cqh) rotate(148deg); }
-  67% { opacity: .74; transform: translate(11cqw,20cqh) rotate(221deg) scaleY(.45); }
-  86%,100% { opacity: 0; transform: translate(14cqw,26cqh) rotate(307deg); }
+  9% { opacity: .89; }
+  23% { transform: translate(5cqw,6cqh) rotate(67deg) scaleY(.6); }
+  45% { transform: translate(6cqw,16cqh) rotate(148deg); }
+  67% { opacity: .8; transform: translate(14cqw,23cqh) rotate(221deg) scaleY(.45); }
+  90%,100% { opacity: 0; transform: translate(18cqw,32cqh) rotate(307deg); }
 }
 #stage:not([data-view=home]) .fuji-motion, body:has(dialog[open]) .fuji-motion { display: none; }
 @media (prefers-reduced-motion: reduce) { .fuji-motion { display: none; } }
